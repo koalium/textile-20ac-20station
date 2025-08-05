@@ -55,6 +55,16 @@ export interface SelectedFilter {
   length: number;
 }
 
+export interface DuctConfig {
+  shape: 'circular' | 'rectangular';
+  height: string;
+  width: string;
+  count: string;
+  ventWidth: string;
+  ventLength: string;
+  ventCount: string;
+}
+
 export interface HVACState {
   activeSection: string;
   sidebarCollapsed: boolean;
@@ -64,6 +74,8 @@ export interface HVACState {
   acBlocks: ACBlock[];
   selectedFilter: SelectedFilter | null;
   filterCount: string;
+  supplyDuct: DuctConfig;
+  returnDuct: DuctConfig;
 }
 
 // Actions
