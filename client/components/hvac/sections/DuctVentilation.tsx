@@ -1,23 +1,23 @@
-import React, { useMemo } from 'react';
-import { useHVAC } from '../../../context/HVACContext';
-import { Block } from '../shared/Block';
-import { FormField } from '../shared/FormField';
-import { CalculationResults } from '../shared/CalculationResults';
+import React, { useMemo } from "react";
+import { useHVAC } from "../../../context/HVACContext";
+import { Block } from "../shared/Block";
+import { FormField } from "../shared/FormField";
+import { CalculationResults } from "../shared/CalculationResults";
 
 export function DuctVentilation() {
   const { state, dispatch } = useHVAC();
 
   const updateSupplyDuct = (field: string, value: string) => {
     dispatch({
-      type: 'UPDATE_SUPPLY_DUCT',
-      payload: { [field]: value }
+      type: "UPDATE_SUPPLY_DUCT",
+      payload: { [field]: value },
     });
   };
 
   const updateReturnDuct = (field: string, value: string) => {
     dispatch({
-      type: 'UPDATE_RETURN_DUCT',
-      payload: { [field]: value }
+      type: "UPDATE_RETURN_DUCT",
+      payload: { [field]: value },
     });
   };
 
@@ -29,7 +29,7 @@ export function DuctVentilation() {
       const length = parseFloat(space.length) || 0;
       const height = parseFloat(space.height) || 0;
       const ach = parseFloat(space.ach) || 0;
-      
+
       const volume = width * length * height;
       const airflowM3S = (volume * ach) / 3600;
       return airflowM3S;
@@ -49,7 +49,7 @@ export function DuctVentilation() {
 
     // Calculate duct area based on shape
     let ductArea;
-    if (state.supplyDuct.shape === 'circular') {
+    if (state.supplyDuct.shape === "circular") {
       ductArea = (Math.PI * Math.pow(width, 2)) / 4;
     } else {
       ductArea = height * width;
@@ -102,8 +102,8 @@ export function DuctVentilation() {
 
   const getSupplyAdvice = () => {
     const { ductVelocity, ventVelocity } = supplyCalculations;
-    let ductAdvice = '';
-    let ventAdvice = '';
+    let ductAdvice = "";
+    let ventAdvice = "";
     let isWarning = false;
 
     if (ductVelocity < 3) {
@@ -128,8 +128,8 @@ export function DuctVentilation() {
 
   const getReturnAdvice = () => {
     const { ductVelocity, ventVelocity } = returnCalculations;
-    let ductAdvice = '';
-    let ventAdvice = '';
+    let ductAdvice = "";
+    let ventAdvice = "";
     let isWarning = false;
 
     if (ductVelocity < 2) {
@@ -153,21 +153,61 @@ export function DuctVentilation() {
   };
 
   const supplyResults = [
-    { label: 'Duct Cross-Section Area', value: supplyCalculations.ductArea, unit: 'm²' },
-    { label: 'Total Duct Area', value: supplyCalculations.totalDuctArea, unit: 'm²' },
-    { label: 'Air Velocity in Duct', value: supplyCalculations.ductVelocity, unit: 'm/s' },
-    { label: 'Vent Area', value: supplyCalculations.ventArea, unit: 'm²' },
-    { label: 'Total Vent Area', value: supplyCalculations.totalVentArea, unit: 'm²' },
-    { label: 'Air Velocity in Vent', value: supplyCalculations.ventVelocity, unit: 'm/s' },
+    {
+      label: "Duct Cross-Section Area",
+      value: supplyCalculations.ductArea,
+      unit: "m²",
+    },
+    {
+      label: "Total Duct Area",
+      value: supplyCalculations.totalDuctArea,
+      unit: "m²",
+    },
+    {
+      label: "Air Velocity in Duct",
+      value: supplyCalculations.ductVelocity,
+      unit: "m/s",
+    },
+    { label: "Vent Area", value: supplyCalculations.ventArea, unit: "m²" },
+    {
+      label: "Total Vent Area",
+      value: supplyCalculations.totalVentArea,
+      unit: "m²",
+    },
+    {
+      label: "Air Velocity in Vent",
+      value: supplyCalculations.ventVelocity,
+      unit: "m/s",
+    },
   ];
 
   const returnResults = [
-    { label: 'Duct Cross-Section Area', value: returnCalculations.ductArea, unit: 'm²' },
-    { label: 'Total Duct Area', value: returnCalculations.totalDuctArea, unit: 'm²' },
-    { label: 'Air Velocity in Duct', value: returnCalculations.ductVelocity, unit: 'm/s' },
-    { label: 'Vent Area', value: returnCalculations.ventArea, unit: 'm²' },
-    { label: 'Total Vent Area', value: returnCalculations.totalVentArea, unit: 'm²' },
-    { label: 'Air Velocity in Vent', value: returnCalculations.ventVelocity, unit: 'm/s' },
+    {
+      label: "Duct Cross-Section Area",
+      value: returnCalculations.ductArea,
+      unit: "m²",
+    },
+    {
+      label: "Total Duct Area",
+      value: returnCalculations.totalDuctArea,
+      unit: "m²",
+    },
+    {
+      label: "Air Velocity in Duct",
+      value: returnCalculations.ductVelocity,
+      unit: "m/s",
+    },
+    { label: "Vent Area", value: returnCalculations.ventArea, unit: "m²" },
+    {
+      label: "Total Vent Area",
+      value: returnCalculations.totalVentArea,
+      unit: "m²",
+    },
+    {
+      label: "Air Velocity in Vent",
+      value: returnCalculations.ventVelocity,
+      unit: "m/s",
+    },
   ];
 
   const supplyAdvice = getSupplyAdvice();
@@ -180,19 +220,26 @@ export function DuctVentilation() {
       </h2>
 
       {/* Supply Duct Block */}
-      <Block title="Supply Duct Configuration" defaultExpanded gradient="from-blue-50 to-cyan-50">
+      <Block
+        title="Supply Duct Configuration"
+        defaultExpanded
+        gradient="from-blue-50 to-cyan-50"
+      >
         <div className="space-y-6">
           {/* Shape Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-3">Duct Shape</label>
+            <label className="block text-sm font-medium text-gray-700 mb-3">
+              Duct Shape
+            </label>
             <div className="flex gap-4">
               <button
-                onClick={() => updateSupplyDuct('shape', 'circular')}
+                onClick={() => updateSupplyDuct("shape", "circular")}
                 className={`
                   flex items-center gap-2 px-4 py-2 border-2 rounded-lg transition-colors
-                  ${state.supplyDuct.shape === 'circular' 
-                    ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                    : 'border-gray-300 hover:border-gray-400'
+                  ${
+                    state.supplyDuct.shape === "circular"
+                      ? "border-blue-500 bg-blue-50 text-blue-700"
+                      : "border-gray-300 hover:border-gray-400"
                   }
                 `}
               >
@@ -200,12 +247,13 @@ export function DuctVentilation() {
                 Circular
               </button>
               <button
-                onClick={() => updateSupplyDuct('shape', 'rectangular')}
+                onClick={() => updateSupplyDuct("shape", "rectangular")}
                 className={`
                   flex items-center gap-2 px-4 py-2 border-2 rounded-lg transition-colors
-                  ${state.supplyDuct.shape === 'rectangular' 
-                    ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                    : 'border-gray-300 hover:border-gray-400'
+                  ${
+                    state.supplyDuct.shape === "rectangular"
+                      ? "border-blue-500 bg-blue-50 text-blue-700"
+                      : "border-gray-300 hover:border-gray-400"
                   }
                 `}
               >
@@ -218,21 +266,27 @@ export function DuctVentilation() {
           {/* Duct Configuration */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h4 className="text-lg font-semibold mb-4 text-gray-800">Duct Dimensions</h4>
+              <h4 className="text-lg font-semibold mb-4 text-gray-800">
+                Duct Dimensions
+              </h4>
               <div className="space-y-4">
                 <FormField
                   label="Duct Height (m)"
                   type="number"
                   value={state.supplyDuct.height}
-                  onChange={(value) => updateSupplyDuct('height', value)}
+                  onChange={(value) => updateSupplyDuct("height", value)}
                   step="0.1"
                   min="0"
                 />
                 <FormField
-                  label={state.supplyDuct.shape === 'circular' ? 'Duct Diameter (m)' : 'Duct Width (m)'}
+                  label={
+                    state.supplyDuct.shape === "circular"
+                      ? "Duct Diameter (m)"
+                      : "Duct Width (m)"
+                  }
                   type="number"
                   value={state.supplyDuct.width}
-                  onChange={(value) => updateSupplyDuct('width', value)}
+                  onChange={(value) => updateSupplyDuct("width", value)}
                   step="0.1"
                   min="0"
                 />
@@ -240,20 +294,22 @@ export function DuctVentilation() {
                   label="Number of Ducts"
                   type="number"
                   value={state.supplyDuct.count}
-                  onChange={(value) => updateSupplyDuct('count', value)}
+                  onChange={(value) => updateSupplyDuct("count", value)}
                   min="1"
                 />
               </div>
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-4 text-gray-800">Vent Dimensions</h4>
+              <h4 className="text-lg font-semibold mb-4 text-gray-800">
+                Vent Dimensions
+              </h4>
               <div className="space-y-4">
                 <FormField
                   label="Vent Width (m)"
                   type="number"
                   value={state.supplyDuct.ventWidth}
-                  onChange={(value) => updateSupplyDuct('ventWidth', value)}
+                  onChange={(value) => updateSupplyDuct("ventWidth", value)}
                   step="0.1"
                   min="0"
                 />
@@ -261,7 +317,7 @@ export function DuctVentilation() {
                   label="Vent Length (m)"
                   type="number"
                   value={state.supplyDuct.ventLength}
-                  onChange={(value) => updateSupplyDuct('ventLength', value)}
+                  onChange={(value) => updateSupplyDuct("ventLength", value)}
                   step="0.1"
                   min="0"
                 />
@@ -269,7 +325,7 @@ export function DuctVentilation() {
                   label="Number of Vents"
                   type="number"
                   value={state.supplyDuct.ventCount}
-                  onChange={(value) => updateSupplyDuct('ventCount', value)}
+                  onChange={(value) => updateSupplyDuct("ventCount", value)}
                   min="1"
                 />
               </div>
@@ -277,13 +333,21 @@ export function DuctVentilation() {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4 text-gray-800">Supply Duct Calculations</h4>
+            <h4 className="text-lg font-semibold mb-4 text-gray-800">
+              Supply Duct Calculations
+            </h4>
             <CalculationResults results={supplyResults} />
-            
-            <div className={`mt-6 p-4 rounded-lg border-l-4 ${
-              supplyAdvice.isWarning ? 'border-red-500 bg-red-50' : 'border-green-500 bg-green-50'
-            }`}>
-              <h4 className="font-semibold text-orange-800 mb-2">Recommendations</h4>
+
+            <div
+              className={`mt-6 p-4 rounded-lg border-l-4 ${
+                supplyAdvice.isWarning
+                  ? "border-red-500 bg-red-50"
+                  : "border-green-500 bg-green-50"
+              }`}
+            >
+              <h4 className="font-semibold text-orange-800 mb-2">
+                Recommendations
+              </h4>
               <p className="text-gray-700">{supplyAdvice.advice}</p>
             </div>
           </div>
@@ -291,18 +355,24 @@ export function DuctVentilation() {
       </Block>
 
       {/* Return Duct Block */}
-      <Block title="Return Duct Configuration" defaultExpanded gradient="from-green-50 to-teal-50">
+      <Block
+        title="Return Duct Configuration"
+        defaultExpanded
+        gradient="from-green-50 to-teal-50"
+      >
         <div className="space-y-6">
           {/* Return Duct Configuration */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h4 className="text-lg font-semibold mb-4 text-gray-800">Duct Dimensions</h4>
+              <h4 className="text-lg font-semibold mb-4 text-gray-800">
+                Duct Dimensions
+              </h4>
               <div className="space-y-4">
                 <FormField
                   label="Duct Height (m)"
                   type="number"
                   value={state.returnDuct.height}
-                  onChange={(value) => updateReturnDuct('height', value)}
+                  onChange={(value) => updateReturnDuct("height", value)}
                   step="0.1"
                   min="0"
                 />
@@ -310,7 +380,7 @@ export function DuctVentilation() {
                   label="Duct Width (m)"
                   type="number"
                   value={state.returnDuct.width}
-                  onChange={(value) => updateReturnDuct('width', value)}
+                  onChange={(value) => updateReturnDuct("width", value)}
                   step="0.1"
                   min="0"
                 />
@@ -318,20 +388,22 @@ export function DuctVentilation() {
                   label="Number of Ducts"
                   type="number"
                   value={state.returnDuct.count}
-                  onChange={(value) => updateReturnDuct('count', value)}
+                  onChange={(value) => updateReturnDuct("count", value)}
                   min="1"
                 />
               </div>
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold mb-4 text-gray-800">Vent Dimensions</h4>
+              <h4 className="text-lg font-semibold mb-4 text-gray-800">
+                Vent Dimensions
+              </h4>
               <div className="space-y-4">
                 <FormField
                   label="Vent Width (m)"
                   type="number"
                   value={state.returnDuct.ventWidth}
-                  onChange={(value) => updateReturnDuct('ventWidth', value)}
+                  onChange={(value) => updateReturnDuct("ventWidth", value)}
                   step="0.01"
                   min="0"
                 />
@@ -339,7 +411,7 @@ export function DuctVentilation() {
                   label="Vent Length (m)"
                   type="number"
                   value={state.returnDuct.ventLength}
-                  onChange={(value) => updateReturnDuct('ventLength', value)}
+                  onChange={(value) => updateReturnDuct("ventLength", value)}
                   step="0.1"
                   min="0"
                 />
@@ -347,7 +419,7 @@ export function DuctVentilation() {
                   label="Number of Vents"
                   type="number"
                   value={state.returnDuct.ventCount}
-                  onChange={(value) => updateReturnDuct('ventCount', value)}
+                  onChange={(value) => updateReturnDuct("ventCount", value)}
                   min="1"
                 />
               </div>
@@ -355,13 +427,21 @@ export function DuctVentilation() {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4 text-gray-800">Return Duct Calculations</h4>
+            <h4 className="text-lg font-semibold mb-4 text-gray-800">
+              Return Duct Calculations
+            </h4>
             <CalculationResults results={returnResults} />
-            
-            <div className={`mt-6 p-4 rounded-lg border-l-4 ${
-              returnAdvice.isWarning ? 'border-red-500 bg-red-50' : 'border-green-500 bg-green-50'
-            }`}>
-              <h4 className="font-semibold text-orange-800 mb-2">Recommendations</h4>
+
+            <div
+              className={`mt-6 p-4 rounded-lg border-l-4 ${
+                returnAdvice.isWarning
+                  ? "border-red-500 bg-red-50"
+                  : "border-green-500 bg-green-50"
+              }`}
+            >
+              <h4 className="font-semibold text-orange-800 mb-2">
+                Recommendations
+              </h4>
               <p className="text-gray-700">{returnAdvice.advice}</p>
             </div>
           </div>

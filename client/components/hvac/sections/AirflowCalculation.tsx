@@ -1,33 +1,42 @@
-import React, { useMemo } from 'react';
-import { useHVAC } from '../../../context/HVACContext';
-import { Block } from '../shared/Block';
-import { FormField } from '../shared/FormField';
-import { CalculationResults } from '../shared/CalculationResults';
-import { PlusIcon, TrashIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import React, { useMemo } from "react";
+import { useHVAC } from "../../../context/HVACContext";
+import { Block } from "../shared/Block";
+import { FormField } from "../shared/FormField";
+import { CalculationResults } from "../shared/CalculationResults";
+import {
+  PlusIcon,
+  TrashIcon,
+  ArrowPathIcon,
+} from "@heroicons/react/24/outline";
 
 export function AirflowCalculation() {
   const { state, dispatch } = useHVAC();
 
   const addACBlock = () => {
-    dispatch({ type: 'ADD_AC_BLOCK' });
+    dispatch({ type: "ADD_AC_BLOCK" });
   };
 
   const removeACBlock = (blockId: string) => {
-    dispatch({ type: 'REMOVE_AC_BLOCK', payload: blockId });
+    dispatch({ type: "REMOVE_AC_BLOCK", payload: blockId });
   };
 
   const addSpace = (blockId: string) => {
-    dispatch({ type: 'ADD_SPACE', payload: blockId });
+    dispatch({ type: "ADD_SPACE", payload: blockId });
   };
 
   const removeSpace = (blockId: string, spaceId: string) => {
-    dispatch({ type: 'REMOVE_SPACE', payload: { blockId, spaceId } });
+    dispatch({ type: "REMOVE_SPACE", payload: { blockId, spaceId } });
   };
 
-  const updateSpace = (blockId: string, spaceId: string, field: string, value: string) => {
+  const updateSpace = (
+    blockId: string,
+    spaceId: string,
+    field: string,
+    value: string,
+  ) => {
     dispatch({
-      type: 'UPDATE_SPACE',
-      payload: { blockId, spaceId, space: { [field]: value } }
+      type: "UPDATE_SPACE",
+      payload: { blockId, spaceId, space: { [field]: value } },
     });
   };
 
@@ -54,18 +63,18 @@ export function AirflowCalculation() {
 
   const resetSpace = (blockId: string, spaceId: string) => {
     dispatch({
-      type: 'UPDATE_SPACE',
+      type: "UPDATE_SPACE",
       payload: {
         blockId,
         spaceId,
         space: {
           name: `Space ${spaceId}`,
-          width: '21',
-          length: '44',
-          height: '4.4',
-          ach: '33',
-        }
-      }
+          width: "21",
+          length: "44",
+          height: "4.4",
+          ach: "33",
+        },
+      },
     });
   };
 
@@ -86,17 +95,34 @@ export function AirflowCalculation() {
             {block.spaces.map((space) => {
               const calculations = calculateSpaceValues(space);
               const results = [
-                { label: 'Area', value: calculations.area, unit: 'm²' },
-                { label: 'Volume', value: calculations.volume, unit: 'm³' },
-                { label: 'Airflow', value: calculations.airflowM3Hr, unit: 'm³/hr' },
-                { label: 'Airflow', value: calculations.airflowM3S, unit: 'm³/s' },
-                { label: 'Airflow', value: calculations.airflowCfm, unit: 'CFM' },
+                { label: "Area", value: calculations.area, unit: "m²" },
+                { label: "Volume", value: calculations.volume, unit: "m³" },
+                {
+                  label: "Airflow",
+                  value: calculations.airflowM3Hr,
+                  unit: "m³/hr",
+                },
+                {
+                  label: "Airflow",
+                  value: calculations.airflowM3S,
+                  unit: "m³/s",
+                },
+                {
+                  label: "Airflow",
+                  value: calculations.airflowCfm,
+                  unit: "CFM",
+                },
               ];
 
               return (
-                <div key={space.id} className="bg-gray-50 rounded-lg p-6 border">
+                <div
+                  key={space.id}
+                  className="bg-gray-50 rounded-lg p-6 border"
+                >
                   <div className="flex justify-between items-center mb-4">
-                    <h4 className="text-lg font-semibold text-gray-800">Space {space.id}</h4>
+                    <h4 className="text-lg font-semibold text-gray-800">
+                      Space {space.id}
+                    </h4>
                     <div className="flex gap-2">
                       <button
                         onClick={() => resetSpace(block.id, space.id)}
@@ -119,13 +145,17 @@ export function AirflowCalculation() {
                     <FormField
                       label="Space Name"
                       value={space.name}
-                      onChange={(value) => updateSpace(block.id, space.id, 'name', value)}
+                      onChange={(value) =>
+                        updateSpace(block.id, space.id, "name", value)
+                      }
                     />
                     <FormField
                       label="Width (m)"
                       type="number"
                       value={space.width}
-                      onChange={(value) => updateSpace(block.id, space.id, 'width', value)}
+                      onChange={(value) =>
+                        updateSpace(block.id, space.id, "width", value)
+                      }
                       step="0.1"
                       min="0"
                     />
@@ -133,7 +163,9 @@ export function AirflowCalculation() {
                       label="Length (m)"
                       type="number"
                       value={space.length}
-                      onChange={(value) => updateSpace(block.id, space.id, 'length', value)}
+                      onChange={(value) =>
+                        updateSpace(block.id, space.id, "length", value)
+                      }
                       step="0.1"
                       min="0"
                     />
@@ -141,7 +173,9 @@ export function AirflowCalculation() {
                       label="Height (m)"
                       type="number"
                       value={space.height}
-                      onChange={(value) => updateSpace(block.id, space.id, 'height', value)}
+                      onChange={(value) =>
+                        updateSpace(block.id, space.id, "height", value)
+                      }
                       step="0.1"
                       min="0"
                     />
@@ -149,7 +183,9 @@ export function AirflowCalculation() {
                       label="ACH"
                       type="number"
                       value={space.ach}
-                      onChange={(value) => updateSpace(block.id, space.id, 'ach', value)}
+                      onChange={(value) =>
+                        updateSpace(block.id, space.id, "ach", value)
+                      }
                       min="0"
                     />
                   </div>
@@ -167,7 +203,7 @@ export function AirflowCalculation() {
                 <PlusIcon className="w-4 h-4" />
                 Add Space
               </button>
-              
+
               <button
                 onClick={addACBlock}
                 className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -175,7 +211,7 @@ export function AirflowCalculation() {
                 <PlusIcon className="w-4 h-4" />
                 Add AC Unit
               </button>
-              
+
               {state.acBlocks.length > 1 && (
                 <button
                   onClick={() => removeACBlock(block.id)}

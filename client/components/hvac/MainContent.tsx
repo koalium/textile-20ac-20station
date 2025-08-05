@@ -1,61 +1,61 @@
-import React from 'react';
-import { useHVAC } from '../../context/HVACContext';
-import { ProblemDefinition } from './sections/ProblemDefinition';
-import { BuildingDimension } from './sections/BuildingDimension';
-import { LoadEstimation } from './sections/LoadEstimation';
-import { ACStation } from './sections/ACStation';
-import { AirflowCalculation } from './sections/AirflowCalculation';
-import { DuctVentilation } from './sections/DuctVentilation';
-import { RotaryFiltration } from './sections/RotaryFiltration';
-import { AirWasher } from './sections/AirWasher';
-import { DamperCoil } from './sections/DamperCoil';
-import { FanMotors } from './sections/FanMotors';
-import { Report } from './sections/Report';
-import { BOM } from './sections/BOM';
-import { PlanDrawing } from './sections/PlanDrawing';
-import { HeatExchangers } from './sections/HeatExchangers';
-import { Humidifier } from './sections/Humidifier';
-import { Dehumidifier } from './sections/Dehumidifier';
-import { FileDatabase } from './sections/FileDatabase';
+import React from "react";
+import { useHVAC } from "../../context/HVACContext";
+import { ProblemDefinition } from "./sections/ProblemDefinition";
+import { BuildingDimension } from "./sections/BuildingDimension";
+import { LoadEstimation } from "./sections/LoadEstimation";
+import { ACStation } from "./sections/ACStation";
+import { AirflowCalculation } from "./sections/AirflowCalculation";
+import { DuctVentilation } from "./sections/DuctVentilation";
+import { RotaryFiltration } from "./sections/RotaryFiltration";
+import { AirWasher } from "./sections/AirWasher";
+import { DamperCoil } from "./sections/DamperCoil";
+import { FanMotors } from "./sections/FanMotors";
+import { Report } from "./sections/Report";
+import { BOM } from "./sections/BOM";
+import { PlanDrawing } from "./sections/PlanDrawing";
+import { HeatExchangers } from "./sections/HeatExchangers";
+import { Humidifier } from "./sections/Humidifier";
+import { Dehumidifier } from "./sections/Dehumidifier";
+import { FileDatabase } from "./sections/FileDatabase";
 
 export function MainContent() {
   const { state } = useHVAC();
 
   const renderSection = () => {
     switch (state.activeSection) {
-      case 'problem-definition':
+      case "problem-definition":
         return <ProblemDefinition />;
-      case 'building-dimension':
+      case "building-dimension":
         return <BuildingDimension />;
-      case 'load-estimation':
+      case "load-estimation":
         return <LoadEstimation />;
-      case 'ac-station':
+      case "ac-station":
         return <ACStation />;
-      case 'airflow-calculation':
+      case "airflow-calculation":
         return <AirflowCalculation />;
-      case 'duct-ventilation':
+      case "duct-ventilation":
         return <DuctVentilation />;
-      case 'rotary-filtration':
+      case "rotary-filtration":
         return <RotaryFiltration />;
-      case 'air-washer':
+      case "air-washer":
         return <AirWasher />;
-      case 'damper-coil':
+      case "damper-coil":
         return <DamperCoil />;
-      case 'fan-motors':
+      case "fan-motors":
         return <FanMotors />;
-      case 'report':
+      case "report":
         return <Report />;
-      case 'bom':
+      case "bom":
         return <BOM />;
-      case 'plan-drawing':
+      case "plan-drawing":
         return <PlanDrawing />;
-      case 'heat-exchangers':
+      case "heat-exchangers":
         return <HeatExchangers />;
-      case 'humidifier':
+      case "humidifier":
         return <Humidifier />;
-      case 'dehumidifier':
+      case "dehumidifier":
         return <Dehumidifier />;
-      case 'file-database':
+      case "file-database":
         return <FileDatabase />;
       default:
         return <ProblemDefinition />;
@@ -63,23 +63,26 @@ export function MainContent() {
   };
 
   return (
-    <div className="flex-1 min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/30 
-                    overflow-y-auto relative">
+    <div
+      className="flex-1 min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50/30 
+                    overflow-y-auto relative"
+    >
       {/* Animated background elements */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-10 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-10 right-1/4 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 
+        <div
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 
                         w-[600px] h-[600px] bg-gradient-to-r from-blue-500/3 to-purple-500/3 
-                        rounded-full blur-3xl animate-spin" style={{ animationDuration: '30s' }}></div>
+                        rounded-full blur-3xl animate-spin"
+          style={{ animationDuration: "30s" }}
+        ></div>
       </div>
-      
+
       {/* Content */}
       <div className="relative z-10 max-w-7xl mx-auto p-8">
         {/* Page transition animation */}
-        <div className="animate-fade-in">
-          {renderSection()}
-        </div>
+        <div className="animate-fade-in">{renderSection()}</div>
       </div>
     </div>
   );

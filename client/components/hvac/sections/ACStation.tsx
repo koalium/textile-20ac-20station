@@ -1,14 +1,14 @@
-import React, { useState, useMemo } from 'react';
-import { Block } from '../shared/Block';
-import { FormField } from '../shared/FormField';
-import { CalculationResults } from '../shared/CalculationResults';
-import { useHVAC } from '../../../context/HVACContext';
+import React, { useState, useMemo } from "react";
+import { Block } from "../shared/Block";
+import { FormField } from "../shared/FormField";
+import { CalculationResults } from "../shared/CalculationResults";
+import { useHVAC } from "../../../context/HVACContext";
 
 interface ACUnit {
   id: string;
   model: string;
   manufacturer: string;
-  type: 'split' | 'packaged' | 'vrf' | 'chiller';
+  type: "split" | "packaged" | "vrf" | "chiller";
   capacity_kw: number;
   capacity_btu: number;
   power_kw: number;
@@ -34,10 +34,10 @@ interface ACUnit {
 
 const acUnitsDatabase: ACUnit[] = [
   {
-    id: 'daikin_vrf_24',
-    model: 'VRV X Series VRV240',
-    manufacturer: 'Daikin',
-    type: 'vrf',
+    id: "daikin_vrf_24",
+    model: "VRV X Series VRV240",
+    manufacturer: "Daikin",
+    type: "vrf",
     capacity_kw: 24.0,
     capacity_btu: 81900,
     power_kw: 6.8,
@@ -45,17 +45,27 @@ const acUnitsDatabase: ACUnit[] = [
     cop: 3.53,
     airflow_m3h: 4800,
     noise_level: 58,
-    refrigerant: 'R410A',
+    refrigerant: "R410A",
     weight_kg: 285,
     dimensions: { length: 1500, width: 1200, height: 1650 },
-    operating_range: { min_temp: -20, max_temp: 50, min_humidity: 20, max_humidity: 90 },
-    features: ['Variable Refrigerant Flow', 'Heat Recovery', 'Inverter Control', 'Smart Control']
+    operating_range: {
+      min_temp: -20,
+      max_temp: 50,
+      min_humidity: 20,
+      max_humidity: 90,
+    },
+    features: [
+      "Variable Refrigerant Flow",
+      "Heat Recovery",
+      "Inverter Control",
+      "Smart Control",
+    ],
   },
   {
-    id: 'carrier_packaged_30',
-    model: 'AquaForce 30XW',
-    manufacturer: 'Carrier',
-    type: 'chiller',
+    id: "carrier_packaged_30",
+    model: "AquaForce 30XW",
+    manufacturer: "Carrier",
+    type: "chiller",
     capacity_kw: 30.0,
     capacity_btu: 102400,
     power_kw: 8.5,
@@ -63,17 +73,27 @@ const acUnitsDatabase: ACUnit[] = [
     cop: 3.47,
     airflow_m3h: 6000,
     noise_level: 62,
-    refrigerant: 'R134a',
+    refrigerant: "R134a",
     weight_kg: 450,
     dimensions: { length: 2100, width: 1500, height: 1800 },
-    operating_range: { min_temp: -10, max_temp: 45, min_humidity: 15, max_humidity: 95 },
-    features: ['Scroll Compressor', 'Microprocessor Control', 'High Efficiency', 'Low Noise']
+    operating_range: {
+      min_temp: -10,
+      max_temp: 45,
+      min_humidity: 15,
+      max_humidity: 95,
+    },
+    features: [
+      "Scroll Compressor",
+      "Microprocessor Control",
+      "High Efficiency",
+      "Low Noise",
+    ],
   },
   {
-    id: 'mitsubishi_split_18',
-    model: 'MSZ-FH18NA',
-    manufacturer: 'Mitsubishi',
-    type: 'split',
+    id: "mitsubishi_split_18",
+    model: "MSZ-FH18NA",
+    manufacturer: "Mitsubishi",
+    type: "split",
     capacity_kw: 18.0,
     capacity_btu: 61400,
     power_kw: 5.2,
@@ -81,17 +101,27 @@ const acUnitsDatabase: ACUnit[] = [
     cop: 3.46,
     airflow_m3h: 3600,
     noise_level: 45,
-    refrigerant: 'R410A',
+    refrigerant: "R410A",
     weight_kg: 125,
     dimensions: { length: 1200, width: 900, height: 1400 },
-    operating_range: { min_temp: -15, max_temp: 48, min_humidity: 20, max_humidity: 85 },
-    features: ['Inverter Technology', 'Wi-Fi Control', 'Advanced Filtration', 'Quiet Operation']
+    operating_range: {
+      min_temp: -15,
+      max_temp: 48,
+      min_humidity: 20,
+      max_humidity: 85,
+    },
+    features: [
+      "Inverter Technology",
+      "Wi-Fi Control",
+      "Advanced Filtration",
+      "Quiet Operation",
+    ],
   },
   {
-    id: 'trane_packaged_40',
-    model: 'Precedent Series TCGD40',
-    manufacturer: 'Trane',
-    type: 'packaged',
+    id: "trane_packaged_40",
+    model: "Precedent Series TCGD40",
+    manufacturer: "Trane",
+    type: "packaged",
     capacity_kw: 40.0,
     capacity_btu: 136500,
     power_kw: 11.2,
@@ -99,17 +129,27 @@ const acUnitsDatabase: ACUnit[] = [
     cop: 3.57,
     airflow_m3h: 8000,
     noise_level: 65,
-    refrigerant: 'R410A',
+    refrigerant: "R410A",
     weight_kg: 680,
     dimensions: { length: 2500, width: 1800, height: 2000 },
-    operating_range: { min_temp: -25, max_temp: 52, min_humidity: 10, max_humidity: 95 },
-    features: ['Variable Speed Drive', 'Advanced Controls', 'High Efficiency', 'Modular Design']
+    operating_range: {
+      min_temp: -25,
+      max_temp: 52,
+      min_humidity: 10,
+      max_humidity: 95,
+    },
+    features: [
+      "Variable Speed Drive",
+      "Advanced Controls",
+      "High Efficiency",
+      "Modular Design",
+    ],
   },
   {
-    id: 'york_chiller_50',
-    model: 'YVWA Magnetic Bearing',
-    manufacturer: 'York',
-    type: 'chiller',
+    id: "york_chiller_50",
+    model: "YVWA Magnetic Bearing",
+    manufacturer: "York",
+    type: "chiller",
     capacity_kw: 50.0,
     capacity_btu: 170600,
     power_kw: 13.8,
@@ -117,12 +157,22 @@ const acUnitsDatabase: ACUnit[] = [
     cop: 3.62,
     airflow_m3h: 10000,
     noise_level: 70,
-    refrigerant: 'R134a',
+    refrigerant: "R134a",
     weight_kg: 950,
     dimensions: { length: 3000, width: 2000, height: 2200 },
-    operating_range: { min_temp: -30, max_temp: 55, min_humidity: 5, max_humidity: 98 },
-    features: ['Magnetic Bearing Technology', 'Variable Speed', 'Smart Controls', 'High COP']
-  }
+    operating_range: {
+      min_temp: -30,
+      max_temp: 55,
+      min_humidity: 5,
+      max_humidity: 98,
+    },
+    features: [
+      "Magnetic Bearing Technology",
+      "Variable Speed",
+      "Smart Controls",
+      "High COP",
+    ],
+  },
 ];
 
 const performanceFactors = {
@@ -131,34 +181,36 @@ const performanceFactors = {
     500: 0.98,
     1000: 0.96,
     1500: 0.94,
-    2000: 0.92
+    2000: 0.92,
   },
   temperature: {
     35: 1.0,
     40: 0.95,
-    45: 0.90,
-    50: 0.85
-  }
+    45: 0.9,
+    50: 0.85,
+  },
 };
 
 export function ACStation() {
   const { state, dispatch } = useHVAC();
-  
+
   // Selection criteria
-  const [requiredCapacity, setRequiredCapacity] = useState<string>('25');
-  const [preferredType, setPreferredType] = useState<string>('any');
-  const [maxBudget, setMaxBudget] = useState<string>('');
-  const [priorityFactor, setPriorityFactor] = useState<'efficiency' | 'cost' | 'capacity' | 'noise'>('efficiency');
-  
+  const [requiredCapacity, setRequiredCapacity] = useState<string>("25");
+  const [preferredType, setPreferredType] = useState<string>("any");
+  const [maxBudget, setMaxBudget] = useState<string>("");
+  const [priorityFactor, setPriorityFactor] = useState<
+    "efficiency" | "cost" | "capacity" | "noise"
+  >("efficiency");
+
   // Environmental conditions
-  const [ambientTemp, setAmbientTemp] = useState<string>('35');
-  const [altitude, setAltitude] = useState<string>('0');
-  const [operatingHours, setOperatingHours] = useState<string>('12');
-  const [loadFactor, setLoadFactor] = useState<string>('0.8');
-  
+  const [ambientTemp, setAmbientTemp] = useState<string>("35");
+  const [altitude, setAltitude] = useState<string>("0");
+  const [operatingHours, setOperatingHours] = useState<string>("12");
+  const [loadFactor, setLoadFactor] = useState<string>("0.8");
+
   // Selected unit
-  const [selectedUnit, setSelectedUnit] = useState<string>('');
-  
+  const [selectedUnit, setSelectedUnit] = useState<string>("");
+
   // Advanced calculations
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
 
@@ -166,26 +218,31 @@ export function ACStation() {
   const filteredUnits = useMemo(() => {
     const capacity = parseFloat(requiredCapacity);
     if (isNaN(capacity)) return acUnitsDatabase;
-    
-    let filtered = acUnitsDatabase.filter(unit => {
-      const capacityMatch = unit.capacity_kw >= capacity * 0.9 && unit.capacity_kw <= capacity * 1.3;
-      const typeMatch = preferredType === 'any' || unit.type === preferredType;
+
+    let filtered = acUnitsDatabase.filter((unit) => {
+      const capacityMatch =
+        unit.capacity_kw >= capacity * 0.9 &&
+        unit.capacity_kw <= capacity * 1.3;
+      const typeMatch = preferredType === "any" || unit.type === preferredType;
       return capacityMatch && typeMatch;
     });
 
     // Sort by priority factor
     filtered.sort((a, b) => {
       switch (priorityFactor) {
-        case 'efficiency':
+        case "efficiency":
           return b.cop - a.cop;
-        case 'capacity':
-          return Math.abs(a.capacity_kw - capacity) - Math.abs(b.capacity_kw - capacity);
-        case 'noise':
+        case "capacity":
+          return (
+            Math.abs(a.capacity_kw - capacity) -
+            Math.abs(b.capacity_kw - capacity)
+          );
+        case "noise":
           return a.noise_level - b.noise_level;
-        case 'cost':
+        case "cost":
           // Simplified cost estimation based on capacity and efficiency
-          const costA = a.capacity_kw * 1000 / a.cop;
-          const costB = b.capacity_kw * 1000 / b.cop;
+          const costA = (a.capacity_kw * 1000) / a.cop;
+          const costB = (b.capacity_kw * 1000) / b.cop;
           return costA - costB;
         default:
           return 0;
@@ -199,33 +256,33 @@ export function ACStation() {
   const calculateAdjustedPerformance = (unit: ACUnit) => {
     const temp = parseFloat(ambientTemp);
     const alt = parseFloat(altitude);
-    
+
     let tempFactor = 1.0;
     let altFactor = 1.0;
-    
+
     // Temperature derating
     if (temp <= 35) tempFactor = 1.0;
     else if (temp <= 40) tempFactor = 0.95;
-    else if (temp <= 45) tempFactor = 0.90;
+    else if (temp <= 45) tempFactor = 0.9;
     else tempFactor = 0.85;
-    
+
     // Altitude derating
     if (alt <= 0) altFactor = 1.0;
     else if (alt <= 500) altFactor = 0.98;
     else if (alt <= 1000) altFactor = 0.96;
     else if (alt <= 1500) altFactor = 0.94;
     else altFactor = 0.92;
-    
+
     const adjustedCapacity = unit.capacity_kw * tempFactor * altFactor;
     const adjustedPower = unit.power_kw / (tempFactor * altFactor);
     const adjustedCOP = adjustedCapacity / adjustedPower;
-    
+
     return {
       adjustedCapacity,
       adjustedPower,
       adjustedCOP,
       tempFactor,
-      altFactor
+      altFactor,
     };
   };
 
@@ -234,27 +291,27 @@ export function ACStation() {
     const hours = parseFloat(operatingHours) || 12;
     const factor = parseFloat(loadFactor) || 0.8;
     const performance = calculateAdjustedPerformance(unit);
-    
+
     const dailyConsumption = performance.adjustedPower * hours * factor; // kWh/day
     const annualConsumption = dailyConsumption * 365; // kWh/year
     const electricityRate = 0.12; // $/kWh (adjustable)
     const annualCost = annualConsumption * electricityRate;
-    
+
     return {
       dailyConsumption: dailyConsumption.toFixed(1),
       annualConsumption: annualConsumption.toFixed(0),
-      annualCost: annualCost.toFixed(0)
+      annualCost: annualCost.toFixed(0),
     };
   };
 
   // Get unit details for selected unit
   const getSelectedUnitDetails = () => {
-    const unit = acUnitsDatabase.find(u => u.id === selectedUnit);
+    const unit = acUnitsDatabase.find((u) => u.id === selectedUnit);
     if (!unit) return null;
-    
+
     const performance = calculateAdjustedPerformance(unit);
     const costs = calculateOperatingCosts(unit);
-    
+
     return { unit, performance, costs };
   };
 
@@ -264,39 +321,42 @@ export function ACStation() {
   const generateSizingRecommendations = () => {
     const capacity = parseFloat(requiredCapacity);
     if (isNaN(capacity)) return [];
-    
+
     const recommendations = [];
-    
+
     // Safety factor recommendation
     if (capacity < 20) {
       recommendations.push({
-        label: 'Safety Factor',
-        recommendation: '15-20% oversizing recommended for residential applications',
-        priority: 'medium'
+        label: "Safety Factor",
+        recommendation:
+          "15-20% oversizing recommended for residential applications",
+        priority: "medium",
       });
     } else {
       recommendations.push({
-        label: 'Safety Factor',
-        recommendation: '10-15% oversizing recommended for commercial applications',
-        priority: 'medium'
+        label: "Safety Factor",
+        recommendation:
+          "10-15% oversizing recommended for commercial applications",
+        priority: "medium",
       });
     }
-    
+
     // Efficiency recommendation
-    const bestCOP = Math.max(...filteredUnits.map(u => u.cop));
+    const bestCOP = Math.max(...filteredUnits.map((u) => u.cop));
     recommendations.push({
-      label: 'Efficiency Target',
+      label: "Efficiency Target",
       recommendation: `Target COP ≥ ${(bestCOP * 0.9).toFixed(2)} for optimal energy savings`,
-      priority: 'high'
+      priority: "high",
     });
-    
+
     // Noise level recommendation
     recommendations.push({
-      label: 'Noise Level',
-      recommendation: 'Consider units with noise level < 60 dB for occupied spaces',
-      priority: 'medium'
+      label: "Noise Level",
+      recommendation:
+        "Consider units with noise level < 60 dB for occupied spaces",
+      priority: "medium",
     });
-    
+
     return recommendations;
   };
 
@@ -309,7 +369,11 @@ export function ACStation() {
       </h2>
 
       {/* Selection Criteria */}
-      <Block title="Selection Criteria" defaultExpanded gradient="from-blue-50 to-indigo-50">
+      <Block
+        title="Selection Criteria"
+        defaultExpanded
+        gradient="from-blue-50 to-indigo-50"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           <FormField
             label="Required Capacity (kW)"
@@ -318,34 +382,38 @@ export function ACStation() {
             onChange={setRequiredCapacity}
             placeholder="Enter cooling capacity"
           />
-          
+
           <FormField
             label="Preferred Type"
             type="select"
             value={preferredType}
             onChange={setPreferredType}
             options={[
-              { value: 'any', label: 'Any Type' },
-              { value: 'split', label: 'Split System' },
-              { value: 'packaged', label: 'Packaged Unit' },
-              { value: 'vrf', label: 'VRF System' },
-              { value: 'chiller', label: 'Chiller System' }
+              { value: "any", label: "Any Type" },
+              { value: "split", label: "Split System" },
+              { value: "packaged", label: "Packaged Unit" },
+              { value: "vrf", label: "VRF System" },
+              { value: "chiller", label: "Chiller System" },
             ]}
           />
-          
+
           <FormField
             label="Priority Factor"
             type="select"
             value={priorityFactor}
-            onChange={(value) => setPriorityFactor(value as 'efficiency' | 'cost' | 'capacity' | 'noise')}
+            onChange={(value) =>
+              setPriorityFactor(
+                value as "efficiency" | "cost" | "capacity" | "noise",
+              )
+            }
             options={[
-              { value: 'efficiency', label: 'Energy Efficiency' },
-              { value: 'cost', label: 'Operating Cost' },
-              { value: 'capacity', label: 'Capacity Match' },
-              { value: 'noise', label: 'Low Noise' }
+              { value: "efficiency", label: "Energy Efficiency" },
+              { value: "cost", label: "Operating Cost" },
+              { value: "capacity", label: "Capacity Match" },
+              { value: "noise", label: "Low Noise" },
             ]}
           />
-          
+
           <FormField
             label="Max Budget ($)"
             type="number"
@@ -366,7 +434,7 @@ export function ACStation() {
             onChange={setAmbientTemp}
             placeholder="Design temperature"
           />
-          
+
           <FormField
             label="Altitude (m)"
             type="number"
@@ -374,7 +442,7 @@ export function ACStation() {
             onChange={setAltitude}
             placeholder="Installation altitude"
           />
-          
+
           <FormField
             label="Daily Operating Hours"
             type="number"
@@ -382,7 +450,7 @@ export function ACStation() {
             onChange={setOperatingHours}
             placeholder="Hours per day"
           />
-          
+
           <FormField
             label="Load Factor"
             type="number"
@@ -397,28 +465,34 @@ export function ACStation() {
       </Block>
 
       {/* Equipment Selection Results */}
-      <Block title="Recommended Equipment" defaultExpanded gradient="from-yellow-50 to-orange-50">
+      <Block
+        title="Recommended Equipment"
+        defaultExpanded
+        gradient="from-yellow-50 to-orange-50"
+      >
         {filteredUnits.length > 0 ? (
           <div className="space-y-4">
             <div className="grid gap-4">
               {filteredUnits.slice(0, 5).map((unit) => {
                 const performance = calculateAdjustedPerformance(unit);
                 const costs = calculateOperatingCosts(unit);
-                
+
                 return (
                   <div
                     key={unit.id}
                     className={`p-4 border rounded-lg cursor-pointer transition-all ${
                       selectedUnit === unit.id
-                        ? 'border-blue-500 bg-blue-50 shadow-md'
-                        : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
+                        ? "border-blue-500 bg-blue-50 shadow-md"
+                        : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
                     }`}
                     onClick={() => setSelectedUnit(unit.id)}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <div>
                         <h4 className="font-semibold text-lg">{unit.model}</h4>
-                        <p className="text-gray-600">{unit.manufacturer} • {unit.type.toUpperCase()}</p>
+                        <p className="text-gray-600">
+                          {unit.manufacturer} • {unit.type.toUpperCase()}
+                        </p>
                       </div>
                       <div className="text-right">
                         <div className="text-lg font-bold text-blue-600">
@@ -429,15 +503,19 @@ export function ACStation() {
                         </div>
                       </div>
                     </div>
-                    
+
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                       <div>
                         <span className="text-gray-500">Power:</span>
-                        <div className="font-medium">{performance.adjustedPower.toFixed(1)} kW</div>
+                        <div className="font-medium">
+                          {performance.adjustedPower.toFixed(1)} kW
+                        </div>
                       </div>
                       <div>
                         <span className="text-gray-500">Airflow:</span>
-                        <div className="font-medium">{unit.airflow_m3h.toLocaleString()} m³/h</div>
+                        <div className="font-medium">
+                          {unit.airflow_m3h.toLocaleString()} m³/h
+                        </div>
                       </div>
                       <div>
                         <span className="text-gray-500">Noise:</span>
@@ -448,7 +526,7 @@ export function ACStation() {
                         <div className="font-medium">${costs.annualCost}</div>
                       </div>
                     </div>
-                    
+
                     <div className="mt-2 flex flex-wrap gap-1">
                       {unit.features.slice(0, 3).map((feature, index) => (
                         <span
@@ -466,29 +544,62 @@ export function ACStation() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <p className="text-gray-600">No units match your criteria. Try adjusting the capacity or type requirements.</p>
+            <p className="text-gray-600">
+              No units match your criteria. Try adjusting the capacity or type
+              requirements.
+            </p>
           </div>
         )}
       </Block>
 
       {/* Detailed Analysis for Selected Unit */}
       {unitDetails && (
-        <Block title="Selected Unit Analysis" defaultExpanded gradient="from-purple-50 to-pink-50">
+        <Block
+          title="Selected Unit Analysis"
+          defaultExpanded
+          gradient="from-purple-50 to-pink-50"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Technical Specifications */}
             <div>
-              <h4 className="font-semibold text-lg mb-4">Technical Specifications</h4>
+              <h4 className="font-semibold text-lg mb-4">
+                Technical Specifications
+              </h4>
               <div className="space-y-3">
                 <CalculationResults
                   results={[
-                    { label: 'Model', value: unitDetails.unit.model },
-                    { label: 'Manufacturer', value: unitDetails.unit.manufacturer },
-                    { label: 'Type', value: unitDetails.unit.type.toUpperCase() },
-                    { label: 'Nominal Capacity', value: unitDetails.unit.capacity_kw, unit: 'kW' },
-                    { label: 'Nominal Power', value: unitDetails.unit.power_kw, unit: 'kW' },
-                    { label: 'Nominal COP', value: unitDetails.unit.cop.toFixed(2) },
-                    { label: 'Refrigerant', value: unitDetails.unit.refrigerant },
-                    { label: 'Weight', value: unitDetails.unit.weight_kg, unit: 'kg' }
+                    { label: "Model", value: unitDetails.unit.model },
+                    {
+                      label: "Manufacturer",
+                      value: unitDetails.unit.manufacturer,
+                    },
+                    {
+                      label: "Type",
+                      value: unitDetails.unit.type.toUpperCase(),
+                    },
+                    {
+                      label: "Nominal Capacity",
+                      value: unitDetails.unit.capacity_kw,
+                      unit: "kW",
+                    },
+                    {
+                      label: "Nominal Power",
+                      value: unitDetails.unit.power_kw,
+                      unit: "kW",
+                    },
+                    {
+                      label: "Nominal COP",
+                      value: unitDetails.unit.cop.toFixed(2),
+                    },
+                    {
+                      label: "Refrigerant",
+                      value: unitDetails.unit.refrigerant,
+                    },
+                    {
+                      label: "Weight",
+                      value: unitDetails.unit.weight_kg,
+                      unit: "kg",
+                    },
                   ]}
                 />
               </div>
@@ -496,18 +607,55 @@ export function ACStation() {
 
             {/* Performance Analysis */}
             <div>
-              <h4 className="font-semibold text-lg mb-4">Performance at Operating Conditions</h4>
+              <h4 className="font-semibold text-lg mb-4">
+                Performance at Operating Conditions
+              </h4>
               <div className="space-y-3">
                 <CalculationResults
                   results={[
-                    { label: 'Adjusted Capacity', value: unitDetails.performance.adjustedCapacity.toFixed(1), unit: 'kW' },
-                    { label: 'Adjusted Power', value: unitDetails.performance.adjustedPower.toFixed(1), unit: 'kW' },
-                    { label: 'Adjusted COP', value: unitDetails.performance.adjustedCOP.toFixed(2) },
-                    { label: 'Temperature Factor', value: (unitDetails.performance.tempFactor * 100).toFixed(0), unit: '%' },
-                    { label: 'Altitude Factor', value: (unitDetails.performance.altFactor * 100).toFixed(0), unit: '%' },
-                    { label: 'Daily Consumption', value: unitDetails.costs.dailyConsumption, unit: 'kWh' },
-                    { label: 'Annual Consumption', value: unitDetails.costs.annualConsumption, unit: 'kWh' },
-                    { label: 'Annual Operating Cost', value: '$' + unitDetails.costs.annualCost }
+                    {
+                      label: "Adjusted Capacity",
+                      value:
+                        unitDetails.performance.adjustedCapacity.toFixed(1),
+                      unit: "kW",
+                    },
+                    {
+                      label: "Adjusted Power",
+                      value: unitDetails.performance.adjustedPower.toFixed(1),
+                      unit: "kW",
+                    },
+                    {
+                      label: "Adjusted COP",
+                      value: unitDetails.performance.adjustedCOP.toFixed(2),
+                    },
+                    {
+                      label: "Temperature Factor",
+                      value: (unitDetails.performance.tempFactor * 100).toFixed(
+                        0,
+                      ),
+                      unit: "%",
+                    },
+                    {
+                      label: "Altitude Factor",
+                      value: (unitDetails.performance.altFactor * 100).toFixed(
+                        0,
+                      ),
+                      unit: "%",
+                    },
+                    {
+                      label: "Daily Consumption",
+                      value: unitDetails.costs.dailyConsumption,
+                      unit: "kWh",
+                    },
+                    {
+                      label: "Annual Consumption",
+                      value: unitDetails.costs.annualConsumption,
+                      unit: "kWh",
+                    },
+                    {
+                      label: "Annual Operating Cost",
+                      value: "$" + unitDetails.costs.annualCost,
+                    },
                   ]}
                 />
               </div>
@@ -516,24 +664,37 @@ export function ACStation() {
 
           {/* Dimensions and Installation */}
           <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <h4 className="font-semibold mb-3">Dimensions & Installation Requirements</h4>
+            <h4 className="font-semibold mb-3">
+              Dimensions & Installation Requirements
+            </h4>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
                 <span className="text-gray-600">Length:</span>
-                <div className="font-medium">{unitDetails.unit.dimensions.length} mm</div>
+                <div className="font-medium">
+                  {unitDetails.unit.dimensions.length} mm
+                </div>
               </div>
               <div>
                 <span className="text-gray-600">Width:</span>
-                <div className="font-medium">{unitDetails.unit.dimensions.width} mm</div>
+                <div className="font-medium">
+                  {unitDetails.unit.dimensions.width} mm
+                </div>
               </div>
               <div>
                 <span className="text-gray-600">Height:</span>
-                <div className="font-medium">{unitDetails.unit.dimensions.height} mm</div>
+                <div className="font-medium">
+                  {unitDetails.unit.dimensions.height} mm
+                </div>
               </div>
               <div>
                 <span className="text-gray-600">Floor Area:</span>
                 <div className="font-medium">
-                  {((unitDetails.unit.dimensions.length * unitDetails.unit.dimensions.width) / 1000000).toFixed(1)} m²
+                  {(
+                    (unitDetails.unit.dimensions.length *
+                      unitDetails.unit.dimensions.width) /
+                    1000000
+                  ).toFixed(1)}{" "}
+                  m²
                 </div>
               </div>
             </div>
@@ -557,26 +718,31 @@ export function ACStation() {
       )}
 
       {/* Engineering Recommendations */}
-      <Block title="Engineering Recommendations" gradient="from-green-50 to-emerald-50">
+      <Block
+        title="Engineering Recommendations"
+        gradient="from-green-50 to-emerald-50"
+      >
         <div className="space-y-4">
           {sizingRecommendations.map((rec, index) => (
             <div
               key={index}
               className={`p-4 rounded-lg border-l-4 ${
-                rec.priority === 'high'
-                  ? 'border-red-400 bg-red-50'
-                  : rec.priority === 'medium'
-                  ? 'border-yellow-400 bg-yellow-50'
-                  : 'border-green-400 bg-green-50'
+                rec.priority === "high"
+                  ? "border-red-400 bg-red-50"
+                  : rec.priority === "medium"
+                    ? "border-yellow-400 bg-yellow-50"
+                    : "border-green-400 bg-green-50"
               }`}
             >
               <h4 className="font-semibold">{rec.label}</h4>
               <p className="text-sm mt-1">{rec.recommendation}</p>
             </div>
           ))}
-          
+
           <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-semibold text-blue-800 mb-2">Additional Considerations</h4>
+            <h4 className="font-semibold text-blue-800 mb-2">
+              Additional Considerations
+            </h4>
             <ul className="text-sm text-blue-700 space-y-1">
               <li>• Ensure adequate clearance for maintenance and airflow</li>
               <li>• Consider future expansion requirements</li>

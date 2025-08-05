@@ -1,18 +1,18 @@
-import React, { useState, useMemo } from 'react';
-import { Block } from '../shared/Block';
-import { FormField } from '../shared/FormField';
-import { CalculationResults } from '../shared/CalculationResults';
-import { useHVAC } from '../../../context/HVACContext';
-import { 
-  DocumentTextIcon, 
-  PrinterIcon, 
-  ShareIcon, 
+import React, { useState, useMemo } from "react";
+import { Block } from "../shared/Block";
+import { FormField } from "../shared/FormField";
+import { CalculationResults } from "../shared/CalculationResults";
+import { useHVAC } from "../../../context/HVACContext";
+import {
+  DocumentTextIcon,
+  PrinterIcon,
+  ShareIcon,
   ChartBarIcon,
   ClipboardDocumentListIcon,
   CogIcon,
   CheckCircleIcon,
-  ExclamationTriangleIcon
-} from '@heroicons/react/24/outline';
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
 
 interface ReportSection {
   id: string;
@@ -25,69 +25,69 @@ interface ReportSection {
 
 const reportSections: ReportSection[] = [
   {
-    id: 'executive_summary',
-    title: 'Executive Summary',
-    description: 'Project overview, key findings, and recommendations',
+    id: "executive_summary",
+    title: "Executive Summary",
+    description: "Project overview, key findings, and recommendations",
     included: true,
     required: true,
-    icon: DocumentTextIcon
+    icon: DocumentTextIcon,
   },
   {
-    id: 'project_details',
-    title: 'Project Details',
-    description: 'Building information, design criteria, and specifications',
+    id: "project_details",
+    title: "Project Details",
+    description: "Building information, design criteria, and specifications",
     included: true,
     required: true,
-    icon: ClipboardDocumentListIcon
+    icon: ClipboardDocumentListIcon,
   },
   {
-    id: 'load_calculations',
-    title: 'Load Calculations',
-    description: 'Heating/cooling load analysis and calculations',
+    id: "load_calculations",
+    title: "Load Calculations",
+    description: "Heating/cooling load analysis and calculations",
     included: true,
     required: false,
-    icon: ChartBarIcon
+    icon: ChartBarIcon,
   },
   {
-    id: 'equipment_selection',
-    title: 'Equipment Selection',
-    description: 'Selected equipment specifications and justification',
+    id: "equipment_selection",
+    title: "Equipment Selection",
+    description: "Selected equipment specifications and justification",
     included: true,
     required: false,
-    icon: CogIcon
+    icon: CogIcon,
   },
   {
-    id: 'system_design',
-    title: 'System Design',
-    description: 'Ductwork, piping, and distribution system details',
+    id: "system_design",
+    title: "System Design",
+    description: "Ductwork, piping, and distribution system details",
     included: true,
     required: false,
-    icon: ShareIcon
+    icon: ShareIcon,
   },
   {
-    id: 'energy_analysis',
-    title: 'Energy Analysis',
-    description: 'Energy consumption estimates and efficiency analysis',
+    id: "energy_analysis",
+    title: "Energy Analysis",
+    description: "Energy consumption estimates and efficiency analysis",
     included: false,
     required: false,
-    icon: ChartBarIcon
+    icon: ChartBarIcon,
   },
   {
-    id: 'compliance',
-    title: 'Code Compliance',
-    description: 'Building code and standard compliance verification',
+    id: "compliance",
+    title: "Code Compliance",
+    description: "Building code and standard compliance verification",
     included: false,
     required: false,
-    icon: CheckCircleIcon
+    icon: CheckCircleIcon,
   },
   {
-    id: 'maintenance',
-    title: 'Maintenance Plan',
-    description: 'Recommended maintenance schedule and procedures',
+    id: "maintenance",
+    title: "Maintenance Plan",
+    description: "Recommended maintenance schedule and procedures",
     included: false,
     required: false,
-    icon: CogIcon
-  }
+    icon: CogIcon,
+  },
 ];
 
 interface ReportMetrics {
@@ -101,26 +101,38 @@ interface ReportMetrics {
 
 export function Report() {
   const { state } = useHVAC();
-  
+
   // Report configuration
-  const [reportTitle, setReportTitle] = useState<string>('HVAC System Design Report');
-  const [clientName, setClientName] = useState<string>('');
-  const [projectNumber, setProjectNumber] = useState<string>('');
-  const [engineer, setEngineer] = useState<string>('');
-  const [reportDate, setReportDate] = useState<string>(new Date().toISOString().split('T')[0]);
-  const [includeSections, setIncludeSections] = useState<Record<string, boolean>>(
-    reportSections.reduce((acc, section) => ({
-      ...acc,
-      [section.id]: section.included
-    }), {})
+  const [reportTitle, setReportTitle] = useState<string>(
+    "HVAC System Design Report",
   );
-  
+  const [clientName, setClientName] = useState<string>("");
+  const [projectNumber, setProjectNumber] = useState<string>("");
+  const [engineer, setEngineer] = useState<string>("");
+  const [reportDate, setReportDate] = useState<string>(
+    new Date().toISOString().split("T")[0],
+  );
+  const [includeSections, setIncludeSections] = useState<
+    Record<string, boolean>
+  >(
+    reportSections.reduce(
+      (acc, section) => ({
+        ...acc,
+        [section.id]: section.included,
+      }),
+      {},
+    ),
+  );
+
   // Report format options
-  const [reportFormat, setReportFormat] = useState<'professional' | 'detailed' | 'summary'>('professional');
+  const [reportFormat, setReportFormat] = useState<
+    "professional" | "detailed" | "summary"
+  >("professional");
   const [includeCalculations, setIncludeCalculations] = useState<boolean>(true);
   const [includeCharts, setIncludeCharts] = useState<boolean>(true);
-  const [includeRecommendations, setIncludeRecommendations] = useState<boolean>(true);
-  
+  const [includeRecommendations, setIncludeRecommendations] =
+    useState<boolean>(true);
+
   // Generate report preview
   const [showPreview, setShowPreview] = useState<boolean>(false);
 
@@ -133,14 +145,21 @@ export function Report() {
     let recommendations = 0;
 
     // Check building dimensions completion
-    if (state.buildingDimensions.length && state.buildingDimensions.width && state.buildingDimensions.height) {
+    if (
+      state.buildingDimensions.length &&
+      state.buildingDimensions.width &&
+      state.buildingDimensions.height
+    ) {
       completedSections++;
     } else {
       criticalIssues++;
     }
 
     // Check load estimation
-    if (state.loadEstimation.heatingLoad > 0 || state.loadEstimation.coolingLoad > 0) {
+    if (
+      state.loadEstimation.heatingLoad > 0 ||
+      state.loadEstimation.coolingLoad > 0
+    ) {
       completedSections++;
     } else {
       warnings++;
@@ -154,7 +173,7 @@ export function Report() {
     // Check AC blocks
     if (state.acBlocks.length > 0) {
       completedSections++;
-      if (state.acBlocks.some(block => !block.isCompleted)) {
+      if (state.acBlocks.some((block) => !block.isCompleted)) {
         warnings++;
       }
     } else {
@@ -173,41 +192,55 @@ export function Report() {
       completedSections,
       criticalIssues,
       warnings,
-      recommendations
+      recommendations,
     };
   }, [state]);
 
   // Generate executive summary
   const generateExecutiveSummary = (): string[] => {
     const summary = [];
-    
+
     if (state.projectData.projectName) {
-      summary.push(`This report presents the HVAC system design for ${state.projectData.projectName}.`);
+      summary.push(
+        `This report presents the HVAC system design for ${state.projectData.projectName}.`,
+      );
     }
-    
+
     if (state.buildingDimensions.length && state.buildingDimensions.width) {
-      const area = (state.buildingDimensions.length * state.buildingDimensions.width).toFixed(0);
+      const area = (
+        state.buildingDimensions.length * state.buildingDimensions.width
+      ).toFixed(0);
       summary.push(`The building has a total floor area of ${area} m².`);
     }
-    
+
     if (state.loadEstimation.coolingLoad > 0) {
-      summary.push(`The calculated cooling load is ${state.loadEstimation.coolingLoad.toFixed(1)} kW.`);
+      summary.push(
+        `The calculated cooling load is ${state.loadEstimation.coolingLoad.toFixed(1)} kW.`,
+      );
     }
-    
+
     if (state.loadEstimation.heatingLoad > 0) {
-      summary.push(`The calculated heating load is ${state.loadEstimation.heatingLoad.toFixed(1)} kW.`);
+      summary.push(
+        `The calculated heating load is ${state.loadEstimation.heatingLoad.toFixed(1)} kW.`,
+      );
     }
-    
+
     if (state.acBlocks.length > 0) {
-      summary.push(`The design includes ${state.acBlocks.length} air conditioning blocks.`);
+      summary.push(
+        `The design includes ${state.acBlocks.length} air conditioning blocks.`,
+      );
     }
-    
-    summary.push(`Project completion status: ${projectMetrics.completionPercentage.toFixed(0)}%.`);
-    
+
+    summary.push(
+      `Project completion status: ${projectMetrics.completionPercentage.toFixed(0)}%.`,
+    );
+
     if (projectMetrics.criticalIssues > 0) {
-      summary.push(`Note: ${projectMetrics.criticalIssues} critical issues require attention before finalization.`);
+      summary.push(
+        `Note: ${projectMetrics.criticalIssues} critical issues require attention before finalization.`,
+      );
     }
-    
+
     return summary;
   };
 
@@ -215,32 +248,38 @@ export function Report() {
   const generateProjectData = () => {
     return {
       projectInfo: {
-        name: state.projectData.projectName || 'Unnamed Project',
-        location: state.projectData.location || 'Not specified',
-        description: state.projectData.description || 'No description provided',
-        client: clientName || 'Not specified',
-        engineer: engineer || 'Not specified',
-        date: reportDate
+        name: state.projectData.projectName || "Unnamed Project",
+        location: state.projectData.location || "Not specified",
+        description: state.projectData.description || "No description provided",
+        client: clientName || "Not specified",
+        engineer: engineer || "Not specified",
+        date: reportDate,
       },
       buildingData: {
         length: state.buildingDimensions.length || 0,
         width: state.buildingDimensions.width || 0,
         height: state.buildingDimensions.height || 0,
-        area: (state.buildingDimensions.length || 0) * (state.buildingDimensions.width || 0),
-        volume: (state.buildingDimensions.length || 0) * (state.buildingDimensions.width || 0) * (state.buildingDimensions.height || 0)
+        area:
+          (state.buildingDimensions.length || 0) *
+          (state.buildingDimensions.width || 0),
+        volume:
+          (state.buildingDimensions.length || 0) *
+          (state.buildingDimensions.width || 0) *
+          (state.buildingDimensions.height || 0),
       },
       loadData: {
         coolingLoad: state.loadEstimation.coolingLoad || 0,
         heatingLoad: state.loadEstimation.heatingLoad || 0,
         ventilationLoad: state.loadEstimation.ventilationLoad || 0,
-        internalGains: state.loadEstimation.internalGains || 0
+        internalGains: state.loadEstimation.internalGains || 0,
       },
       systemData: {
         acBlocks: state.acBlocks.length,
-        completedBlocks: state.acBlocks.filter(block => block.isCompleted).length,
+        completedBlocks: state.acBlocks.filter((block) => block.isCompleted)
+          .length,
         supplyDuct: state.supplyDuct,
-        returnDuct: state.returnDuct
-      }
+        returnDuct: state.returnDuct,
+      },
     };
   };
 
@@ -249,11 +288,11 @@ export function Report() {
 
   // Handle section inclusion toggle
   const toggleSection = (sectionId: string) => {
-    const section = reportSections.find(s => s.id === sectionId);
+    const section = reportSections.find((s) => s.id === sectionId);
     if (section && !section.required) {
-      setIncludeSections(prev => ({
+      setIncludeSections((prev) => ({
         ...prev,
-        [sectionId]: !prev[sectionId]
+        [sectionId]: !prev[sectionId],
       }));
     }
   };
@@ -263,58 +302,76 @@ export function Report() {
     const content = {
       header: {
         title: reportTitle,
-        projectNumber: projectNumber || 'No Project Number',
-        client: clientName || 'No Client Specified',
-        engineer: engineer || 'No Engineer Specified',
-        date: reportDate
+        projectNumber: projectNumber || "No Project Number",
+        client: clientName || "No Client Specified",
+        engineer: engineer || "No Engineer Specified",
+        date: reportDate,
       },
-      executiveSummary: includeSections.executive_summary ? executiveSummary : [],
+      executiveSummary: includeSections.executive_summary
+        ? executiveSummary
+        : [],
       projectDetails: includeSections.project_details ? projectData : null,
-      sections: reportSections.filter(section => includeSections[section.id]),
+      sections: reportSections.filter((section) => includeSections[section.id]),
       metrics: projectMetrics,
-      recommendations: includeRecommendations ? generateRecommendations() : []
+      recommendations: includeRecommendations ? generateRecommendations() : [],
     };
-    
+
     return content;
   };
 
   // Generate recommendations
   const generateRecommendations = (): string[] => {
     const recommendations = [];
-    
+
     if (projectMetrics.completionPercentage < 70) {
-      recommendations.push('Complete all required design sections for a comprehensive analysis.');
+      recommendations.push(
+        "Complete all required design sections for a comprehensive analysis.",
+      );
     }
-    
+
     if (state.loadEstimation.coolingLoad === 0) {
-      recommendations.push('Perform detailed load calculations to ensure proper equipment sizing.');
+      recommendations.push(
+        "Perform detailed load calculations to ensure proper equipment sizing.",
+      );
     }
-    
+
     if (state.acBlocks.length === 0) {
-      recommendations.push('Define air conditioning blocks for proper system layout.');
+      recommendations.push(
+        "Define air conditioning blocks for proper system layout.",
+      );
     }
-    
+
     if (!state.buildingDimensions.length || !state.buildingDimensions.width) {
-      recommendations.push('Specify accurate building dimensions for proper system design.');
+      recommendations.push(
+        "Specify accurate building dimensions for proper system design.",
+      );
     }
-    
-    recommendations.push('Consider energy-efficient equipment selection for long-term operational savings.');
-    recommendations.push('Plan for regular maintenance schedules to ensure optimal system performance.');
-    recommendations.push('Verify all local building codes and standards compliance.');
-    
+
+    recommendations.push(
+      "Consider energy-efficient equipment selection for long-term operational savings.",
+    );
+    recommendations.push(
+      "Plan for regular maintenance schedules to ensure optimal system performance.",
+    );
+    recommendations.push(
+      "Verify all local building codes and standards compliance.",
+    );
+
     return recommendations;
   };
 
   // Export functionality (simplified for demo)
-  const exportReport = (format: 'pdf' | 'word' | 'excel') => {
+  const exportReport = (format: "pdf" | "word" | "excel") => {
     const content = generateReportContent();
-    
+
     // In a real application, this would generate actual files
-    const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(content, null, 2)], {
+      type: "application/json",
+    });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `hvac-report-${Date.now()}.${format === 'excel' ? 'json' : format}`;
+    a.download = `hvac-report-${Date.now()}.${format === "excel" ? "json" : format}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -328,7 +385,11 @@ export function Report() {
       </h2>
 
       {/* Project Metrics Overview */}
-      <Block title="Project Status Overview" defaultExpanded gradient="from-blue-50 to-indigo-50">
+      <Block
+        title="Project Status Overview"
+        defaultExpanded
+        gradient="from-blue-50 to-indigo-50"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="text-center p-4 bg-white rounded-lg border">
             <div className="text-3xl font-bold text-blue-600">
@@ -336,13 +397,13 @@ export function Report() {
             </div>
             <div className="text-sm text-gray-600">Project Completion</div>
             <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-              <div 
-                className="bg-blue-600 h-2 rounded-full" 
+              <div
+                className="bg-blue-600 h-2 rounded-full"
                 style={{ width: `${projectMetrics.completionPercentage}%` }}
               ></div>
             </div>
           </div>
-          
+
           <div className="text-center p-4 bg-white rounded-lg border">
             <div className="text-3xl font-bold text-green-600">
               {projectMetrics.completedSections}
@@ -352,7 +413,7 @@ export function Report() {
             </div>
             <CheckCircleIcon className="h-6 w-6 text-green-500 mx-auto mt-2" />
           </div>
-          
+
           <div className="text-center p-4 bg-white rounded-lg border">
             <div className="text-3xl font-bold text-red-600">
               {projectMetrics.criticalIssues}
@@ -360,7 +421,7 @@ export function Report() {
             <div className="text-sm text-gray-600">Critical Issues</div>
             <ExclamationTriangleIcon className="h-6 w-6 text-red-500 mx-auto mt-2" />
           </div>
-          
+
           <div className="text-center p-4 bg-white rounded-lg border">
             <div className="text-3xl font-bold text-yellow-600">
               {projectMetrics.warnings}
@@ -372,7 +433,11 @@ export function Report() {
       </Block>
 
       {/* Report Configuration */}
-      <Block title="Report Configuration" defaultExpanded gradient="from-green-50 to-teal-50">
+      <Block
+        title="Report Configuration"
+        defaultExpanded
+        gradient="from-green-50 to-teal-50"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div className="space-y-4">
             <FormField
@@ -382,7 +447,7 @@ export function Report() {
               onChange={setReportTitle}
               placeholder="Enter report title"
             />
-            
+
             <FormField
               label="Client Name"
               type="text"
@@ -390,7 +455,7 @@ export function Report() {
               onChange={setClientName}
               placeholder="Enter client name"
             />
-            
+
             <FormField
               label="Project Number"
               type="text"
@@ -399,7 +464,7 @@ export function Report() {
               placeholder="Enter project number"
             />
           </div>
-          
+
           <div className="space-y-4">
             <FormField
               label="Engineer Name"
@@ -408,23 +473,27 @@ export function Report() {
               onChange={setEngineer}
               placeholder="Enter engineer name"
             />
-            
+
             <FormField
               label="Report Date"
               type="date"
               value={reportDate}
               onChange={setReportDate}
             />
-            
+
             <FormField
               label="Report Format"
               type="select"
               value={reportFormat}
-              onChange={(value) => setReportFormat(value as 'professional' | 'detailed' | 'summary')}
+              onChange={(value) =>
+                setReportFormat(
+                  value as "professional" | "detailed" | "summary",
+                )
+              }
               options={[
-                { value: 'professional', label: 'Professional (Standard)' },
-                { value: 'detailed', label: 'Detailed (Comprehensive)' },
-                { value: 'summary', label: 'Summary (Executive)' }
+                { value: "professional", label: "Professional (Standard)" },
+                { value: "detailed", label: "Detailed (Comprehensive)" },
+                { value: "summary", label: "Summary (Executive)" },
               ]}
             />
           </div>
@@ -439,11 +508,14 @@ export function Report() {
               onChange={(e) => setIncludeCalculations(e.target.checked)}
               className="rounded"
             />
-            <label htmlFor="includeCalculations" className="text-sm font-medium">
+            <label
+              htmlFor="includeCalculations"
+              className="text-sm font-medium"
+            >
               Include Detailed Calculations
             </label>
           </div>
-          
+
           <div className="flex items-center space-x-3">
             <input
               type="checkbox"
@@ -456,7 +528,7 @@ export function Report() {
               Include Charts & Diagrams
             </label>
           </div>
-          
+
           <div className="flex items-center space-x-3">
             <input
               type="checkbox"
@@ -465,7 +537,10 @@ export function Report() {
               onChange={(e) => setIncludeRecommendations(e.target.checked)}
               className="rounded"
             />
-            <label htmlFor="includeRecommendations" className="text-sm font-medium">
+            <label
+              htmlFor="includeRecommendations"
+              className="text-sm font-medium"
+            >
               Include Recommendations
             </label>
           </div>
@@ -482,19 +557,23 @@ export function Report() {
                 key={section.id}
                 className={`p-4 border rounded-lg cursor-pointer transition-all ${
                   includeSections[section.id]
-                    ? 'border-orange-500 bg-orange-50'
-                    : 'border-gray-200 hover:border-gray-300'
-                } ${section.required ? 'opacity-75' : ''}`}
+                    ? "border-orange-500 bg-orange-50"
+                    : "border-gray-200 hover:border-gray-300"
+                } ${section.required ? "opacity-75" : ""}`}
                 onClick={() => toggleSection(section.id)}
               >
                 <div className="flex items-start space-x-3">
                   <IconComponent className="h-6 w-6 text-orange-600 mt-1" />
                   <div className="flex-1">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-gray-900">{section.title}</h4>
+                      <h4 className="font-medium text-gray-900">
+                        {section.title}
+                      </h4>
                       <div className="flex items-center space-x-2">
                         {section.required && (
-                          <span className="text-xs text-red-600 font-medium">Required</span>
+                          <span className="text-xs text-red-600 font-medium">
+                            Required
+                          </span>
                         )}
                         <input
                           type="checkbox"
@@ -505,7 +584,9 @@ export function Report() {
                         />
                       </div>
                     </div>
-                    <p className="text-sm text-gray-600 mt-1">{section.description}</p>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {section.description}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -523,28 +604,28 @@ export function Report() {
               className="bg-purple-600 text-white px-6 py-2 rounded hover:bg-purple-700 transition-colors flex items-center space-x-2"
             >
               <DocumentTextIcon className="h-5 w-5" />
-              <span>{showPreview ? 'Hide Preview' : 'Show Preview'}</span>
+              <span>{showPreview ? "Hide Preview" : "Show Preview"}</span>
             </button>
-            
+
             <div className="flex space-x-2">
               <button
-                onClick={() => exportReport('pdf')}
+                onClick={() => exportReport("pdf")}
                 className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition-colors flex items-center space-x-2"
               >
                 <PrinterIcon className="h-4 w-4" />
                 <span>PDF</span>
               </button>
-              
+
               <button
-                onClick={() => exportReport('word')}
+                onClick={() => exportReport("word")}
                 className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors flex items-center space-x-2"
               >
                 <DocumentTextIcon className="h-4 w-4" />
                 <span>Word</span>
               </button>
-              
+
               <button
-                onClick={() => exportReport('excel')}
+                onClick={() => exportReport("excel")}
                 className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition-colors flex items-center space-x-2"
               >
                 <ChartBarIcon className="h-4 w-4" />
@@ -556,19 +637,31 @@ export function Report() {
           {showPreview && (
             <div className="bg-white border rounded-lg p-6 max-h-96 overflow-y-auto">
               <div className="text-center mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">{reportTitle}</h1>
-                <p className="text-gray-600">Project: {projectNumber || 'No Project Number'}</p>
-                <p className="text-gray-600">Client: {clientName || 'No Client Specified'}</p>
-                <p className="text-gray-600">Engineer: {engineer || 'No Engineer Specified'}</p>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  {reportTitle}
+                </h1>
+                <p className="text-gray-600">
+                  Project: {projectNumber || "No Project Number"}
+                </p>
+                <p className="text-gray-600">
+                  Client: {clientName || "No Client Specified"}
+                </p>
+                <p className="text-gray-600">
+                  Engineer: {engineer || "No Engineer Specified"}
+                </p>
                 <p className="text-gray-600">Date: {reportDate}</p>
               </div>
 
               {includeSections.executive_summary && (
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-3">Executive Summary</h2>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-3">
+                    Executive Summary
+                  </h2>
                   <div className="space-y-2">
                     {executiveSummary.map((sentence, index) => (
-                      <p key={index} className="text-gray-700">{sentence}</p>
+                      <p key={index} className="text-gray-700">
+                        {sentence}
+                      </p>
                     ))}
                   </div>
                 </div>
@@ -576,27 +669,65 @@ export function Report() {
 
               {includeSections.project_details && (
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-3">Project Details</h2>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-3">
+                    Project Details
+                  </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <h3 className="font-medium text-gray-900 mb-2">Building Information</h3>
+                      <h3 className="font-medium text-gray-900 mb-2">
+                        Building Information
+                      </h3>
                       <CalculationResults
                         results={[
-                          { label: 'Length', value: projectData.buildingData.length, unit: 'm' },
-                          { label: 'Width', value: projectData.buildingData.width, unit: 'm' },
-                          { label: 'Height', value: projectData.buildingData.height, unit: 'm' },
-                          { label: 'Floor Area', value: projectData.buildingData.area.toFixed(0), unit: 'm²' }
+                          {
+                            label: "Length",
+                            value: projectData.buildingData.length,
+                            unit: "m",
+                          },
+                          {
+                            label: "Width",
+                            value: projectData.buildingData.width,
+                            unit: "m",
+                          },
+                          {
+                            label: "Height",
+                            value: projectData.buildingData.height,
+                            unit: "m",
+                          },
+                          {
+                            label: "Floor Area",
+                            value: projectData.buildingData.area.toFixed(0),
+                            unit: "m²",
+                          },
                         ]}
                       />
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900 mb-2">Load Summary</h3>
+                      <h3 className="font-medium text-gray-900 mb-2">
+                        Load Summary
+                      </h3>
                       <CalculationResults
                         results={[
-                          { label: 'Cooling Load', value: projectData.loadData.coolingLoad.toFixed(1), unit: 'kW' },
-                          { label: 'Heating Load', value: projectData.loadData.heatingLoad.toFixed(1), unit: 'kW' },
-                          { label: 'Ventilation Load', value: projectData.loadData.ventilationLoad.toFixed(1), unit: 'kW' },
-                          { label: 'AC Blocks', value: projectData.systemData.acBlocks.toString() }
+                          {
+                            label: "Cooling Load",
+                            value: projectData.loadData.coolingLoad.toFixed(1),
+                            unit: "kW",
+                          },
+                          {
+                            label: "Heating Load",
+                            value: projectData.loadData.heatingLoad.toFixed(1),
+                            unit: "kW",
+                          },
+                          {
+                            label: "Ventilation Load",
+                            value:
+                              projectData.loadData.ventilationLoad.toFixed(1),
+                            unit: "kW",
+                          },
+                          {
+                            label: "AC Blocks",
+                            value: projectData.systemData.acBlocks.toString(),
+                          },
                         ]}
                       />
                     </div>
@@ -606,7 +737,9 @@ export function Report() {
 
               {includeRecommendations && (
                 <div className="mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-3">Recommendations</h2>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-3">
+                    Recommendations
+                  </h2>
                   <ul className="list-disc list-inside space-y-1 text-gray-700">
                     {generateRecommendations().map((rec, index) => (
                       <li key={index}>{rec}</li>
@@ -628,14 +761,16 @@ export function Report() {
             </div>
             <div className="text-sm text-gray-600">Included Sections</div>
           </div>
-          
+
           <div className="text-center">
             <div className="text-2xl font-bold text-green-600">
-              {Math.ceil(Object.values(includeSections).filter(Boolean).length * 1.5)}
+              {Math.ceil(
+                Object.values(includeSections).filter(Boolean).length * 1.5,
+              )}
             </div>
             <div className="text-sm text-gray-600">Estimated Pages</div>
           </div>
-          
+
           <div className="text-center">
             <div className="text-2xl font-bold text-purple-600">
               {projectMetrics.recommendations}

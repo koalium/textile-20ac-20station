@@ -1,9 +1,9 @@
-import React from 'react';
-import { useHVAC } from '../../context/HVACContext';
-import { Sidebar } from './Sidebar';
-import { MainContent } from './MainContent';
-import { FloatingActions } from './shared/FloatingActions';
-import { StatusIndicator } from './shared/StatusIndicator';
+import React from "react";
+import { useHVAC } from "../../context/HVACContext";
+import { Sidebar } from "./Sidebar";
+import { MainContent } from "./MainContent";
+import { FloatingActions } from "./shared/FloatingActions";
+import { StatusIndicator } from "./shared/StatusIndicator";
 
 export function HVACDesignTool() {
   const { state } = useHVAC();

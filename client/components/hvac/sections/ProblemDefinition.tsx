@@ -1,7 +1,7 @@
-import React from 'react';
-import { useHVAC } from '../../../context/HVACContext';
-import { Block } from '../shared/Block';
-import { FormField } from '../shared/FormField';
+import React from "react";
+import { useHVAC } from "../../../context/HVACContext";
+import { Block } from "../shared/Block";
+import { FormField } from "../shared/FormField";
 import {
   InformationCircleIcon,
   CogIcon,
@@ -13,16 +13,16 @@ import {
   FireIcon,
   BeakerIcon,
   SunIcon,
-  EyeDropperIcon
-} from '@heroicons/react/24/outline';
+  EyeDropperIcon,
+} from "@heroicons/react/24/outline";
 
 export function ProblemDefinition() {
   const { state, dispatch } = useHVAC();
 
   const updateProjectData = (field: string, value: string) => {
     dispatch({
-      type: 'UPDATE_PROJECT_DATA',
-      payload: { [field]: value }
+      type: "UPDATE_PROJECT_DATA",
+      payload: { [field]: value },
     });
   };
 
@@ -33,14 +33,18 @@ export function ProblemDefinition() {
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-16 -translate-x-16"></div>
-        
+
         <div className="relative z-10 flex items-center gap-6">
           <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
             <InformationCircleIcon className="w-8 h-8" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold tracking-tight mb-2">Problem Definition</h1>
-            <p className="text-xl text-red-100 font-medium">Define your HVAC project requirements and environmental parameters</p>
+            <h1 className="text-4xl font-bold tracking-tight mb-2">
+              Problem Definition
+            </h1>
+            <p className="text-xl text-red-100 font-medium">
+              Define your HVAC project requirements and environmental parameters
+            </p>
             <div className="mt-4 flex items-center gap-4 text-sm text-red-100">
               <div className="flex items-center gap-1">
                 <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
@@ -53,9 +57,9 @@ export function ProblemDefinition() {
         </div>
       </div>
 
-      <Block 
-        title="Project Information" 
-        defaultExpanded 
+      <Block
+        title="Project Information"
+        defaultExpanded
         gradient="from-red-50 via-pink-50 to-rose-50"
         icon={BuildingOfficeIcon}
       >
@@ -64,25 +68,25 @@ export function ProblemDefinition() {
             <FormField
               label="Project Name"
               value={state.projectData.name}
-              onChange={(value) => updateProjectData('name', value)}
+              onChange={(value) => updateProjectData("name", value)}
               placeholder="Enter your project name"
               icon={DocumentTextIcon}
             />
-            
+
             <FormField
               label="Client Name"
               value={state.projectData.client}
-              onChange={(value) => updateProjectData('client', value)}
+              onChange={(value) => updateProjectData("client", value)}
               placeholder="Enter client or organization name"
               icon={UserIcon}
             />
           </div>
-          
+
           <FormField
             label="Project Description"
             type="textarea"
             value={state.projectData.description}
-            onChange={(value) => updateProjectData('description', value)}
+            onChange={(value) => updateProjectData("description", value)}
             placeholder="Describe the scope, objectives, and special requirements of this HVAC project..."
             rows={4}
             icon={DocumentTextIcon}
@@ -100,8 +104,8 @@ export function ProblemDefinition() {
         </div>
       </Block>
 
-      <Block 
-        title="Design Requirements" 
+      <Block
+        title="Design Requirements"
         gradient="from-orange-50 via-amber-50 to-yellow-50"
         icon={CogIcon}
       >
@@ -111,29 +115,31 @@ export function ProblemDefinition() {
               label="Cooling Capacity (Ton)"
               type="number"
               value={state.projectData.coolingCapacity}
-              onChange={(value) => updateProjectData('coolingCapacity', value)}
+              onChange={(value) => updateProjectData("coolingCapacity", value)}
               placeholder="0"
               min="0"
               step="0.5"
               icon={BoltIcon}
             />
-            
+
             <FormField
               label="Heating Capacity (kW)"
               type="number"
               value={state.projectData.heatingCapacity}
-              onChange={(value) => updateProjectData('heatingCapacity', value)}
+              onChange={(value) => updateProjectData("heatingCapacity", value)}
               placeholder="0"
               min="0"
               step="1"
               icon={FireIcon}
             />
-            
+
             <FormField
               label="Airflow Requirements (CFM)"
               type="number"
               value={state.projectData.airflowRequirements}
-              onChange={(value) => updateProjectData('airflowRequirements', value)}
+              onChange={(value) =>
+                updateProjectData("airflowRequirements", value)
+              }
               placeholder="0"
               min="0"
               step="100"
@@ -149,15 +155,21 @@ export function ProblemDefinition() {
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="bg-white/50 p-3 rounded-lg">
-                <div className="font-medium text-amber-700">Cooling Rule of Thumb</div>
+                <div className="font-medium text-amber-700">
+                  Cooling Rule of Thumb
+                </div>
                 <div className="text-amber-600">400-600 sq ft per ton</div>
               </div>
               <div className="bg-white/50 p-3 rounded-lg">
-                <div className="font-medium text-amber-700">Heating Guideline</div>
+                <div className="font-medium text-amber-700">
+                  Heating Guideline
+                </div>
                 <div className="text-amber-600">30-50 W per sq meter</div>
               </div>
               <div className="bg-white/50 p-3 rounded-lg">
-                <div className="font-medium text-amber-700">Airflow Standard</div>
+                <div className="font-medium text-amber-700">
+                  Airflow Standard
+                </div>
                 <div className="text-amber-600">0.5-2 CFM per sq ft</div>
               </div>
             </div>
@@ -165,8 +177,8 @@ export function ProblemDefinition() {
         </div>
       </Block>
 
-      <Block 
-        title="Environmental Conditions" 
+      <Block
+        title="Environmental Conditions"
         gradient="from-blue-50 via-sky-50 to-cyan-50"
         icon={CloudIcon}
       >
@@ -176,7 +188,7 @@ export function ProblemDefinition() {
               label="Outdoor Design Temperature (°C)"
               type="number"
               value={state.projectData.outdoorTemp}
-              onChange={(value) => updateProjectData('outdoorTemp', value)}
+              onChange={(value) => updateProjectData("outdoorTemp", value)}
               placeholder="25"
               step="0.5"
               icon={SunIcon}
@@ -186,17 +198,17 @@ export function ProblemDefinition() {
               label="Indoor Design Temperature (°C)"
               type="number"
               value={state.projectData.indoorTemp}
-              onChange={(value) => updateProjectData('indoorTemp', value)}
+              onChange={(value) => updateProjectData("indoorTemp", value)}
               placeholder="22"
               step="0.5"
               icon={SunIcon}
             />
-            
+
             <FormField
               label="Relative Humidity (%)"
               type="number"
               value={state.projectData.relativeHumidity}
-              onChange={(value) => updateProjectData('relativeHumidity', value)}
+              onChange={(value) => updateProjectData("relativeHumidity", value)}
               placeholder="50"
               min="0"
               max="100"
@@ -213,7 +225,9 @@ export function ProblemDefinition() {
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h5 className="font-medium text-sky-700 mb-2">Temperature Ranges</h5>
+                <h5 className="font-medium text-sky-700 mb-2">
+                  Temperature Ranges
+                </h5>
                 <div className="space-y-2 text-sm text-sky-600">
                   <div className="flex justify-between">
                     <span>Tropical:</span>
@@ -230,7 +244,9 @@ export function ProblemDefinition() {
                 </div>
               </div>
               <div>
-                <h5 className="font-medium text-sky-700 mb-2">Humidity Guidelines</h5>
+                <h5 className="font-medium text-sky-700 mb-2">
+                  Humidity Guidelines
+                </h5>
                 <div className="space-y-2 text-sm text-sky-600">
                   <div className="flex justify-between">
                     <span>Comfort Zone:</span>
@@ -254,7 +270,9 @@ export function ProblemDefinition() {
       {/* Progress indicator */}
       <div className="mt-12 p-6 bg-gradient-to-r from-slate-50 to-gray-50 rounded-xl border border-slate-200">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-medium text-slate-600">Project Definition Progress</span>
+          <span className="text-sm font-medium text-slate-600">
+            Project Definition Progress
+          </span>
           <span className="text-sm text-slate-500">Step 1 of 17</span>
         </div>
         <div className="w-full bg-slate-200 rounded-full h-2">
