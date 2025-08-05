@@ -149,6 +149,24 @@ const initialState: HVACState = {
   ],
   selectedFilter: null,
   filterCount: '1',
+  supplyDuct: {
+    shape: 'circular',
+    height: '1.2',
+    width: '1.2',
+    count: '1',
+    ventWidth: '0.5',
+    ventLength: '1.2',
+    ventCount: '1',
+  },
+  returnDuct: {
+    shape: 'rectangular',
+    height: '1.2',
+    width: '1.8',
+    count: '1',
+    ventWidth: '0.05',
+    ventLength: '1.8',
+    ventCount: '1',
+  },
 };
 
 // Reducer
