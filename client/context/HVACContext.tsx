@@ -1,0 +1,297 @@
+import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+
+// Types for the HVAC state
+export interface ProjectData {
+  name: string;
+  client: string;
+  description: string;
+  coolingCapacity: string;
+  heatingCapacity: string;
+  airflowRequirements: string;
+  outdoorTemp: string;
+  indoorTemp: string;
+  relativeHumidity: string;
+}
+
+export interface BuildingDimensions {
+  length: string;
+  width: string;
+  height: string;
+  floorCount: string;
+  floorHeight: string;
+}
+
+export interface LoadEstimation {
+  sunlightPower: string;
+  machinePower: string;
+  hotDayTemp: string;
+  hotDayHumidity: string;
+  coldDayTemp: string;
+  coldDayHumidity: string;
+  wallMaterial: string;
+  wallUValue: number;
+  wallArea: string;
+  ceilingMaterial: string;
+  ceilingUValue: number;
+  ceilingArea: string;
+}
+
+export interface Space {
+  id: string;
+  name: string;
+  width: string;
+  length: string;
+  height: string;
+  ach: string;
+}
+
+export interface ACBlock {
+  id: string;
+  spaces: Space[];
+}
+
+export interface SelectedFilter {
+  diameter: number;
+  length: number;
+}
+
+export interface HVACState {
+  activeSection: string;
+  sidebarCollapsed: boolean;
+  projectData: ProjectData;
+  buildingDimensions: BuildingDimensions;
+  loadEstimation: LoadEstimation;
+  acBlocks: ACBlock[];
+  selectedFilter: SelectedFilter | null;
+  filterCount: string;
+}
+
+// Actions
+type HVACAction =
+  | { type: 'SET_ACTIVE_SECTION'; payload: string }
+  | { type: 'TOGGLE_SIDEBAR' }
+  | { type: 'UPDATE_PROJECT_DATA'; payload: Partial<ProjectData> }
+  | { type: 'UPDATE_BUILDING_DIMENSIONS'; payload: Partial<BuildingDimensions> }
+  | { type: 'UPDATE_LOAD_ESTIMATION'; payload: Partial<LoadEstimation> }
+  | { type: 'ADD_AC_BLOCK' }
+  | { type: 'REMOVE_AC_BLOCK'; payload: string }
+  | { type: 'UPDATE_AC_BLOCK'; payload: { blockId: string; spaces: Space[] } }
+  | { type: 'ADD_SPACE'; payload: string }
+  | { type: 'REMOVE_SPACE'; payload: { blockId: string; spaceId: string } }
+  | { type: 'UPDATE_SPACE'; payload: { blockId: string; spaceId: string; space: Partial<Space> } }
+  | { type: 'SET_SELECTED_FILTER'; payload: SelectedFilter | null }
+  | { type: 'UPDATE_FILTER_COUNT'; payload: string };
+
+// Initial state
+const initialState: HVACState = {
+  activeSection: 'problem-definition',
+  sidebarCollapsed: false,
+  projectData: {
+    name: '',
+    client: '',
+    description: '',
+    coolingCapacity: '',
+    heatingCapacity: '',
+    airflowRequirements: '',
+    outdoorTemp: '',
+    indoorTemp: '',
+    relativeHumidity: '',
+  },
+  buildingDimensions: {
+    length: '',
+    width: '',
+    height: '',
+    floorCount: '',
+    floorHeight: '',
+  },
+  loadEstimation: {
+    sunlightPower: '800',
+    machinePower: '50',
+    hotDayTemp: '45',
+    hotDayHumidity: '70',
+    coldDayTemp: '-5',
+    coldDayHumidity: '30',
+    wallMaterial: 'brick',
+    wallUValue: 1.5,
+    wallArea: '',
+    ceilingMaterial: 'concrete',
+    ceilingUValue: 2.5,
+    ceilingArea: '',
+  },
+  acBlocks: [
+    {
+      id: 'ac_1',
+      spaces: [
+        {
+          id: '1',
+          name: 'Space 1',
+          width: '21',
+          length: '44',
+          height: '4.4',
+          ach: '33',
+        },
+      ],
+    },
+  ],
+  selectedFilter: null,
+  filterCount: '1',
+};
+
+// Reducer
+function hvacReducer(state: HVACState, action: HVACAction): HVACState {
+  switch (action.type) {
+    case 'SET_ACTIVE_SECTION':
+      return { ...state, activeSection: action.payload };
+
+    case 'TOGGLE_SIDEBAR':
+      return { ...state, sidebarCollapsed: !state.sidebarCollapsed };
+
+    case 'UPDATE_PROJECT_DATA':
+      return {
+        ...state,
+        projectData: { ...state.projectData, ...action.payload },
+      };
+
+    case 'UPDATE_BUILDING_DIMENSIONS':
+      return {
+        ...state,
+        buildingDimensions: { ...state.buildingDimensions, ...action.payload },
+      };
+
+    case 'UPDATE_LOAD_ESTIMATION':
+      return {
+        ...state,
+        loadEstimation: { ...state.loadEstimation, ...action.payload },
+      };
+
+    case 'ADD_AC_BLOCK':
+      const newBlockId = `ac_${state.acBlocks.length + 1}`;
+      return {
+        ...state,
+        acBlocks: [
+          ...state.acBlocks,
+          {
+            id: newBlockId,
+            spaces: [
+              {
+                id: '1',
+                name: 'Space 1',
+                width: '21',
+                length: '44',
+                height: '4.4',
+                ach: '33',
+              },
+            ],
+          },
+        ],
+      };
+
+    case 'REMOVE_AC_BLOCK':
+      return {
+        ...state,
+        acBlocks: state.acBlocks.filter(block => block.id !== action.payload),
+      };
+
+    case 'UPDATE_AC_BLOCK':
+      return {
+        ...state,
+        acBlocks: state.acBlocks.map(block =>
+          block.id === action.payload.blockId
+            ? { ...block, spaces: action.payload.spaces }
+            : block
+        ),
+      };
+
+    case 'ADD_SPACE':
+      return {
+        ...state,
+        acBlocks: state.acBlocks.map(block => {
+          if (block.id === action.payload) {
+            const newSpaceId = String(block.spaces.length + 1);
+            return {
+              ...block,
+              spaces: [
+                ...block.spaces,
+                {
+                  id: newSpaceId,
+                  name: `Space ${newSpaceId}`,
+                  width: '21',
+                  length: '44',
+                  height: '4.4',
+                  ach: '33',
+                },
+              ],
+            };
+          }
+          return block;
+        }),
+      };
+
+    case 'REMOVE_SPACE':
+      return {
+        ...state,
+        acBlocks: state.acBlocks.map(block => {
+          if (block.id === action.payload.blockId) {
+            return {
+              ...block,
+              spaces: block.spaces.filter(space => space.id !== action.payload.spaceId),
+            };
+          }
+          return block;
+        }),
+      };
+
+    case 'UPDATE_SPACE':
+      return {
+        ...state,
+        acBlocks: state.acBlocks.map(block => {
+          if (block.id === action.payload.blockId) {
+            return {
+              ...block,
+              spaces: block.spaces.map(space =>
+                space.id === action.payload.spaceId
+                  ? { ...space, ...action.payload.space }
+                  : space
+              ),
+            };
+          }
+          return block;
+        }),
+      };
+
+    case 'SET_SELECTED_FILTER':
+      return { ...state, selectedFilter: action.payload };
+
+    case 'UPDATE_FILTER_COUNT':
+      return { ...state, filterCount: action.payload };
+
+    default:
+      return state;
+  }
+}
+
+// Context
+const HVACContext = createContext<{
+  state: HVACState;
+  dispatch: React.Dispatch<HVACAction>;
+} | null>(null);
+
+// Provider
+export function HVACProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(hvacReducer, initialState);
+
+  return (
+    <HVACContext.Provider value={{ state, dispatch }}>
+      {children}
+    </HVACContext.Provider>
+  );
+}
+
+// Hook
+export function useHVAC() {
+  const context = useContext(HVACContext);
+  if (!context) {
+    throw new Error('useHVAC must be used within HVACProvider');
+  }
+  return context;
+}
