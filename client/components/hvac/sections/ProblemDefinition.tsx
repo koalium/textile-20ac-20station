@@ -137,7 +137,7 @@ export function ProblemDefinition() {
               placeholder="0"
               min="0"
               step="100"
-              icon={WindIcon}
+              icon={BeakerIcon}
             />
           </div>
 
