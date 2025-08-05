@@ -92,7 +92,9 @@ type HVACAction =
   | { type: 'REMOVE_SPACE'; payload: { blockId: string; spaceId: string } }
   | { type: 'UPDATE_SPACE'; payload: { blockId: string; spaceId: string; space: Partial<Space> } }
   | { type: 'SET_SELECTED_FILTER'; payload: SelectedFilter | null }
-  | { type: 'UPDATE_FILTER_COUNT'; payload: string };
+  | { type: 'UPDATE_FILTER_COUNT'; payload: string }
+  | { type: 'UPDATE_SUPPLY_DUCT'; payload: Partial<DuctConfig> }
+  | { type: 'UPDATE_RETURN_DUCT'; payload: Partial<DuctConfig> };
 
 // Initial state
 const initialState: HVACState = {
