@@ -12,7 +12,7 @@ import {
   BoltIcon,
   FireIcon,
   BeakerIcon,
-  TemperatureIcon,
+  SunIcon,
   EyeDropperIcon
 } from '@heroicons/react/24/outline';
 
