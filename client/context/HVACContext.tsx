@@ -297,6 +297,18 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
     case 'UPDATE_FILTER_COUNT':
       return { ...state, filterCount: action.payload };
 
+    case 'UPDATE_SUPPLY_DUCT':
+      return {
+        ...state,
+        supplyDuct: { ...state.supplyDuct, ...action.payload },
+      };
+
+    case 'UPDATE_RETURN_DUCT':
+      return {
+        ...state,
+        returnDuct: { ...state.returnDuct, ...action.payload },
+      };
+
     default:
       return state;
   }
