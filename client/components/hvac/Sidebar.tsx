@@ -38,7 +38,7 @@ const menuItems = [
   { id: 'heat-exchangers', icon: ArrowsRightLeftIcon, label: 'Heat Exchangers' },
   { id: 'humidifier', icon: CloudIcon, label: 'Humidifier' },
   { id: 'dehumidifier', icon: CloudArrowDownIcon, label: 'Dehumidifier' },
-  { id: 'file-database', icon: DatabaseIcon, label: 'File & Database' },
+  { id: 'file-database', icon: CircleStackIcon, label: 'File & Database' },
 ];
 
 export function Sidebar() {
