@@ -2,17 +2,17 @@ import React from 'react';
 import { useHVAC } from '../../../context/HVACContext';
 import { Block } from '../shared/Block';
 import { FormField } from '../shared/FormField';
-import { 
-  InformationCircleIcon, 
-  CogIcon, 
+import {
+  InformationCircleIcon,
+  CogIcon,
   CloudIcon,
   BuildingOfficeIcon,
   UserIcon,
   DocumentTextIcon,
   BoltIcon,
   FireIcon,
-  WindIcon,
-  ThermometerIcon,
+  BeakerIcon,
+  TemperatureIcon,
   EyeDropperIcon
 } from '@heroicons/react/24/outline';
 
