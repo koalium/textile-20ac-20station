@@ -1,7 +1,7 @@
 import React from 'react';
 import { useHVAC } from '../../context/HVACContext';
-import { 
-  ChevronLeftIcon, 
+import {
+  ChevronLeftIcon,
   ChevronRightIcon,
   QuestionMarkCircleIcon,
   BuildingOfficeIcon,
@@ -18,7 +18,7 @@ import {
   ArrowsRightLeftIcon,
   CloudIcon,
   CloudArrowDownIcon,
-  DatabaseIcon,
+  CircleStackIcon,
 } from '@heroicons/react/24/outline';
 
 const menuItems = [
