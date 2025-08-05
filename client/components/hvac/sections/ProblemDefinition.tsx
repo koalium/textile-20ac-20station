@@ -179,7 +179,7 @@ export function ProblemDefinition() {
               onChange={(value) => updateProjectData('outdoorTemp', value)}
               placeholder="25"
               step="0.5"
-              icon={TemperatureIcon}
+              icon={SunIcon}
             />
 
             <FormField
@@ -189,7 +189,7 @@ export function ProblemDefinition() {
               onChange={(value) => updateProjectData('indoorTemp', value)}
               placeholder="22"
               step="0.5"
-              icon={TemperatureIcon}
+              icon={SunIcon}
             />
             
             <FormField
