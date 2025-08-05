@@ -211,79 +211,79 @@ export function HeatExchangers() {
     };
   }, [heatDuty, hotFluidType, coldFluidType, hotInletTemp, hotOutletTemp, coldInletTemp, coldOutletTemp, hotFlowRate, coldFlowRate]);
 
+  // Calculate suitability score for ranking
+  const calculateSuitabilityScore = (hx: HeatExchanger): number => {
+    if (!thermalCalculations) return 0;
+
+    const duty = parseFloat(heatDuty);
+    let score = 0;
+
+    // Capacity match (40% weight)
+    const capacityCenter = (hx.capacity_range.min + hx.capacity_range.max) / 2;
+    const capacityScore = 1 - Math.abs(duty - capacityCenter) / capacityCenter;
+    score += capacityScore * 40;
+
+    // Effectiveness match (30% weight)
+    const effectivenessScore = Math.min(hx.effectiveness / thermalCalculations.effectiveness, 1);
+    score += effectivenessScore * 30;
+
+    // Cost factor (20% weight) - lower is better
+    const costScore = 2 - hx.cost_factor; // Invert cost factor
+    score += costScore * 20;
+
+    // Compactness (10% weight) - smaller is better for HVAC
+    const volume = hx.dimensions.length * hx.dimensions.width * hx.dimensions.height / 1000000; // m³
+    const compactnessScore = Math.max(0, 1 - volume / 10); // Normalize by 10 m³
+    score += compactnessScore * 10;
+
+    return Math.max(0, score);
+  };
+
   // Filter suitable heat exchangers
   const suitableHeatExchangers = useMemo(() => {
     const duty = parseFloat(heatDuty);
     const maxPD = parseFloat(maxPressureDrop);
     const maxDim = parseFloat(maxDimension);
-    
+
     if (!thermalCalculations) return [];
-    
+
     let filtered = heatExchangerDatabase.filter(hx => {
       // Capacity check
       const capacityMatch = duty >= hx.capacity_range.min && duty <= hx.capacity_range.max;
-      
+
       // Effectiveness check
       const effectivenessMatch = hx.effectiveness >= thermalCalculations.effectiveness * 0.9;
-      
+
       // Pressure drop check
       const pressureMatch = !isNaN(maxPD) ? (hx.pressure_drop.hot <= maxPD && hx.pressure_drop.cold <= maxPD) : true;
-      
+
       // Dimension check
       const dimensionMatch = !isNaN(maxDim) ? (
-        hx.dimensions.length <= maxDim && 
-        hx.dimensions.width <= maxDim && 
+        hx.dimensions.length <= maxDim &&
+        hx.dimensions.width <= maxDim &&
         hx.dimensions.height <= maxDim
       ) : true;
-      
+
       // Type check
       const typeMatch = preferredType === 'any' || hx.type === preferredType;
-      
+
       // Application check
-      const applicationMatch = hx.applications.some(app => 
+      const applicationMatch = hx.applications.some(app =>
         app.toLowerCase().includes(applicationArea.toLowerCase())
       );
-      
+
       return capacityMatch && effectivenessMatch && pressureMatch && dimensionMatch && typeMatch && applicationMatch;
     });
-    
+
     // Sort by suitability score
     filtered.sort((a, b) => {
       const scoreA = calculateSuitabilityScore(a);
       const scoreB = calculateSuitabilityScore(b);
       return scoreB - scoreA;
     });
-    
+
     return filtered;
   }, [heatDuty, maxPressureDrop, maxDimension, preferredType, applicationArea, thermalCalculations]);
-
-  // Calculate suitability score for ranking
-  const calculateSuitabilityScore = (hx: HeatExchanger): number => {
-    if (!thermalCalculations) return 0;
-    
-    const duty = parseFloat(heatDuty);
-    let score = 0;
-    
-    // Capacity match (40% weight)
-    const capacityCenter = (hx.capacity_range.min + hx.capacity_range.max) / 2;
-    const capacityScore = 1 - Math.abs(duty - capacityCenter) / capacityCenter;
-    score += capacityScore * 40;
-    
-    // Effectiveness match (30% weight)
-    const effectivenessScore = Math.min(hx.effectiveness / thermalCalculations.effectiveness, 1);
-    score += effectivenessScore * 30;
-    
-    // Cost factor (20% weight) - lower is better
-    const costScore = 2 - hx.cost_factor; // Invert cost factor
-    score += costScore * 20;
-    
-    // Compactness (10% weight) - smaller is better for HVAC
-    const volume = hx.dimensions.length * hx.dimensions.width * hx.dimensions.height / 1000000; // m³
-    const compactnessScore = Math.max(0, 1 - volume / 10); // Normalize by 10 m³
-    score += compactnessScore * 10;
-    
-    return Math.max(0, score);
-  };
 
   // Get detailed analysis for selected heat exchanger
   const getSelectedHXAnalysis = () => {
