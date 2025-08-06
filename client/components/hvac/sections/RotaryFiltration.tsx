@@ -1609,6 +1609,336 @@ export function RotaryFiltration() {
         </Block>
       )}
 
+      {/* Economic Analysis & ROI Calculator */}
+      <Block title="Economic Analysis & ROI Calculator" gradient="from-yellow-50 to-amber-50">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <CurrencyDollarIcon className="w-5 h-5 text-yellow-600" />
+                Financial Impact Analysis
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Calculate total cost of ownership, ROI, and financial projections for your filtration system
+              </p>
+            </div>
+            <button
+              onClick={() => setShowEconomicAnalysis(!showEconomicAnalysis)}
+              className="bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition-colors flex items-center gap-2"
+            >
+              <CurrencyDollarIcon className="w-4 h-4" />
+              {showEconomicAnalysis ? 'Hide Analysis' : 'Show Analysis'}
+            </button>
+          </div>
+
+          {showEconomicAnalysis && (
+            <div className="space-y-6">
+              {/* Economic Parameters */}
+              <div className="bg-white p-6 rounded-xl border border-yellow-200 shadow-lg">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <WrenchScrewdriverIcon className="w-5 h-5 text-yellow-600" />
+                  Economic Parameters
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <FormField
+                    label="Electricity Rate ($/kWh)"
+                    type="number"
+                    value={economicParams.electricityRate}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, electricityRate: value }))}
+                    step="0.01"
+                  />
+
+                  <FormField
+                    label="Labor Cost ($/hour)"
+                    type="number"
+                    value={economicParams.laborCostPerHour}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, laborCostPerHour: value }))}
+                  />
+
+                  <FormField
+                    label="Production Loss ($/hour)"
+                    type="number"
+                    value={economicParams.productionLoss}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, productionLoss: value }))}
+                  />
+
+                  <FormField
+                    label="Project Lifespan (years)"
+                    type="number"
+                    value={economicParams.projectLifespan}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, projectLifespan: value }))}
+                    min="5"
+                    max="30"
+                  />
+
+                  <FormField
+                    label="Discount Rate (%)"
+                    type="number"
+                    value={economicParams.discountRate}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, discountRate: value }))}
+                    step="0.1"
+                  />
+
+                  <FormField
+                    label="Inflation Rate (%)"
+                    type="number"
+                    value={economicParams.inflationRate}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, inflationRate: value }))}
+                    step="0.1"
+                  />
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    label="Maintenance Crew Size"
+                    type="number"
+                    value={economicParams.maintenanceCrewSize}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, maintenanceCrewSize: value }))}
+                    min="1"
+                    max="10"
+                  />
+
+                  <FormField
+                    label="Insurance Rate (%)"
+                    type="number"
+                    value={economicParams.insuranceRate}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, insuranceRate: value }))}
+                    step="0.1"
+                  />
+
+                  <FormField
+                    label="Tax Rate (%)"
+                    type="number"
+                    value={economicParams.taxRate}
+                    onChange={(value) => setEconomicParams(prev => ({ ...prev, taxRate: value }))}
+                    step="0.1"
+                  />
+                </div>
+
+                <div className="mt-4 p-4 bg-yellow-50 rounded-lg">
+                  <h5 className="font-semibold text-yellow-800 mb-2">Downtime Parameters (hours)</h5>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <FormField
+                      label="Filter Change"
+                      type="number"
+                      value={economicParams.downtime.filterChange}
+                      onChange={(value) => setEconomicParams(prev => ({
+                        ...prev,
+                        downtime: { ...prev.downtime, filterChange: value }
+                      }))}
+                    />
+                    <FormField
+                      label="Maintenance"
+                      type="number"
+                      value={economicParams.downtime.maintenance}
+                      onChange={(value) => setEconomicParams(prev => ({
+                        ...prev,
+                        downtime: { ...prev.downtime, maintenance: value }
+                      }))}
+                    />
+                    <FormField
+                      label="Breakdown"
+                      type="number"
+                      value={economicParams.downtime.breakdown}
+                      onChange={(value) => setEconomicParams(prev => ({
+                        ...prev,
+                        downtime: { ...prev.downtime, breakdown: value }
+                      }))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Economic Analysis Results */}
+              {selectedFilter && suitableFilters.find(f => f.id === selectedFilter) && (
+                <div className="bg-white p-6 rounded-xl border border-green-200 shadow-lg">
+                  <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <ChartBarIcon className="w-5 h-5 text-green-600" />
+                    Financial Analysis Results
+                  </h4>
+
+                  {(() => {
+                    const filter = suitableFilters.find(f => f.id === selectedFilter)!;
+                    const economics = calculateEconomicAnalysis(filter);
+
+                    return (
+                      <div className="space-y-6">
+                        {/* Investment Summary */}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                          <div className="bg-blue-50 p-4 rounded-lg">
+                            <h5 className="font-semibold text-blue-800 mb-3 flex items-center gap-2">
+                              <BuildingStorefrontIcon className="w-5 h-5" />
+                              Initial Investment
+                            </h5>
+                            <CalculationResults
+                              results={[
+                                { label: 'Equipment Cost', value: economics.initialInvestment.equipment.toLocaleString(), unit: '$' },
+                                { label: 'Installation', value: economics.initialInvestment.installation.toLocaleString(), unit: '$' },
+                                { label: 'Commissioning', value: economics.initialInvestment.commissioning.toLocaleString(), unit: '$' },
+                                { label: 'Total Investment', value: economics.initialInvestment.total.toLocaleString(), unit: '$' }
+                              ]}
+                            />
+                          </div>
+
+                          <div className="bg-red-50 p-4 rounded-lg">
+                            <h5 className="font-semibold text-red-800 mb-3 flex items-center gap-2">
+                              <ClockIcon className="w-5 h-5" />
+                              Annual Operating Costs
+                            </h5>
+                            <CalculationResults
+                              results={[
+                                { label: 'Energy Costs', value: economics.annualCosts.energy.toLocaleString(), unit: '$' },
+                                { label: 'Maintenance', value: economics.annualCosts.maintenance.toLocaleString(), unit: '$' },
+                                { label: 'Downtime Loss', value: economics.annualCosts.downtime.toLocaleString(), unit: '$' },
+                                { label: 'Total Annual', value: economics.annualCosts.total.toLocaleString(), unit: '$' }
+                              ]}
+                            />
+                          </div>
+
+                          <div className="bg-green-50 p-4 rounded-lg">
+                            <h5 className="font-semibold text-green-800 mb-3 flex items-center gap-2">
+                              <ScaleIcon className="w-5 h-5" />
+                              Economic Metrics
+                            </h5>
+                            <CalculationResults
+                              results={[
+                                { label: 'Total Cost of Ownership', value: economics.economicMetrics.totalCostOfOwnership.toLocaleString(), unit: '$' },
+                                { label: 'Payback Period', value: economics.economicMetrics.paybackPeriod, unit: 'years' },
+                                { label: 'Cost per m³ Filtered', value: economics.economicMetrics.costPerCubicMeter, unit: '$' },
+                                { label: 'Annual Downtime', value: economics.economicMetrics.annualDowntimeHours, unit: 'hours' }
+                              ]}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Cost Breakdown Chart */}
+                        <div className="bg-gray-50 p-6 rounded-lg">
+                          <h5 className="font-semibold text-gray-800 mb-4">Annual Cost Breakdown</h5>
+                          <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+                            {[
+                              { label: 'Energy', value: economics.annualCosts.energy, color: 'bg-yellow-500' },
+                              { label: 'Maintenance', value: economics.annualCosts.maintenance, color: 'bg-blue-500' },
+                              { label: 'Replacement', value: economics.annualCosts.replacement, color: 'bg-purple-500' },
+                              { label: 'Downtime', value: economics.annualCosts.downtime, color: 'bg-red-500' },
+                              { label: 'Insurance', value: economics.annualCosts.insurance, color: 'bg-green-500' },
+                              { label: 'Taxes', value: economics.annualCosts.taxes, color: 'bg-orange-500' }
+                            ].map((item, index) => {
+                              const percentage = (item.value / economics.annualCosts.total) * 100;
+                              return (
+                                <div key={index} className="text-center">
+                                  <div className={`w-full h-20 ${item.color} rounded-lg flex items-end justify-center relative mb-2`}>
+                                    <div
+                                      className="w-full bg-white/20 rounded-t"
+                                      style={{ height: `${Math.max(percentage, 5)}%` }}
+                                    ></div>
+                                    <span className="absolute bottom-2 text-white text-xs font-bold">
+                                      {percentage.toFixed(0)}%
+                                    </span>
+                                  </div>
+                                  <div className="text-sm font-medium">{item.label}</div>
+                                  <div className="text-xs text-gray-600">${item.value.toLocaleString()}</div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Performance vs Cost Analysis */}
+                        <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg">
+                          <h5 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                            <MagnifyingGlassIcon className="w-5 h-5 text-purple-600" />
+                            Performance vs Cost Analysis
+                          </h5>
+                          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div className="text-center p-4 bg-white rounded-lg shadow">
+                              <div className="text-2xl font-bold text-blue-600">
+                                {filter.efficiency.fiber}%
+                              </div>
+                              <div className="text-sm text-gray-600">Fiber Efficiency</div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                ${economics.economicMetrics.costPerEfficiencyPoint.toLocaleString()}/point
+                              </div>
+                            </div>
+                            <div className="text-center p-4 bg-white rounded-lg shadow">
+                              <div className="text-2xl font-bold text-green-600">
+                                {economics.economicMetrics.lifetimeAirVolume}M
+                              </div>
+                              <div className="text-sm text-gray-600">m³ Lifetime</div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                ${economics.economicMetrics.costPerCubicMeter}/m³
+                              </div>
+                            </div>
+                            <div className="text-center p-4 bg-white rounded-lg shadow">
+                              <div className="text-2xl font-bold text-purple-600">
+                                {((economics.initialInvestment.total / economics.economicMetrics.totalCostOfOwnership) * 100).toFixed(0)}%
+                              </div>
+                              <div className="text-sm text-gray-600">Upfront vs Total</div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                Investment Ratio
+                              </div>
+                            </div>
+                            <div className="text-center p-4 bg-white rounded-lg shadow">
+                              <div className="text-2xl font-bold text-orange-600">
+                                {(filter.textileIndustryRating * 10).toFixed(0)}%
+                              </div>
+                              <div className="text-sm text-gray-600">Reliability Score</div>
+                              <div className="text-xs text-gray-500 mt-1">
+                                {economics.economicMetrics.annualDowntimeHours}h downtime/year
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Financial Recommendations */}
+                        <div className="bg-yellow-50 p-6 rounded-lg border border-yellow-200">
+                          <h5 className="font-semibold text-yellow-800 mb-4 flex items-center gap-2">
+                            <ExclamationTriangleIcon className="w-5 h-5" />
+                            Financial Recommendations
+                          </h5>
+                          <div className="space-y-2 text-sm">
+                            {economics.economicMetrics.paybackPeriod > 10 && (
+                              <p className="flex items-center gap-2 text-red-700">
+                                <ExclamationTriangleIcon className="w-4 h-4" />
+                                Long payback period ({economics.economicMetrics.paybackPeriod} years) - consider more cost-effective alternatives
+                              </p>
+                            )}
+                            {economics.annualCosts.downtime > economics.annualCosts.energy && (
+                              <p className="flex items-center gap-2 text-orange-700">
+                                <ClockIcon className="w-4 h-4" />
+                                Downtime costs exceed energy costs - invest in higher reliability filters
+                              </p>
+                            )}
+                            {economics.annualCosts.energy > economics.annualCosts.maintenance * 3 && (
+                              <p className="flex items-center gap-2 text-blue-700">
+                                <FireIcon className="w-4 h-4" />
+                                High energy costs - consider more efficient filtration technology
+                              </p>
+                            )}
+                            <p className="flex items-center gap-2 text-green-700">
+                              <CheckCircleIcon className="w-4 h-4" />
+                              Total project cost: ${economics.economicMetrics.totalCostOfOwnership.toLocaleString()} over {economicParams.projectLifespan} years
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {!selectedFilter && (
+                <div className="text-center py-8">
+                  <CurrencyDollarIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600 text-lg">Select a filter to see economic analysis</p>
+                  <p className="text-gray-500">Choose from the recommended filters above</p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </Block>
+
       {/* Suitable Filters */}
       <Block title="Recommended Filtration Systems" defaultExpanded gradient="from-green-50 to-teal-50">
         {suitableFilters.length > 0 ? (
