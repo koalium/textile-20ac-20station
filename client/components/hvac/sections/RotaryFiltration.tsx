@@ -754,6 +754,311 @@ export function RotaryFiltration() {
         </div>
       </Block>
 
+      {/* Upload Custom Filters Section */}
+      <Block title="Upload Custom Filter Specifications" gradient="from-indigo-50 to-purple-50">
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <CloudArrowUpIcon className="w-5 h-5 text-indigo-600" />
+                Custom Filter Upload
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Upload your own filter specifications (JSON, CSV, or text files)
+              </p>
+            </div>
+            <button
+              onClick={() => setShowUploadSection(!showUploadSection)}
+              className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-colors flex items-center gap-2"
+            >
+              <PlusIcon className="w-4 h-4" />
+              {showUploadSection ? 'Hide Upload' : 'Show Upload'}
+            </button>
+          </div>
+
+          {showUploadSection && (
+            <div className="space-y-4">
+              <div
+                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${
+                  dragActive
+                    ? 'border-indigo-500 bg-indigo-50'
+                    : 'border-gray-300 hover:border-indigo-400 hover:bg-gray-50'
+                }`}
+                {...handleDragEvents}
+              >
+                <CloudArrowUpIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <h4 className="text-lg font-semibold text-gray-900 mb-2">
+                  Drop filter files here or click to browse
+                </h4>
+                <p className="text-gray-600 mb-4">
+                  Supported formats: JSON, CSV, TXT (Max 10MB per file)
+                </p>
+                <input
+                  type="file"
+                  multiple
+                  accept=".json,.csv,.txt"
+                  onChange={(e) => e.target.files && handleFileUpload(e.target.files)}
+                  className="hidden"
+                  id="filter-upload"
+                />
+                <label
+                  htmlFor="filter-upload"
+                  className="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 cursor-pointer transition-colors"
+                >
+                  <DocumentArrowUpIcon className="w-5 h-5" />
+                  Choose Files
+                </label>
+              </div>
+
+              {isUploading && (
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <div className="flex items-center gap-3 mb-2">
+                    <ArrowPathIcon className="w-5 h-5 text-blue-600 animate-spin" />
+                    <span className="font-medium text-blue-900">Uploading and processing files...</span>
+                  </div>
+                  <div className="w-full bg-blue-200 rounded-full h-2">
+                    <div
+                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${uploadProgress}%` }}
+                    ></div>
+                  </div>
+                  <p className="text-sm text-blue-700 mt-1">{uploadProgress}% complete</p>
+                </div>
+              )}
+
+              <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                <h4 className="font-semibold text-yellow-800 mb-2 flex items-center gap-2">
+                  <BeakerIcon className="w-5 h-5" />
+                  Expected File Format
+                </h4>
+                <div className="text-sm">
+                  <p className="font-medium text-yellow-900 mb-2">JSON Format Example:</p>
+                  <div className="bg-yellow-100 p-2 rounded text-xs overflow-x-auto">
+                    specifications: diameter, length, filterArea, maxAirflow, fiberEfficiency, power
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {uploadedFilters.length > 0 && (
+            <div className="space-y-4">
+              <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <ClipboardDocumentListIcon className="w-5 h-5 text-purple-600" />
+                Uploaded Filters ({uploadedFilters.length})
+              </h4>
+
+              <div className="grid gap-4">
+                {uploadedFilters.map((filter) => (
+                  <div key={filter.id} className="bg-white p-4 rounded-lg border border-purple-200 shadow-sm">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <h5 className="font-semibold text-gray-900 flex items-center gap-2">
+                          <DocumentArrowUpIcon className="w-4 h-4 text-purple-600" />
+                          {filter.name}
+                        </h5>
+                        <p className="text-sm text-gray-600">
+                          Uploaded: {new Date(filter.uploadedAt).toLocaleDateString()} •
+                          File: {filter.originalFileName}
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => toggleFilterSelection(filter.id)}
+                          className={`px-3 py-1 rounded text-sm transition-colors ${
+                            selectedFiltersForComparison.includes(filter.id)
+                              ? 'bg-green-100 text-green-800'
+                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
+                        >
+                          {selectedFiltersForComparison.includes(filter.id) ? 'Selected' : 'Select'}
+                        </button>
+                        <button
+                          onClick={() => removeUploadedFilter(filter.id)}
+                          className="px-3 py-1 bg-red-100 text-red-800 rounded text-sm hover:bg-red-200 transition-colors"
+                        >
+                          <XMarkIcon className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                      <div>
+                        <span className="text-gray-500">Features:</span>
+                        <div className="font-medium">{filter.features.length} items</div>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">File Type:</span>
+                        <div className="font-medium">{filter.fileType || 'Unknown'}</div>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Status:</span>
+                        <div className="font-medium text-green-600">Processed</div>
+                      </div>
+                      <div>
+                        <span className="text-gray-500">Data Points:</span>
+                        <div className="font-medium">{Object.keys(filter.specifications).length}</div>
+                      </div>
+                    </div>
+
+                    {filter.features.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1">
+                        {filter.features.map((feature, index) => (
+                          <span
+                            key={index}
+                            className="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded"
+                          >
+                            {feature}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Block>
+
+      {/* Feature Relationship Analysis */}
+      {(uploadedFilters.length > 0 || selectedFiltersForComparison.length > 0) && (
+        <Block title="Filter Feature Relationship Analysis" gradient="from-cyan-50 to-blue-50">
+          <div className="space-y-6">
+            <div>
+              <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <LinkIcon className="w-5 h-5 text-cyan-600" />
+                Select Filters for Comparison
+              </h4>
+
+              <div className="grid gap-3 mb-4">
+                {allAvailableFilters.map((filter) => (
+                  <div
+                    key={filter.id}
+                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                      selectedFiltersForComparison.includes(filter.id)
+                        ? 'border-cyan-500 bg-cyan-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                    onClick={() => toggleFilterSelection(filter.id)}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h5 className="font-medium text-gray-900 flex items-center gap-2">
+                          {filter.isUploaded && (
+                            <DocumentArrowUpIcon className="w-4 h-4 text-purple-600" />
+                          )}
+                          {filter.model}
+                          {filter.isUploaded && (
+                            <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded">
+                              Uploaded
+                            </span>
+                          )}
+                        </h5>
+                        <p className="text-sm text-gray-600">
+                          {filter.manufacturer} • Efficiency: {filter.efficiency.fiber}%
+                        </p>
+                      </div>
+                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
+                        selectedFiltersForComparison.includes(filter.id)
+                          ? 'border-cyan-500 bg-cyan-500'
+                          : 'border-gray-300'
+                      }`}>
+                        {selectedFiltersForComparison.includes(filter.id) && (
+                          <CheckCircleIcon className="w-3 h-3 text-white" />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={analyzeFeatureRelationships}
+                  disabled={selectedFiltersForComparison.length < 2}
+                  className="bg-cyan-600 text-white px-6 py-3 rounded-lg hover:bg-cyan-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                >
+                  <ArrowsRightLeftIcon className="w-5 h-5" />
+                  Analyze Relationships ({selectedFiltersForComparison.length} selected)
+                </button>
+
+                <button
+                  onClick={() => setSelectedFiltersForComparison([])}
+                  className="bg-gray-600 text-white px-4 py-3 rounded-lg hover:bg-gray-700 transition-colors"
+                >
+                  Clear Selection
+                </button>
+              </div>
+            </div>
+
+            {showFeatureAnalysis && featureMatrix && (
+              <div className="bg-white p-6 rounded-xl border border-cyan-200 shadow-lg">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                  <MagnifyingGlassIcon className="w-5 h-5 text-cyan-600" />
+                  Feature Relationship Matrix
+                </h4>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse border border-gray-300">
+                    <thead>
+                      <tr className="bg-cyan-600 text-white">
+                        <th className="border border-gray-300 px-4 py-2 text-left">Feature</th>
+                        <th className="border border-gray-300 px-4 py-2 text-center">Average</th>
+                        <th className="border border-gray-300 px-4 py-2 text-center">Range</th>
+                        <th className="border border-gray-300 px-4 py-2 text-center">Correlation</th>
+                        <th className="border border-gray-300 px-4 py-2 text-center">Values</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {featureMatrix.map((row: any, index: number) => (
+                        <tr key={index} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                          <td className="border border-gray-300 px-4 py-2 font-medium capitalize">
+                            {row.feature.replace(/([A-Z])/g, ' $1')}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            {row.average.toFixed(2)}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            {row.range.toFixed(2)}
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-center">
+                            <span className={`px-2 py-1 rounded text-xs font-medium ${
+                              row.correlation > 0.8 ? 'bg-green-100 text-green-800' :
+                              row.correlation > 0.6 ? 'bg-yellow-100 text-yellow-800' :
+                              'bg-red-100 text-red-800'
+                            }`}>
+                              {(row.correlation * 100).toFixed(0)}%
+                            </span>
+                          </td>
+                          <td className="border border-gray-300 px-4 py-2 text-center text-sm">
+                            {row.values.map((val: number, i: number) => (
+                              <span key={i} className="inline-block mx-1">
+                                {val.toFixed(1)}{i < row.values.length - 1 ? ',' : ''}
+                              </span>
+                            ))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="mt-4 p-4 bg-cyan-50 rounded-lg">
+                  <h5 className="font-semibold text-cyan-800 mb-2">Analysis Insights</h5>
+                  <ul className="text-sm text-cyan-700 space-y-1">
+                    <li>• High correlation features move together consistently</li>
+                    <li>• Medium correlation features have some relationship</li>
+                    <li>• Low correlation features are independent</li>
+                    <li>• Range indicates variation between filters</li>
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
+        </Block>
+      )}
+
       {/* Suitable Filters */}
       <Block title="Recommended Filtration Systems" defaultExpanded gradient="from-green-50 to-teal-50">
         {suitableFilters.length > 0 ? (
