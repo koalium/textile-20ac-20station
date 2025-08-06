@@ -42,6 +42,8 @@ export function MainContent() {
         return <AirWasher />;
       case "damper-coil":
         return <DamperCoil />;
+      case "plc":
+        return <PLC />;
       case "fan-motors":
         return <FanMotors />;
       case "report":
