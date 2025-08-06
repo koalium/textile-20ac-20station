@@ -22,7 +22,6 @@ import {
   Square3Stack3DIcon,
   CircleStackIcon,
   BoltIcon,
-  TemperatureIcon,
   CloudIcon,
   EyeIcon,
   Squares2X2Icon,
