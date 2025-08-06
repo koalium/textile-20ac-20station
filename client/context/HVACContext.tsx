@@ -68,7 +68,7 @@ export interface DuctConfig {
 export interface SavedDesign {
   id: string;
   name: string;
-  type: 'textile_factory_saloon';
+  type: "textile_factory_saloon";
   createdAt: string;
   lastModified: string;
   projectData: ProjectData;
@@ -126,7 +126,10 @@ type HVACAction =
   | { type: "SAVE_DESIGN"; payload: { name: string } }
   | { type: "LOAD_DESIGN"; payload: string }
   | { type: "DELETE_DESIGN"; payload: string }
-  | { type: "UPDATE_DESIGN"; payload: { designId: string; updates: Partial<SavedDesign> } }
+  | {
+      type: "UPDATE_DESIGN";
+      payload: { designId: string; updates: Partial<SavedDesign> };
+    }
   | { type: "TOGGLE_SECTION_EXPANDED"; payload: string };
 
 // Initial state
@@ -351,7 +354,7 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
       const newDesign: SavedDesign = {
         id: `design_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         name: action.payload.name,
-        type: 'textile_factory_saloon',
+        type: "textile_factory_saloon",
         createdAt: new Date().toISOString(),
         lastModified: new Date().toISOString(),
         projectData: state.projectData,
@@ -364,7 +367,9 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         returnDuct: state.returnDuct,
         summary: {
           totalCapacity: parseFloat(state.projectData.coolingCapacity) || 0,
-          totalArea: (parseFloat(state.buildingDimensions.length) || 0) * (parseFloat(state.buildingDimensions.width) || 0),
+          totalArea:
+            (parseFloat(state.buildingDimensions.length) || 0) *
+            (parseFloat(state.buildingDimensions.width) || 0),
           equipmentCount: state.acBlocks.length,
           estimatedCost: state.acBlocks.length * 25000, // Estimated cost per AC block
         },
@@ -376,7 +381,9 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
       };
 
     case "LOAD_DESIGN":
-      const designToLoad = state.savedDesigns.find(d => d.id === action.payload);
+      const designToLoad = state.savedDesigns.find(
+        (d) => d.id === action.payload,
+      );
       if (!designToLoad) return state;
       return {
         ...state,
@@ -394,17 +401,22 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
     case "DELETE_DESIGN":
       return {
         ...state,
-        savedDesigns: state.savedDesigns.filter(d => d.id !== action.payload),
-        activeDesignId: state.activeDesignId === action.payload ? null : state.activeDesignId,
+        savedDesigns: state.savedDesigns.filter((d) => d.id !== action.payload),
+        activeDesignId:
+          state.activeDesignId === action.payload ? null : state.activeDesignId,
       };
 
     case "UPDATE_DESIGN":
       return {
         ...state,
-        savedDesigns: state.savedDesigns.map(design =>
+        savedDesigns: state.savedDesigns.map((design) =>
           design.id === action.payload.designId
-            ? { ...design, ...action.payload.updates, lastModified: new Date().toISOString() }
-            : design
+            ? {
+                ...design,
+                ...action.payload.updates,
+                lastModified: new Date().toISOString(),
+              }
+            : design,
         ),
       };
 
@@ -414,7 +426,7 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
       return {
         ...state,
         expandedSections: isExpanded
-          ? state.expandedSections.filter(id => id !== sectionId)
+          ? state.expandedSections.filter((id) => id !== sectionId)
           : [...state.expandedSections, sectionId],
       };
 

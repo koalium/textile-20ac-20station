@@ -11,8 +11,8 @@ import {
   ChartBarIcon,
   BuildingStorefrontIcon,
   FireIcon,
-  DocumentTextIcon
-} from '@heroicons/react/24/outline';
+  DocumentTextIcon,
+} from "@heroicons/react/24/outline";
 
 interface ACUnit {
   id: string;
@@ -382,7 +382,7 @@ export function ACStation() {
     if (!designName.trim()) return;
     dispatch({
       type: "SAVE_DESIGN",
-      payload: { name: designName.trim() }
+      payload: { name: designName.trim() },
     });
     setDesignName("");
     setShowSaveModal(false);
@@ -402,7 +402,7 @@ export function ACStation() {
   };
 
   const currentDesign = state.activeDesignId
-    ? state.savedDesigns.find(d => d.id === state.activeDesignId)
+    ? state.savedDesigns.find((d) => d.id === state.activeDesignId)
     : null;
 
   return (
@@ -418,30 +418,44 @@ export function ACStation() {
               <BuildingStorefrontIcon className="w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold tracking-tight">Textile Factory AC Station Design</h1>
-              <p className="text-xl text-purple-100 font-medium">Professional saloon climate control system design</p>
+              <h1 className="text-4xl font-bold tracking-tight">
+                Textile Factory AC Station Design
+              </h1>
+              <p className="text-xl text-purple-100 font-medium">
+                Professional saloon climate control system design
+              </p>
             </div>
           </div>
 
           {currentDesign && (
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
-              <h3 className="font-semibold text-lg mb-2">Current Design: {currentDesign.name}</h3>
+              <h3 className="font-semibold text-lg mb-2">
+                Current Design: {currentDesign.name}
+              </h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
                   <div className="text-purple-200">Total Area</div>
-                  <div className="font-bold">{currentDesign.summary.totalArea.toFixed(0)} m²</div>
+                  <div className="font-bold">
+                    {currentDesign.summary.totalArea.toFixed(0)} m²
+                  </div>
                 </div>
                 <div>
                   <div className="text-purple-200">Equipment</div>
-                  <div className="font-bold">{currentDesign.summary.equipmentCount} units</div>
+                  <div className="font-bold">
+                    {currentDesign.summary.equipmentCount} units
+                  </div>
                 </div>
                 <div>
                   <div className="text-purple-200">Capacity</div>
-                  <div className="font-bold">{currentDesign.summary.totalCapacity.toFixed(0)} kW</div>
+                  <div className="font-bold">
+                    {currentDesign.summary.totalCapacity.toFixed(0)} kW
+                  </div>
                 </div>
                 <div>
                   <div className="text-purple-200">Est. Cost</div>
-                  <div className="font-bold">${currentDesign.summary.estimatedCost.toLocaleString()}</div>
+                  <div className="font-bold">
+                    ${currentDesign.summary.estimatedCost.toLocaleString()}
+                  </div>
                 </div>
               </div>
             </div>
@@ -450,7 +464,11 @@ export function ACStation() {
       </div>
 
       {/* Design Management Section */}
-      <Block title="Design Management" defaultExpanded gradient="from-indigo-50 to-purple-50">
+      <Block
+        title="Design Management"
+        defaultExpanded
+        gradient="from-indigo-50 to-purple-50"
+      >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Save Current Design */}
           <div className="bg-white p-6 rounded-xl border border-indigo-200 shadow-lg">
@@ -490,13 +508,19 @@ export function ACStation() {
                   <div>
                     <div className="text-gray-600">Total Area</div>
                     <div className="font-bold text-xl text-purple-600">
-                      {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalArea, 0).toFixed(0)} m²
+                      {state.savedDesigns
+                        .reduce((sum, d) => sum + d.summary.totalArea, 0)
+                        .toFixed(0)}{" "}
+                      m²
                     </div>
                   </div>
                   <div>
                     <div className="text-gray-600">Total Capacity</div>
                     <div className="font-bold text-xl text-purple-600">
-                      {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalCapacity, 0).toFixed(0)} kW
+                      {state.savedDesigns
+                        .reduce((sum, d) => sum + d.summary.totalCapacity, 0)
+                        .toFixed(0)}{" "}
+                      kW
                     </div>
                   </div>
                 </div>
@@ -519,7 +543,10 @@ export function ACStation() {
                 </div>
               </div>
             ) : (
-              <p className="text-gray-500 text-sm">No designs saved yet. Save your first textile factory AC design above.</p>
+              <p className="text-gray-500 text-sm">
+                No designs saved yet. Save your first textile factory AC design
+                above.
+              </p>
             )}
           </div>
         </div>
@@ -527,29 +554,39 @@ export function ACStation() {
         {/* Design Manager Expanded View */}
         {showDesignManager && state.savedDesigns.length > 0 && (
           <div className="mt-6 bg-gray-50 p-6 rounded-xl border border-gray-200">
-            <h4 className="text-lg font-semibold text-gray-900 mb-4">Manage Textile Factory Designs</h4>
+            <h4 className="text-lg font-semibold text-gray-900 mb-4">
+              Manage Textile Factory Designs
+            </h4>
             <div className="grid gap-4">
               {state.savedDesigns.map((design) => (
-                <div key={design.id} className="bg-white p-4 rounded-lg border border-gray-200 flex items-center justify-between">
+                <div
+                  key={design.id}
+                  className="bg-white p-4 rounded-lg border border-gray-200 flex items-center justify-between"
+                >
                   <div className="flex-1">
                     <h5 className="font-medium text-gray-900">{design.name}</h5>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 text-sm text-gray-600">
                       <div>
-                        <span className="font-medium">Area:</span> {design.summary.totalArea.toFixed(0)} m²
+                        <span className="font-medium">Area:</span>{" "}
+                        {design.summary.totalArea.toFixed(0)} m²
                       </div>
                       <div>
-                        <span className="font-medium">Capacity:</span> {design.summary.totalCapacity.toFixed(0)} kW
+                        <span className="font-medium">Capacity:</span>{" "}
+                        {design.summary.totalCapacity.toFixed(0)} kW
                       </div>
                       <div>
-                        <span className="font-medium">Equipment:</span> {design.summary.equipmentCount} units
+                        <span className="font-medium">Equipment:</span>{" "}
+                        {design.summary.equipmentCount} units
                       </div>
                       <div>
-                        <span className="font-medium">Cost:</span> ${design.summary.estimatedCost.toLocaleString()}
+                        <span className="font-medium">Cost:</span> $
+                        {design.summary.estimatedCost.toLocaleString()}
                       </div>
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
-                      Created: {new Date(design.createdAt).toLocaleDateString()} •
-                      Modified: {new Date(design.lastModified).toLocaleDateString()}
+                      Created: {new Date(design.createdAt).toLocaleDateString()}{" "}
+                      • Modified:{" "}
+                      {new Date(design.lastModified).toLocaleDateString()}
                     </div>
                   </div>
                   <div className="flex gap-2 ml-4">

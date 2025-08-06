@@ -210,7 +210,7 @@ export function Sidebar() {
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = state.activeSection === item.id;
-            const isACStation = item.id === 'ac-station';
+            const isACStation = item.id === "ac-station";
             const isExpanded = state.expandedSections.includes(item.id);
             const hasDesigns = isACStation && state.savedDesigns.length > 0;
 
@@ -294,65 +294,79 @@ export function Sidebar() {
                   </button>
 
                   {/* Saved Designs Child Items */}
-                  {isACStation && isExpanded && hasDesigns && !state.sidebarCollapsed && (
-                    <div className="mt-2 ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
-                      {state.savedDesigns.map((design, designIndex) => {
-                        const isActiveDesign = state.activeDesignId === design.id;
-                        const designActive = state.activeSection === 'ac-station' && isActiveDesign;
+                  {isACStation &&
+                    isExpanded &&
+                    hasDesigns &&
+                    !state.sidebarCollapsed && (
+                      <div className="mt-2 ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
+                        {state.savedDesigns.map((design, designIndex) => {
+                          const isActiveDesign =
+                            state.activeDesignId === design.id;
+                          const designActive =
+                            state.activeSection === "ac-station" &&
+                            isActiveDesign;
 
-                        return (
-                          <div
-                            key={design.id}
-                            style={{ animationDelay: `${(index + designIndex + 1) * 50}ms` }}
-                            className="animate-fade-in"
-                          >
+                          return (
                             <div
-                              className={`
+                              key={design.id}
+                              style={{
+                                animationDelay: `${(index + designIndex + 1) * 50}ms`,
+                              }}
+                              className="animate-fade-in"
+                            >
+                              <div
+                                className={`
                                 group/design flex items-center p-2 rounded-lg transition-all duration-200
-                                ${designActive
-                                  ? 'bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-400/30'
-                                  : 'hover:bg-slate-700/30'
+                                ${
+                                  designActive
+                                    ? "bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-400/30"
+                                    : "hover:bg-slate-700/30"
                                 }
                               `}
-                            >
-                              <button
-                                onClick={() => loadDesign(design.id)}
-                                className="flex-1 flex items-center gap-3 text-left"
                               >
-                                <DocumentDuplicateIcon className={`w-4 h-4 ${designActive ? 'text-blue-400' : 'text-slate-400'}`} />
-                                <div className="flex-1 min-w-0">
-                                  <div className={`text-sm font-medium truncate ${designActive ? 'text-blue-300' : 'text-slate-300'}`}>
-                                    {design.name}
-                                  </div>
-                                  <div className="text-xs text-slate-500 truncate">
-                                    {design.summary.totalArea.toFixed(0)} m² • {design.summary.equipmentCount} units
-                                  </div>
-                                </div>
-                              </button>
-
-                              {/* Design Actions */}
-                              <div className="opacity-0 group-hover/design:opacity-100 transition-opacity flex gap-1">
                                 <button
                                   onClick={() => loadDesign(design.id)}
-                                  className="p-1 hover:bg-blue-500/20 rounded text-blue-400 hover:text-blue-300"
-                                  title="Load Design"
+                                  className="flex-1 flex items-center gap-3 text-left"
                                 >
-                                  <EyeIcon className="w-3 h-3" />
+                                  <DocumentDuplicateIcon
+                                    className={`w-4 h-4 ${designActive ? "text-blue-400" : "text-slate-400"}`}
+                                  />
+                                  <div className="flex-1 min-w-0">
+                                    <div
+                                      className={`text-sm font-medium truncate ${designActive ? "text-blue-300" : "text-slate-300"}`}
+                                    >
+                                      {design.name}
+                                    </div>
+                                    <div className="text-xs text-slate-500 truncate">
+                                      {design.summary.totalArea.toFixed(0)} m² •{" "}
+                                      {design.summary.equipmentCount} units
+                                    </div>
+                                  </div>
                                 </button>
-                                <button
-                                  onClick={() => deleteDesign(design.id)}
-                                  className="p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300"
-                                  title="Delete Design"
-                                >
-                                  <TrashIcon className="w-3 h-3" />
-                                </button>
+
+                                {/* Design Actions */}
+                                <div className="opacity-0 group-hover/design:opacity-100 transition-opacity flex gap-1">
+                                  <button
+                                    onClick={() => loadDesign(design.id)}
+                                    className="p-1 hover:bg-blue-500/20 rounded text-blue-400 hover:text-blue-300"
+                                    title="Load Design"
+                                  >
+                                    <EyeIcon className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    onClick={() => deleteDesign(design.id)}
+                                    className="p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300"
+                                    title="Delete Design"
+                                  >
+                                    <TrashIcon className="w-3 h-3" />
+                                  </button>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                          );
+                        })}
+                      </div>
+                    )}
                 </div>
               </li>
             );
