@@ -144,6 +144,18 @@ export function Sidebar() {
     dispatch({ type: "SET_ACTIVE_SECTION", payload: sectionId });
   };
 
+  const toggleSectionExpanded = (sectionId: string) => {
+    dispatch({ type: "TOGGLE_SECTION_EXPANDED", payload: sectionId });
+  };
+
+  const loadDesign = (designId: string) => {
+    dispatch({ type: "LOAD_DESIGN", payload: designId });
+  };
+
+  const deleteDesign = (designId: string) => {
+    dispatch({ type: "DELETE_DESIGN", payload: designId });
+  };
+
   return (
     <div
       className={`
