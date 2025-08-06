@@ -387,6 +387,155 @@ export function Report() {
         Professional Report Generation
       </h2>
 
+      {/* Textile Factory Designs Overview */}
+      {state.savedDesigns.length > 0 && (
+        <Block title="Textile Factory AC Designs" defaultExpanded gradient="from-indigo-50 to-purple-50">
+          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 rounded-xl text-white mb-6">
+            <div className="flex items-center gap-4 mb-4">
+              <BuildingStorefrontIcon className="w-8 h-8" />
+              <div>
+                <h3 className="text-xl font-bold">Textile Factory Climate Control System</h3>
+                <p className="text-indigo-100">Complete saloon design analysis and equipment specification</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">{state.savedDesigns.length}</div>
+                <div className="text-sm text-indigo-200">Saved Designs</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">
+                  {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalArea, 0).toFixed(0)} m²
+                </div>
+                <div className="text-sm text-indigo-200">Total Area</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">
+                  {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalCapacity, 0).toFixed(0)} kW
+                </div>
+                <div className="text-sm text-indigo-200">Total Capacity</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">
+                  ${state.savedDesigns.reduce((sum, d) => sum + d.summary.estimatedCost, 0).toLocaleString()}
+                </div>
+                <div className="text-sm text-indigo-200">Total Investment</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4">
+            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <DocumentDuplicateIcon className="w-5 h-5" />
+              Individual Design Reports
+            </h4>
+
+            {state.savedDesigns.map((design) => (
+              <div key={design.id} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h5 className="text-lg font-semibold text-gray-900">{design.name}</h5>
+                    <p className="text-sm text-gray-600">
+                      Created: {new Date(design.createdAt).toLocaleDateString()} •
+                      Last Modified: {new Date(design.lastModified).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => exportReport('pdf')}
+                      className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors flex items-center gap-1"
+                    >
+                      <DocumentTextIcon className="w-4 h-4" />
+                      PDF Report
+                    </button>
+                    <button
+                      onClick={() => dispatch({ type: "LOAD_DESIGN", payload: design.id })}
+                      className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
+                    >
+                      View Design
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                  <div>
+                    <div className="text-gray-600">Floor Area</div>
+                    <div className="font-semibold">{design.summary.totalArea.toFixed(0)} m²</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Cooling Capacity</div>
+                    <div className="font-semibold">{design.summary.totalCapacity.toFixed(0)} kW</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Equipment Count</div>
+                    <div className="font-semibold">{design.summary.equipmentCount} units</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Estimated Cost</div>
+                    <div className="font-semibold">${design.summary.estimatedCost.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">System Type</div>
+                    <div className="font-semibold">Textile Factory</div>
+                  </div>
+                </div>
+
+                {/* Design Summary */}
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                  <h6 className="font-medium text-gray-900 mb-2">Design Summary</h6>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p>• Building dimensions: {design.buildingDimensions.length || 'N/A'}m × {design.buildingDimensions.width || 'N/A'}m × {design.buildingDimensions.height || 'N/A'}m</p>
+                    <p>• AC blocks configured: {design.acBlocks.length} zones</p>
+                    <p>• Supply duct: {design.supplyDuct.shape} - {design.supplyDuct.height}m × {design.supplyDuct.width}m</p>
+                    <p>• Return duct: {design.returnDuct.shape} - {design.returnDuct.height}m × {design.returnDuct.width}m</p>
+                    {design.projectData.description && (
+                      <p>• Description: {design.projectData.description}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Combined Report Generation */}
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+              <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <ChartBarIcon className="w-5 h-5 text-green-600" />
+                Combined Textile Factory Report
+              </h4>
+              <p className="text-gray-700 mb-4">
+                Generate a comprehensive report covering all textile factory AC designs with consolidated analysis,
+                equipment specifications, and total project overview.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button
+                  onClick={() => exportReport('pdf')}
+                  className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <DocumentTextIcon className="w-5 h-5" />
+                  Combined PDF Report
+                </button>
+                <button
+                  onClick={() => exportReport('excel')}
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <ChartBarIcon className="w-5 h-5" />
+                  Equipment Schedule
+                </button>
+                <button
+                  onClick={() => exportReport('word')}
+                  className="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <DocumentTextIcon className="w-5 h-5" />
+                  Technical Specifications
+                </button>
+              </div>
+            </div>
+          </div>
+        </Block>
+      )}
+
       {/* Project Metrics Overview */}
       <Block
         title="Project Status Overview"
