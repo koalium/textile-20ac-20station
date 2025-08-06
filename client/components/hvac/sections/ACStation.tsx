@@ -455,7 +455,7 @@ export function ACStation() {
           {/* Save Current Design */}
           <div className="bg-white p-6 rounded-xl border border-indigo-200 shadow-lg">
             <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <SaveIcon className="w-5 h-5 text-indigo-600" />
+              <BookmarkIcon className="w-5 h-5 text-indigo-600" />
               Save Current Design
             </h3>
             <div className="space-y-4">
