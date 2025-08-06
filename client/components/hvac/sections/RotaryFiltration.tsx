@@ -368,6 +368,132 @@ export function RotaryFiltration() {
 
   const filterCalculations = calculateFilterDimensions();
 
+  // Economic analysis calculations
+  const calculateEconomicAnalysis = (filter: RotaryFilter) => {
+    const count = parseInt(filterCount) || 1;
+    const electricityRate = parseFloat(economicParams.electricityRate);
+    const laborRate = parseFloat(economicParams.laborCostPerHour);
+    const inflationRate = parseFloat(economicParams.inflationRate) / 100;
+    const discountRate = parseFloat(economicParams.discountRate) / 100;
+    const lifespan = parseInt(economicParams.projectLifespan);
+    const crewSize = parseInt(economicParams.maintenanceCrewSize);
+    const productionLoss = parseFloat(economicParams.productionLoss);
+    const insuranceRate = parseFloat(economicParams.insuranceRate) / 100;
+    const taxRate = parseFloat(economicParams.taxRate) / 100;
+
+    // Initial Investment
+    const equipmentCost = filter.cost * count;
+    const installationCost = equipmentCost * 0.25; // 25% of equipment cost
+    const commissioning = equipmentCost * 0.05; // 5% for commissioning
+    const totalInitialInvestment = equipmentCost + installationCost + commissioning;
+
+    // Annual Operating Costs
+    const airflow = parseFloat(requiredAirflow);
+    const hours = parseFloat(operatingHours);
+    const operatingDays = 250; // working days per year
+    const annualOperatingHours = hours * operatingDays;
+
+    // Energy consumption
+    const performance = calculateFilterPerformance(filter);
+    const annualEnergyConsumption = parseFloat(performance.annualEnergy) * count;
+    const annualEnergyCost = annualEnergyConsumption * electricityRate;
+
+    // Maintenance costs
+    const maintenanceFrequency = annualOperatingHours / filter.maintenanceInterval;
+    const maintenanceHours = parseFloat(economicParams.downtime.maintenance);
+    const annualMaintenanceLaborCost = maintenanceFrequency * maintenanceHours * crewSize * laborRate;
+    const annualMaintenanceParts = filter.cost * 0.03 * count; // 3% of equipment cost
+    const totalAnnualMaintenance = annualMaintenanceLaborCost + annualMaintenanceParts;
+
+    // Filter replacement costs
+    const filterLifeYears = Math.min(filter.lifespan, lifespan);
+    const replacementFrequency = lifespan / filterLifeYears;
+    const annualReplacementCost = (filter.cost * count * 0.6) / filterLifeYears; // 60% of original cost
+
+    // Downtime costs
+    const changeHours = parseFloat(economicParams.downtime.filterChange);
+    const breakdownHours = parseFloat(economicParams.downtime.breakdown);
+    const annualChangeDowntime = maintenanceFrequency * changeHours;
+    const annualBreakdownDowntime = (1 - filter.textileIndustryRating / 10) * breakdownHours * 2; // reliability factor
+    const totalAnnualDowntime = annualChangeDowntime + annualBreakdownDowntime;
+    const annualProductionLoss = totalAnnualDowntime * productionLoss;
+
+    // Insurance and taxes
+    const annualInsurance = equipmentCost * insuranceRate;
+    const annualTaxes = totalInitialInvestment * taxRate * 0.02; // 2% property tax
+
+    // Total annual operating cost
+    const totalAnnualOperatingCost = annualEnergyCost + totalAnnualMaintenance +
+                                   annualReplacementCost + annualProductionLoss +
+                                   annualInsurance + annualTaxes;
+
+    // NPV and ROI calculations
+    let npv = -totalInitialInvestment;
+    let totalCashFlows = 0;
+    const yearlyData = [];
+
+    for (let year = 1; year <= lifespan; year++) {
+      const inflatedOperatingCost = totalAnnualOperatingCost * Math.pow(1 + inflationRate, year - 1);
+      const discountedCashFlow = -inflatedOperatingCost / Math.pow(1 + discountRate, year);
+      npv += discountedCashFlow;
+      totalCashFlows += inflatedOperatingCost;
+
+      yearlyData.push({
+        year,
+        operatingCost: inflatedOperatingCost,
+        cumulativeCost: totalInitialInvestment + (totalCashFlows * year / lifespan),
+        discountedCashFlow
+      });
+    }
+
+    // Salvage value
+    const salvageValue = equipmentCost * 0.1; // 10% salvage value
+    npv += salvageValue / Math.pow(1 + discountRate, lifespan);
+
+    // Payback period (simplified)
+    const annualSavings = 0; // Assume no direct savings, just compliance/production benefits
+    const paybackPeriod = totalInitialInvestment / (Math.abs(totalAnnualOperatingCost * 0.1)); // 10% efficiency benefit
+
+    // Total cost of ownership
+    const totalCostOfOwnership = totalInitialInvestment + (totalAnnualOperatingCost * lifespan);
+
+    // Cost per m³ of air filtered
+    const lifetimeAirVolume = airflow * annualOperatingHours * lifespan;
+    const costPerCubicMeter = totalCostOfOwnership / lifetimeAirVolume;
+
+    // Efficiency metrics
+    const filtrationEfficiency = filter.efficiency.fiber;
+    const costPerEfficiencyPoint = totalCostOfOwnership / filtrationEfficiency;
+
+    return {
+      initialInvestment: {
+        equipment: Math.round(equipmentCost),
+        installation: Math.round(installationCost),
+        commissioning: Math.round(commissioning),
+        total: Math.round(totalInitialInvestment)
+      },
+      annualCosts: {
+        energy: Math.round(annualEnergyCost),
+        maintenance: Math.round(totalAnnualMaintenance),
+        replacement: Math.round(annualReplacementCost),
+        downtime: Math.round(annualProductionLoss),
+        insurance: Math.round(annualInsurance),
+        taxes: Math.round(annualTaxes),
+        total: Math.round(totalAnnualOperatingCost)
+      },
+      economicMetrics: {
+        npv: Math.round(npv),
+        totalCostOfOwnership: Math.round(totalCostOfOwnership),
+        paybackPeriod: Math.round(paybackPeriod * 10) / 10,
+        costPerCubicMeter: Math.round(costPerCubicMeter * 1000) / 1000,
+        costPerEfficiencyPoint: Math.round(costPerEfficiencyPoint),
+        annualDowntimeHours: Math.round(totalAnnualDowntime),
+        lifetimeAirVolume: Math.round(lifetimeAirVolume / 1000000) // millions of m³
+      },
+      yearlyProjection: yearlyData
+    };
+  };
+
   // Calculate filter performance
   const calculateFilterPerformance = (filter: RotaryFilter) => {
     const airflow = parseFloat(requiredAirflow);
