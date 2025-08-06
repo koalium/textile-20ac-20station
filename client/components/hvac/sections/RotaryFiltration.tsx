@@ -388,6 +388,222 @@ export function RotaryFiltration() {
 
   const recommendations = generateRecommendations();
 
+  // File upload handlers
+  const handleFileUpload = async (files: FileList) => {
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+
+      // Simulate upload progress
+      for (let progress = 0; progress <= 100; progress += 10) {
+        setUploadProgress(progress);
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+
+      try {
+        const fileContent = await parseFilterFile(file);
+        const newFilter: UploadedFilterData = {
+          id: `uploaded_${Date.now()}_${i}`,
+          name: file.name.replace(/\.[^/.]+$/, ""),
+          specifications: fileContent.specifications || {},
+          features: fileContent.features || [],
+          performanceData: fileContent.performanceData || {},
+          uploadedAt: new Date().toISOString(),
+          fileType: file.type,
+          originalFileName: file.name
+        };
+
+        setUploadedFilters(prev => [...prev, newFilter]);
+      } catch (error) {
+        console.error('Error parsing file:', error);
+      }
+    }
+
+    setIsUploading(false);
+    setUploadProgress(0);
+  };
+
+  const parseFilterFile = async (file: File): Promise<any> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          if (file.type === 'application/json' || file.name.endsWith('.json')) {
+            const data = JSON.parse(e.target?.result as string);
+            resolve(data);
+          } else if (file.type.includes('text') || file.name.endsWith('.csv')) {
+            const csvData = parseCSVToFilter(e.target?.result as string);
+            resolve(csvData);
+          } else {
+            // For other file types, create a placeholder structure
+            resolve({
+              specifications: { fileName: file.name, size: file.size },
+              features: ['Custom Upload'],
+              performanceData: { uploadedFile: true }
+            });
+          }
+        } catch (error) {
+          reject(error);
+        }
+      };
+
+      reader.onerror = () => reject(new Error('File reading failed'));
+      reader.readAsText(file);
+    });
+  };
+
+  const parseCSVToFilter = (csvContent: string): any => {
+    const lines = csvContent.split('\n');
+    const headers = lines[0]?.split(',') || [];
+    const data = lines.slice(1).map(line => {
+      const values = line.split(',');
+      const obj: any = {};
+      headers.forEach((header, index) => {
+        obj[header.trim()] = values[index]?.trim();
+      });
+      return obj;
+    });
+
+    return {
+      specifications: data[0] || {},
+      features: headers.filter(h => h.toLowerCase().includes('feature')),
+      performanceData: data
+    };
+  };
+
+  const handleDragEvents = {
+    onDragEnter: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(true);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
+    },
+    onDragOver: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
+
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        handleFileUpload(files);
+      }
+    }
+  };
+
+  // Feature relationship analysis
+  const analyzeFeatureRelationships = () => {
+    const allFilters = [...rotaryFiltersDatabase, ...convertUploadedToStandard()];
+    const selectedFilters = allFilters.filter(f => selectedFiltersForComparison.includes(f.id));
+
+    if (selectedFilters.length < 2) return;
+
+    const features = [
+      'efficiency', 'pressureDrop', 'filterArea', 'maxAirflow', 'power',
+      'cost', 'maintenance', 'selfCleaning', 'washingSystem', 'textileRating'
+    ];
+
+    const matrix = features.map(feature => {
+      const featureData = selectedFilters.map(filter => {
+        switch (feature) {
+          case 'efficiency':
+            return filter.efficiency?.fiber || 0;
+          case 'pressureDrop':
+            return filter.pressureDrop?.dirty || 0;
+          case 'textileRating':
+            return filter.textileIndustryRating || 0;
+          case 'selfCleaning':
+            return filter.selfCleaning ? 1 : 0;
+          case 'washingSystem':
+            return filter.washingSystem ? 1 : 0;
+          default:
+            return (filter as any)[feature] || 0;
+        }
+      });
+
+      return {
+        feature,
+        values: featureData,
+        correlation: calculateCorrelation(featureData),
+        average: featureData.reduce((a, b) => a + b, 0) / featureData.length,
+        range: Math.max(...featureData) - Math.min(...featureData)
+      };
+    });
+
+    setFeatureMatrix(matrix);
+    setShowFeatureAnalysis(true);
+  };
+
+  const calculateCorrelation = (values: number[]): number => {
+    if (values.length < 2) return 0;
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
+    const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length;
+    return variance > 0 ? 1 - (variance / (mean * mean)) : 0;
+  };
+
+  const convertUploadedToStandard = (): RotaryFilter[] => {
+    return uploadedFilters.map(uploaded => ({
+      id: uploaded.id,
+      model: uploaded.name,
+      manufacturer: 'Custom Upload',
+      type: 'bag' as const,
+      diameter: parseFloat(uploaded.specifications.diameter) || 2.0,
+      length: parseFloat(uploaded.specifications.length) || 4.0,
+      filterArea: parseFloat(uploaded.specifications.filterArea) || 100,
+      maxAirflow: parseFloat(uploaded.specifications.maxAirflow) || 10000,
+      efficiency: {
+        dust: parseFloat(uploaded.specifications.dustEfficiency) || 95,
+        fiber: parseFloat(uploaded.specifications.fiberEfficiency) || 95,
+        pm25: parseFloat(uploaded.specifications.pm25Efficiency) || 90,
+        pm10: parseFloat(uploaded.specifications.pm10Efficiency) || 95
+      },
+      pressureDrop: {
+        clean: parseFloat(uploaded.specifications.cleanPD) || 150,
+        dirty: parseFloat(uploaded.specifications.dirtyPD) || 400
+      },
+      rotationSpeed: parseFloat(uploaded.specifications.rotationSpeed) || 2,
+      material: uploaded.specifications.material || 'Custom Material',
+      washingSystem: uploaded.specifications.washingSystem === 'true' || false,
+      selfCleaning: uploaded.specifications.selfCleaning === 'true' || false,
+      power: parseFloat(uploaded.specifications.power) || 5,
+      weight: parseFloat(uploaded.specifications.weight) || 500,
+      cost: parseFloat(uploaded.specifications.cost) || 30000,
+      maintenanceInterval: parseFloat(uploaded.specifications.maintenanceInterval) || 2000,
+      lifespan: parseFloat(uploaded.specifications.lifespan) || 5,
+      applications: uploaded.features || ['Custom Application'],
+      textileIndustryRating: parseFloat(uploaded.specifications.textileRating) || 5,
+      isUploaded: true,
+      uploadedAt: uploaded.uploadedAt,
+      customFeatures: uploaded.features
+    }));
+  };
+
+  const toggleFilterSelection = (filterId: string) => {
+    setSelectedFiltersForComparison(prev =>
+      prev.includes(filterId)
+        ? prev.filter(id => id !== filterId)
+        : [...prev, filterId]
+    );
+  };
+
+  const removeUploadedFilter = (filterId: string) => {
+    setUploadedFilters(prev => prev.filter(f => f.id !== filterId));
+    setSelectedFiltersForComparison(prev => prev.filter(id => id !== filterId));
+  };
+
+  // Combine database and uploaded filters for selection
+  const allAvailableFilters = [...suitableFilters, ...convertUploadedToStandard()];
+
   return (
     <div className="space-y-6">
       {/* Enhanced Header */}
