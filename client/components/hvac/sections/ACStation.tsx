@@ -407,9 +407,171 @@ export function ACStation() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-purple-500 pb-4">
-        AC Station Design & Equipment Selection
-      </h2>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 p-8 text-white shadow-2xl">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-16 -translate-x-16"></div>
+
+        <div className="relative z-10">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
+              <BuildingStorefrontIcon className="w-8 h-8" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold tracking-tight">Textile Factory AC Station Design</h1>
+              <p className="text-xl text-purple-100 font-medium">Professional saloon climate control system design</p>
+            </div>
+          </div>
+
+          {currentDesign && (
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+              <h3 className="font-semibold text-lg mb-2">Current Design: {currentDesign.name}</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <div>
+                  <div className="text-purple-200">Total Area</div>
+                  <div className="font-bold">{currentDesign.summary.totalArea.toFixed(0)} m²</div>
+                </div>
+                <div>
+                  <div className="text-purple-200">Equipment</div>
+                  <div className="font-bold">{currentDesign.summary.equipmentCount} units</div>
+                </div>
+                <div>
+                  <div className="text-purple-200">Capacity</div>
+                  <div className="font-bold">{currentDesign.summary.totalCapacity.toFixed(0)} kW</div>
+                </div>
+                <div>
+                  <div className="text-purple-200">Est. Cost</div>
+                  <div className="font-bold">${currentDesign.summary.estimatedCost.toLocaleString()}</div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Design Management Section */}
+      <Block title="Design Management" defaultExpanded gradient="from-indigo-50 to-purple-50">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Save Current Design */}
+          <div className="bg-white p-6 rounded-xl border border-indigo-200 shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <SaveIcon className="w-5 h-5 text-indigo-600" />
+              Save Current Design
+            </h3>
+            <div className="space-y-4">
+              <FormField
+                label="Design Name"
+                type="text"
+                value={designName}
+                onChange={setDesignName}
+                placeholder="e.g., Main Production Hall AC, Quality Control Area AC"
+              />
+              <button
+                onClick={saveCurrentDesign}
+                disabled={!designName.trim()}
+                className="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+              >
+                <SaveIcon className="w-4 h-4" />
+                Save Design for Textile Factory
+              </button>
+            </div>
+          </div>
+
+          {/* Saved Designs Overview */}
+          <div className="bg-white p-6 rounded-xl border border-purple-200 shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <DocumentDuplicateIcon className="w-5 h-5 text-purple-600" />
+              Saved Designs ({state.savedDesigns.length})
+            </h3>
+
+            {state.savedDesigns.length > 0 ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <div className="text-gray-600">Total Area</div>
+                    <div className="font-bold text-xl text-purple-600">
+                      {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalArea, 0).toFixed(0)} m²
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Total Capacity</div>
+                    <div className="font-bold text-xl text-purple-600">
+                      {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalCapacity, 0).toFixed(0)} kW
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={generateCombinedReport}
+                    className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2 text-sm"
+                  >
+                    <DocumentTextIcon className="w-4 h-4" />
+                    Combined Report
+                  </button>
+                  <button
+                    onClick={() => setShowDesignManager(!showDesignManager)}
+                    className="flex-1 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors flex items-center justify-center gap-2 text-sm"
+                  >
+                    <ChartBarIcon className="w-4 h-4" />
+                    Manage Designs
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-gray-500 text-sm">No designs saved yet. Save your first textile factory AC design above.</p>
+            )}
+          </div>
+        </div>
+
+        {/* Design Manager Expanded View */}
+        {showDesignManager && state.savedDesigns.length > 0 && (
+          <div className="mt-6 bg-gray-50 p-6 rounded-xl border border-gray-200">
+            <h4 className="text-lg font-semibold text-gray-900 mb-4">Manage Textile Factory Designs</h4>
+            <div className="grid gap-4">
+              {state.savedDesigns.map((design) => (
+                <div key={design.id} className="bg-white p-4 rounded-lg border border-gray-200 flex items-center justify-between">
+                  <div className="flex-1">
+                    <h5 className="font-medium text-gray-900">{design.name}</h5>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 text-sm text-gray-600">
+                      <div>
+                        <span className="font-medium">Area:</span> {design.summary.totalArea.toFixed(0)} m²
+                      </div>
+                      <div>
+                        <span className="font-medium">Capacity:</span> {design.summary.totalCapacity.toFixed(0)} kW
+                      </div>
+                      <div>
+                        <span className="font-medium">Equipment:</span> {design.summary.equipmentCount} units
+                      </div>
+                      <div>
+                        <span className="font-medium">Cost:</span> ${design.summary.estimatedCost.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      Created: {new Date(design.createdAt).toLocaleDateString()} •
+                      Modified: {new Date(design.lastModified).toLocaleDateString()}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 ml-4">
+                    <button
+                      onClick={() => loadDesign(design.id)}
+                      className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
+                    >
+                      Load
+                    </button>
+                    <button
+                      onClick={() => deleteDesign(design.id)}
+                      className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Block>
 
       {/* Selection Criteria */}
       <Block
