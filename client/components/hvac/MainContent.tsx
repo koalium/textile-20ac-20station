@@ -9,6 +9,7 @@ import { DuctVentilation } from "./sections/DuctVentilation";
 import { RotaryFiltration } from "./sections/RotaryFiltration";
 import { AirWasher } from "./sections/AirWasher";
 import { DamperCoil } from "./sections/DamperCoil";
+import { PLC } from "./sections/PLC";
 import { FanMotors } from "./sections/FanMotors";
 import { Report } from "./sections/Report";
 import { BOM } from "./sections/BOM";
