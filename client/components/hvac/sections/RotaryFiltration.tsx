@@ -825,6 +825,340 @@ export function RotaryFiltration() {
         </div>
       </Block>
 
+      {/* Filter Dimension Selection Table */}
+      <Block title="Rotary Filter Dimension Selection" defaultExpanded gradient="from-emerald-50 to-green-50">
+        <div className="space-y-6">
+          <div className="bg-white p-6 rounded-xl border border-emerald-200 shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <ScaleIcon className="w-5 h-5 text-emerald-600" />
+              Standard Filter Dimensions & Areas
+            </h3>
+
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-gray-300">
+                <thead>
+                  <tr className="bg-emerald-600 text-white">
+                    <th className="border border-gray-300 px-4 py-3 text-left">Length (m)</th>
+                    <th className="border border-gray-300 px-4 py-3 text-center">Ø2.0m</th>
+                    <th className="border border-gray-300 px-4 py-3 text-center">Ø2.5m</th>
+                    <th className="border border-gray-300 px-4 py-3 text-center">Ø3.0m</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="bg-gray-50">
+                    <td className="border border-gray-300 px-4 py-3 font-medium">1.7m</td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('2');
+                          setSelectedFilterLength('1.7');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '2' && selectedFilterLength === '1.7'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea1_2} m²
+                      </button>
+                    </td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('2.5');
+                          setSelectedFilterLength('1.7');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '2.5' && selectedFilterLength === '1.7'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea1_25} m²
+                      </button>
+                    </td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('3');
+                          setSelectedFilterLength('1.7');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '3' && selectedFilterLength === '1.7'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea1_3} m²
+                      </button>
+                    </td>
+                  </tr>
+                  <tr className="bg-white">
+                    <td className="border border-gray-300 px-4 py-3 font-medium">3.4m</td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('2');
+                          setSelectedFilterLength('3.4');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '2' && selectedFilterLength === '3.4'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea3_2} m²
+                      </button>
+                    </td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('2.5');
+                          setSelectedFilterLength('3.4');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '2.5' && selectedFilterLength === '3.4'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea3_25} m²
+                      </button>
+                    </td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('3');
+                          setSelectedFilterLength('3.4');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '3' && selectedFilterLength === '3.4'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea3_3} m²
+                      </button>
+                    </td>
+                  </tr>
+                  <tr className="bg-gray-50">
+                    <td className="border border-gray-300 px-4 py-3 font-medium">5.1m</td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('2');
+                          setSelectedFilterLength('5.1');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '2' && selectedFilterLength === '5.1'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea5_2} m²
+                      </button>
+                    </td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('2.5');
+                          setSelectedFilterLength('5.1');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '2.5' && selectedFilterLength === '5.1'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea5_25} m²
+                      </button>
+                    </td>
+                    <td className="border border-gray-300 px-4 py-3 text-center">
+                      <button
+                        onClick={() => {
+                          setSelectedFilterDiameter('3');
+                          setSelectedFilterLength('5.1');
+                        }}
+                        className={`px-3 py-2 rounded transition-colors ${
+                          selectedFilterDiameter === '3' && selectedFilterLength === '5.1'
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                        }`}
+                      >
+                        {filterCalculations.predefinedAreas.filterArea5_3} m²
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-4 p-3 bg-emerald-50 rounded-lg">
+              <p className="text-sm text-emerald-800">
+                <strong>Selection:</strong> Click on any dimension to select it.
+                The selected combination shows {selectedFilterDiameter}m diameter × {selectedFilterLength}m length
+              </p>
+            </div>
+          </div>
+
+          {/* Selected Filter Configuration */}
+          <div className="bg-white p-6 rounded-xl border border-blue-200 shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <CogIcon className="w-5 h-5 text-blue-600" />
+              Selected Filter Configuration
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <FormField
+                label="Filter Diameter (m)"
+                type="number"
+                value={selectedFilterDiameter}
+                onChange={setSelectedFilterDiameter}
+                step="0.1"
+                min="1"
+                max="5"
+              />
+
+              <FormField
+                label="Filter Length (m)"
+                type="number"
+                value={selectedFilterLength}
+                onChange={setSelectedFilterLength}
+                step="0.1"
+                min="1"
+                max="10"
+              />
+
+              <FormField
+                label="Number of Filters"
+                type="number"
+                value={filterCount}
+                onChange={setFilterCount}
+                min="1"
+                max="50"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-blue-800 mb-3">Filter Calculations</h4>
+                <CalculationResults
+                  results={[
+                    {
+                      label: 'Single Filter Area',
+                      value: filterCalculations.selectedFilterCalculations.calculatedSelectedFilterArea,
+                      unit: 'm²'
+                    },
+                    {
+                      label: 'Total Filter Area',
+                      value: filterCalculations.selectedFilterCalculations.totalFilterArea,
+                      unit: 'm²'
+                    },
+                    {
+                      label: 'Filter Air Velocity',
+                      value: filterCalculations.selectedFilterCalculations.filterAirVelocity,
+                      unit: 'm/s'
+                    }
+                  ]}
+                />
+              </div>
+
+              <div className="bg-green-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-green-800 mb-3">Component Requirements</h4>
+                <CalculationResults
+                  results={[
+                    {
+                      label: 'Dust Fans Required',
+                      value: filterCalculations.componentTotals.dustFanTotal
+                    },
+                    {
+                      label: 'Dust Bags Required',
+                      value: filterCalculations.componentTotals.dustBagTotal
+                    },
+                    {
+                      label: 'Gear Motors Required',
+                      value: filterCalculations.componentTotals.dustGearMotorTotal
+                    }
+                  ]}
+                />
+              </div>
+
+              <div className="bg-purple-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-purple-800 mb-3">System Components</h4>
+                <CalculationResults
+                  results={[
+                    {
+                      label: 'Header Sections',
+                      value: filterCalculations.componentTotals.dustHeaderTotal
+                    },
+                    {
+                      label: 'CRM Sections',
+                      value: filterCalculations.componentTotals.dustCRMTotal
+                    },
+                    {
+                      label: 'Filter Units',
+                      value: filterCount
+                    }
+                  ]}
+                />
+              </div>
+            </div>
+
+            {/* Performance Indicators */}
+            <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center p-3 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg">
+                <div className="text-2xl font-bold">
+                  {filterCalculations.selectedFilterCalculations.filterAirVelocity}
+                </div>
+                <div className="text-sm opacity-90">Air Velocity (m/s)</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg">
+                <div className="text-2xl font-bold">
+                  {filterCalculations.selectedFilterCalculations.totalFilterArea}
+                </div>
+                <div className="text-sm opacity-90">Total Area (m²)</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-purple-500 to-purple-600 text-white rounded-lg">
+                <div className="text-2xl font-bold">{filterCount}</div>
+                <div className="text-sm opacity-90">Filter Units</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-orange-500 to-orange-600 text-white rounded-lg">
+                <div className="text-2xl font-bold">
+                  {(parseFloat(requiredAirflow) / 1000).toFixed(1)}k
+                </div>
+                <div className="text-sm opacity-90">Airflow (m³/h)</div>
+              </div>
+            </div>
+
+            {/* Performance Assessment */}
+            <div className="mt-6 p-4 rounded-lg border-l-4 border-blue-500 bg-blue-50">
+              <h4 className="font-semibold text-blue-800 mb-2 flex items-center gap-2">
+                <ChartBarIcon className="w-5 h-5" />
+                Performance Assessment
+              </h4>
+              <div className="text-sm text-blue-700">
+                {filterCalculations.selectedFilterCalculations.filterAirVelocity < 1.5 ? (
+                  <p className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-4 h-4 text-green-600" />
+                    Air velocity is within optimal range (&lt; 1.5 m/s) for efficient filtration
+                  </p>
+                ) : filterCalculations.selectedFilterCalculations.filterAirVelocity < 2.5 ? (
+                  <p className="flex items-center gap-2">
+                    <ExclamationTriangleIcon className="w-4 h-4 text-yellow-600" />
+                    Air velocity is acceptable but consider increasing filter area for better efficiency
+                  </p>
+                ) : (
+                  <p className="flex items-center gap-2">
+                    <ExclamationTriangleIcon className="w-4 h-4 text-red-600" />
+                    Air velocity is too high (&gt; 2.5 m/s) - increase filter area or add more filters
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </Block>
+
       {/* Upload Custom Filters Section */}
       <Block title="Upload Custom Filter Specifications" gradient="from-indigo-50 to-purple-50">
         <div className="space-y-6">
