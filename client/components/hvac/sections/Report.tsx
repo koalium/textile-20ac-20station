@@ -12,6 +12,9 @@ import {
   CogIcon,
   CheckCircleIcon,
   ExclamationTriangleIcon,
+  BuildingStorefrontIcon,
+  DocumentDuplicateIcon,
+  FireIcon,
 } from "@heroicons/react/24/outline";
 
 interface ReportSection {
