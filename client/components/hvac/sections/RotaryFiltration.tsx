@@ -225,6 +225,18 @@ export function RotaryFiltration() {
   // Advanced calculations
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
 
+  // Upload functionality
+  const [uploadedFilters, setUploadedFilters] = useState<UploadedFilterData[]>([]);
+  const [showUploadSection, setShowUploadSection] = useState<boolean>(false);
+  const [dragActive, setDragActive] = useState<boolean>(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
+
+  // Feature relationship analysis
+  const [showFeatureAnalysis, setShowFeatureAnalysis] = useState<boolean>(false);
+  const [selectedFiltersForComparison, setSelectedFiltersForComparison] = useState<string[]>([]);
+  const [featureMatrix, setFeatureMatrix] = useState<any>(null);
+
   // Filter suitable filters based on criteria
   const suitableFilters = useMemo(() => {
     const airflow = parseFloat(requiredAirflow);
