@@ -65,6 +65,28 @@ export interface DuctConfig {
   ventCount: string;
 }
 
+export interface SavedDesign {
+  id: string;
+  name: string;
+  type: 'textile_factory_saloon';
+  createdAt: string;
+  lastModified: string;
+  projectData: ProjectData;
+  buildingDimensions: BuildingDimensions;
+  loadEstimation: LoadEstimation;
+  acBlocks: ACBlock[];
+  selectedFilter: SelectedFilter | null;
+  filterCount: string;
+  supplyDuct: DuctConfig;
+  returnDuct: DuctConfig;
+  summary: {
+    totalCapacity: number;
+    totalArea: number;
+    equipmentCount: number;
+    estimatedCost: number;
+  };
+}
+
 export interface HVACState {
   activeSection: string;
   sidebarCollapsed: boolean;
@@ -76,6 +98,9 @@ export interface HVACState {
   filterCount: string;
   supplyDuct: DuctConfig;
   returnDuct: DuctConfig;
+  savedDesigns: SavedDesign[];
+  activeDesignId: string | null;
+  expandedSections: string[];
 }
 
 // Actions
