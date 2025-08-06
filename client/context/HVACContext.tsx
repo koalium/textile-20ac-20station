@@ -347,6 +347,77 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         returnDuct: { ...state.returnDuct, ...action.payload },
       };
 
+    case "SAVE_DESIGN":
+      const newDesign: SavedDesign = {
+        id: `design_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        name: action.payload.name,
+        type: 'textile_factory_saloon',
+        createdAt: new Date().toISOString(),
+        lastModified: new Date().toISOString(),
+        projectData: state.projectData,
+        buildingDimensions: state.buildingDimensions,
+        loadEstimation: state.loadEstimation,
+        acBlocks: state.acBlocks,
+        selectedFilter: state.selectedFilter,
+        filterCount: state.filterCount,
+        supplyDuct: state.supplyDuct,
+        returnDuct: state.returnDuct,
+        summary: {
+          totalCapacity: parseFloat(state.projectData.coolingCapacity) || 0,
+          totalArea: (parseFloat(state.buildingDimensions.length) || 0) * (parseFloat(state.buildingDimensions.width) || 0),
+          equipmentCount: state.acBlocks.length,
+          estimatedCost: state.acBlocks.length * 25000, // Estimated cost per AC block
+        },
+      };
+      return {
+        ...state,
+        savedDesigns: [...state.savedDesigns, newDesign],
+        activeDesignId: newDesign.id,
+      };
+
+    case "LOAD_DESIGN":
+      const designToLoad = state.savedDesigns.find(d => d.id === action.payload);
+      if (!designToLoad) return state;
+      return {
+        ...state,
+        projectData: designToLoad.projectData,
+        buildingDimensions: designToLoad.buildingDimensions,
+        loadEstimation: designToLoad.loadEstimation,
+        acBlocks: designToLoad.acBlocks,
+        selectedFilter: designToLoad.selectedFilter,
+        filterCount: designToLoad.filterCount,
+        supplyDuct: designToLoad.supplyDuct,
+        returnDuct: designToLoad.returnDuct,
+        activeDesignId: action.payload,
+      };
+
+    case "DELETE_DESIGN":
+      return {
+        ...state,
+        savedDesigns: state.savedDesigns.filter(d => d.id !== action.payload),
+        activeDesignId: state.activeDesignId === action.payload ? null : state.activeDesignId,
+      };
+
+    case "UPDATE_DESIGN":
+      return {
+        ...state,
+        savedDesigns: state.savedDesigns.map(design =>
+          design.id === action.payload.designId
+            ? { ...design, ...action.payload.updates, lastModified: new Date().toISOString() }
+            : design
+        ),
+      };
+
+    case "TOGGLE_SECTION_EXPANDED":
+      const sectionId = action.payload;
+      const isExpanded = state.expandedSections.includes(sectionId);
+      return {
+        ...state,
+        expandedSections: isExpanded
+          ? state.expandedSections.filter(id => id !== sectionId)
+          : [...state.expandedSections, sectionId],
+      };
+
     default:
       return state;
   }
