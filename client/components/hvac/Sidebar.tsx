@@ -198,12 +198,15 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* Enhanced Menu Items */}
+      {/* Enhanced Menu Items with Design Management */}
       <nav className="p-4">
         <ul className="space-y-2">
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = state.activeSection === item.id;
+            const isACStation = item.id === 'ac-station';
+            const isExpanded = state.expandedSections.includes(item.id);
+            const hasDesigns = isACStation && state.savedDesigns.length > 0;
 
             return (
               <li
@@ -211,54 +214,140 @@ export function Sidebar() {
                 style={{ animationDelay: `${index * 50}ms` }}
                 className="animate-fade-in"
               >
-                <button
-                  onClick={() => setActiveSection(item.id)}
-                  className={`
-                    w-full flex items-center p-3 rounded-xl transition-all duration-300 group
-                    relative overflow-hidden
-                    ${
-                      isActive
-                        ? `bg-gradient-to-r ${item.color} text-white shadow-lg shadow-blue-500/25 
-                         transform scale-105 border border-white/20`
-                        : "hover:bg-slate-700/50 text-slate-300 hover:text-white hover:scale-105"
-                    }
-                  `}
-                  title={state.sidebarCollapsed ? item.label : undefined}
-                >
-                  {/* Background glow effect */}
-                  <div
+                {/* Main Menu Item */}
+                <div className="relative">
+                  <button
+                    onClick={() => setActiveSection(item.id)}
                     className={`
-                    absolute inset-0 bg-gradient-to-r ${item.color} opacity-0 
-                    group-hover:opacity-10 transition-opacity duration-300 rounded-xl
-                  `}
-                  ></div>
-
-                  {/* Icon container with enhanced styling */}
-                  <div
-                    className={`
-                    relative z-10 w-6 h-6 flex-shrink-0 transition-all duration-300
-                    ${isActive ? "text-white drop-shadow-lg" : "group-hover:scale-110"}
-                  `}
+                      w-full flex items-center p-3 rounded-xl transition-all duration-300 group
+                      relative overflow-hidden
+                      ${
+                        isActive
+                          ? `bg-gradient-to-r ${item.color} text-white shadow-lg shadow-blue-500/25
+                           transform scale-105 border border-white/20`
+                          : "hover:bg-slate-700/50 text-slate-300 hover:text-white hover:scale-105"
+                      }
+                    `}
+                    title={state.sidebarCollapsed ? item.label : undefined}
                   >
-                    <Icon className="w-full h-full" />
-                  </div>
+                    {/* Background glow effect */}
+                    <div
+                      className={`
+                      absolute inset-0 bg-gradient-to-r ${item.color} opacity-0
+                      group-hover:opacity-10 transition-opacity duration-300 rounded-xl
+                    `}
+                    ></div>
 
-                  {/* Text with smooth transitions */}
-                  <span
-                    className={`
-                    relative z-10 ml-4 transition-all duration-500 font-medium
-                    ${state.sidebarCollapsed ? "opacity-0 w-0 ml-0" : "opacity-100"}
-                    ${isActive ? "text-white font-semibold" : ""}
-                  `}
-                  >
-                    {item.label}
-                  </span>
+                    {/* Icon container with enhanced styling */}
+                    <div
+                      className={`
+                      relative z-10 w-6 h-6 flex-shrink-0 transition-all duration-300
+                      ${isActive ? "text-white drop-shadow-lg" : "group-hover:scale-110"}
+                    `}
+                    >
+                      <Icon className="w-full h-full" />
+                    </div>
 
-                  {/* Active indicator */}
-                  {isActive && (
-                    <div className="absolute right-2 w-2 h-2 bg-white rounded-full shadow-lg animate-pulse"></div>
+                    {/* Text with smooth transitions */}
+                    <span
+                      className={`
+                      relative z-10 ml-4 transition-all duration-500 font-medium flex-1
+                      ${state.sidebarCollapsed ? "opacity-0 w-0 ml-0" : "opacity-100"}
+                      ${isActive ? "text-white font-semibold" : ""}
+                    `}
+                    >
+                      {item.label}
+                    </span>
+
+                    {/* Saved designs count and expand button for AC Station */}
+                    {isACStation && hasDesigns && !state.sidebarCollapsed && (
+                      <div className="relative z-10 flex items-center gap-2">
+                        <span className="bg-white/20 text-xs px-2 py-1 rounded-full font-bold">
+                          {state.savedDesigns.length}
+                        </span>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleSectionExpanded(item.id);
+                          }}
+                          className="p-1 hover:bg-white/20 rounded"
+                        >
+                          {isExpanded ? (
+                            <ChevronUpIcon className="w-4 h-4" />
+                          ) : (
+                            <ChevronDownIcon className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Active indicator */}
+                    {isActive && (
+                      <div className="absolute right-2 w-2 h-2 bg-white rounded-full shadow-lg animate-pulse"></div>
+                    )}
+                  </button>
+
+                  {/* Saved Designs Child Items */}
+                  {isACStation && isExpanded && hasDesigns && !state.sidebarCollapsed && (
+                    <div className="mt-2 ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
+                      {state.savedDesigns.map((design, designIndex) => {
+                        const isActiveDesign = state.activeDesignId === design.id;
+                        const designActive = state.activeSection === 'ac-station' && isActiveDesign;
+
+                        return (
+                          <div
+                            key={design.id}
+                            style={{ animationDelay: `${(index + designIndex + 1) * 50}ms` }}
+                            className="animate-fade-in"
+                          >
+                            <div
+                              className={`
+                                group/design flex items-center p-2 rounded-lg transition-all duration-200
+                                ${designActive
+                                  ? 'bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-400/30'
+                                  : 'hover:bg-slate-700/30'
+                                }
+                              `}
+                            >
+                              <button
+                                onClick={() => loadDesign(design.id)}
+                                className="flex-1 flex items-center gap-3 text-left"
+                              >
+                                <DocumentDuplicateIcon className={`w-4 h-4 ${designActive ? 'text-blue-400' : 'text-slate-400'}`} />
+                                <div className="flex-1 min-w-0">
+                                  <div className={`text-sm font-medium truncate ${designActive ? 'text-blue-300' : 'text-slate-300'}`}>
+                                    {design.name}
+                                  </div>
+                                  <div className="text-xs text-slate-500 truncate">
+                                    {design.summary.totalArea.toFixed(0)} m² • {design.summary.equipmentCount} units
+                                  </div>
+                                </div>
+                              </button>
+
+                              {/* Design Actions */}
+                              <div className="opacity-0 group-hover/design:opacity-100 transition-opacity flex gap-1">
+                                <button
+                                  onClick={() => loadDesign(design.id)}
+                                  className="p-1 hover:bg-blue-500/20 rounded text-blue-400 hover:text-blue-300"
+                                  title="Load Design"
+                                >
+                                  <EyeIcon className="w-3 h-3" />
+                                </button>
+                                <button
+                                  onClick={() => deleteDesign(design.id)}
+                                  className="p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300"
+                                  title="Delete Design"
+                                >
+                                  <TrashIcon className="w-3 h-3" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
-                </button>
+                </div>
               </li>
             );
           })}
