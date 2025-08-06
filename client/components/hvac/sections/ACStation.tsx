@@ -3,6 +3,16 @@ import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
 import { useHVAC } from "../../../context/HVACContext";
+import {
+  SaveIcon,
+  DocumentDuplicateIcon,
+  TrashIcon,
+  PlusIcon,
+  ChartBarIcon,
+  BuildingStorefrontIcon,
+  FireIcon,
+  DocumentTextIcon
+} from '@heroicons/react/24/outline';
 
 interface ACUnit {
   id: string;
