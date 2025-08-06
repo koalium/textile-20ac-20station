@@ -271,7 +271,7 @@ export function DamperCoil() {
     const faceVelocity = totalAirflow / faceArea / 3600;
     
     // Heat transfer calculations
-    const airDensity = 1.2; // kg/m³
+    const airDensity = 1.2; // kg/m��
     const airSpecificHeat = 1.005; // kJ/kg·K
     const massFlowRate = totalAirflow * airDensity / 3600;
     
@@ -532,7 +532,7 @@ export function DamperCoil() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <TemperatureIcon className="w-5 h-5 text-emerald-600" />
+              <FireIcon className="w-5 h-5 text-emerald-600" />
               Coil Configuration
             </h4>
             
