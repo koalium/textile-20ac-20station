@@ -84,6 +84,12 @@ const menuItems = [
     color: "from-green-500 to-teal-500",
   },
   {
+    id: "plc",
+    icon: CubeIcon,
+    label: "PLC",
+    color: "from-indigo-500 to-blue-500",
+  },
+  {
     id: "fan-motors",
     icon: AdjustmentsHorizontalIcon,
     label: "Fan & Motors",
