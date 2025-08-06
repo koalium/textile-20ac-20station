@@ -20,8 +20,7 @@ import {
   AdjustmentsHorizontalIcon,
   RectangleStackIcon,
   Square3Stack3DIcon,
-  CircleStackIcon,
-  WaterDropIcon
+  CircleStackIcon
 } from '@heroicons/react/24/outline';
 
 export function AirWasher() {
