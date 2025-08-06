@@ -377,6 +377,34 @@ export function ACStation() {
 
   const sizingRecommendations = generateSizingRecommendations();
 
+  // Design management functions
+  const saveCurrentDesign = () => {
+    if (!designName.trim()) return;
+    dispatch({
+      type: "SAVE_DESIGN",
+      payload: { name: designName.trim() }
+    });
+    setDesignName("");
+    setShowSaveModal(false);
+  };
+
+  const loadDesign = (designId: string) => {
+    dispatch({ type: "LOAD_DESIGN", payload: designId });
+  };
+
+  const deleteDesign = (designId: string) => {
+    dispatch({ type: "DELETE_DESIGN", payload: designId });
+  };
+
+  const generateCombinedReport = () => {
+    // This would trigger the report generation with all saved designs
+    dispatch({ type: "SET_ACTIVE_SECTION", payload: "report" });
+  };
+
+  const currentDesign = state.activeDesignId
+    ? state.savedDesigns.find(d => d.id === state.activeDesignId)
+    : null;
+
   return (
     <div className="space-y-6">
       <h2 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-purple-500 pb-4">
