@@ -21,6 +21,11 @@ import {
   CircleStackIcon,
   SparklesIcon,
   AdjustmentsHorizontalIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  DocumentDuplicateIcon,
+  TrashIcon,
+  EyeIcon,
 } from "@heroicons/react/24/outline";
 
 const menuItems = [
