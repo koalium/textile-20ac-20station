@@ -1,25 +1,748 @@
-import React from "react";
-import { Block } from "../shared/Block";
+import React, { useState, useMemo } from 'react';
+import { Block } from '../shared/Block';
+import { FormField } from '../shared/FormField';
+import { CalculationResults } from '../shared/CalculationResults';
+import { useHVAC } from '../../../context/HVACContext';
+import {
+  FunnelIcon,
+  CogIcon,
+  ChartBarIcon,
+  ExclamationTriangleIcon,
+  CheckCircleIcon,
+  ArrowPathIcon,
+  ClockIcon,
+  CurrencyDollarIcon,
+  WrenchScrewdriverIcon,
+  ShieldCheckIcon,
+  BuildingStorefrontIcon,
+  FireIcon,
+  ClipboardDocumentListIcon
+} from '@heroicons/react/24/outline';
+
+interface RotaryFilter {
+  id: string;
+  model: string;
+  manufacturer: string;
+  type: 'bag' | 'cartridge' | 'hepa' | 'electrostatic' | 'ceramic';
+  diameter: number; // meters
+  length: number; // meters
+  filterArea: number; // m²
+  maxAirflow: number; // m³/h
+  efficiency: {
+    dust: number; // %
+    fiber: number; // %
+    pm25: number; // %
+    pm10: number; // %
+  };
+  pressureDrop: {
+    clean: number; // Pa
+    dirty: number; // Pa
+  };
+  rotationSpeed: number; // rpm
+  material: string;
+  washingSystem: boolean;
+  selfCleaning: boolean;
+  power: number; // kW
+  weight: number; // kg
+  cost: number; // USD
+  maintenanceInterval: number; // hours
+  lifespan: number; // years
+  applications: string[];
+  textileIndustryRating: number; // 1-10
+}
+
+const rotaryFiltersDatabase: RotaryFilter[] = [
+  {
+    id: 'textile_premium_rf200',
+    model: 'TextileMax RF-200',
+    manufacturer: 'Industrial Air Systems',
+    type: 'bag',
+    diameter: 2.0,
+    length: 4.0,
+    filterArea: 200,
+    maxAirflow: 15000,
+    efficiency: { dust: 99.5, fiber: 99.8, pm25: 95.0, pm10: 98.5 },
+    pressureDrop: { clean: 150, dirty: 450 },
+    rotationSpeed: 2,
+    material: 'PTFE Membrane',
+    washingSystem: true,
+    selfCleaning: true,
+    power: 5.5,
+    weight: 850,
+    cost: 45000,
+    maintenanceInterval: 2000,
+    lifespan: 8,
+    applications: ['Textile Manufacturing', 'Cotton Processing', 'Synthetic Fiber'],
+    textileIndustryRating: 10
+  },
+  {
+    id: 'cotton_dust_rf150',
+    model: 'CottonGuard RF-150',
+    manufacturer: 'Textile Filtration Co.',
+    type: 'cartridge',
+    diameter: 1.8,
+    length: 3.5,
+    filterArea: 150,
+    maxAirflow: 12000,
+    efficiency: { dust: 99.2, fiber: 99.6, pm25: 92.0, pm10: 97.0 },
+    pressureDrop: { clean: 120, dirty: 380 },
+    rotationSpeed: 3,
+    material: 'Polyester with PTFE',
+    washingSystem: true,
+    selfCleaning: false,
+    power: 4.0,
+    weight: 650,
+    cost: 32000,
+    maintenanceInterval: 1500,
+    lifespan: 6,
+    applications: ['Cotton Mills', 'Yarn Production', 'Weaving'],
+    textileIndustryRating: 9
+  },
+  {
+    id: 'hepa_precision_rf100',
+    model: 'PrecisionAir RF-100H',
+    manufacturer: 'HEPA Solutions',
+    type: 'hepa',
+    diameter: 1.5,
+    length: 3.0,
+    filterArea: 100,
+    maxAirflow: 8000,
+    efficiency: { dust: 99.97, fiber: 99.99, pm25: 99.97, pm10: 99.99 },
+    pressureDrop: { clean: 200, dirty: 600 },
+    rotationSpeed: 1.5,
+    material: 'Glass Fiber HEPA',
+    washingSystem: false,
+    selfCleaning: true,
+    power: 3.5,
+    weight: 480,
+    cost: 55000,
+    maintenanceInterval: 3000,
+    lifespan: 10,
+    applications: ['Clean Rooms', 'Quality Control', 'Sensitive Processes'],
+    textileIndustryRating: 8
+  },
+  {
+    id: 'electrostatic_rf250',
+    model: 'ElectroClean RF-250',
+    manufacturer: 'Advanced Filtration',
+    type: 'electrostatic',
+    diameter: 2.2,
+    length: 4.5,
+    filterArea: 250,
+    maxAirflow: 18000,
+    efficiency: { dust: 98.5, fiber: 98.8, pm25: 96.5, pm10: 99.0 },
+    pressureDrop: { clean: 100, dirty: 300 },
+    rotationSpeed: 2.5,
+    material: 'Electrostatic Media',
+    washingSystem: true,
+    selfCleaning: true,
+    power: 7.2,
+    weight: 950,
+    cost: 65000,
+    maintenanceInterval: 2500,
+    lifespan: 12,
+    applications: ['Heavy Dust', 'Fiber Processing', 'Industrial Scale'],
+    textileIndustryRating: 9
+  },
+  {
+    id: 'ceramic_durable_rf180',
+    model: 'CeramicPro RF-180',
+    manufacturer: 'Durable Filters Inc.',
+    type: 'ceramic',
+    diameter: 1.9,
+    length: 3.8,
+    filterArea: 180,
+    maxAirflow: 13500,
+    efficiency: { dust: 99.0, fiber: 99.3, pm25: 90.0, pm10: 96.0 },
+    pressureDrop: { clean: 180, dirty: 420 },
+    rotationSpeed: 2.2,
+    material: 'Ceramic Membrane',
+    washingSystem: true,
+    selfCleaning: true,
+    power: 6.0,
+    weight: 780,
+    cost: 48000,
+    maintenanceInterval: 4000,
+    lifespan: 15,
+    applications: ['High Temperature', 'Chemical Resistance', 'Long Term'],
+    textileIndustryRating: 7
+  }
+];
+
+// Textile dust characteristics
+const textileDustTypes = {
+  cotton: { density: 1.5, size_range: '0.5-50μm', challenge_level: 'high' },
+  polyester: { density: 1.38, size_range: '1-30μm', challenge_level: 'medium' },
+  wool: { density: 1.3, size_range: '2-100μm', challenge_level: 'high' },
+  silk: { density: 1.25, size_range: '0.5-20μm', challenge_level: 'medium' },
+  synthetic: { density: 1.4, size_range: '0.3-40μm', challenge_level: 'high' },
+  mixed: { density: 1.35, size_range: '0.3-100μm', challenge_level: 'very_high' }
+};
 
 export function RotaryFiltration() {
+  const { state, dispatch } = useHVAC();
+  
+  // Filter selection criteria
+  const [requiredAirflow, setRequiredAirflow] = useState<string>('12000');
+  const [dustType, setDustType] = useState<string>('cotton');
+  const [dustConcentration, setDustConcentration] = useState<string>('50'); // mg/m³
+  const [efficiencyTarget, setEfficiencyTarget] = useState<string>('99');
+  const [maxPressureDrop, setMaxPressureDrop] = useState<string>('400');
+  const [operatingHours, setOperatingHours] = useState<string>('16'); // hours per day
+  
+  // Environmental conditions
+  const [temperature, setTemperature] = useState<string>('25');
+  const [humidity, setHumidity] = useState<string>('65');
+  const [chemicalExposure, setChemicalExposure] = useState<boolean>(false);
+  const [highDustLoad, setHighDustLoad] = useState<boolean>(true);
+  
+  // Selected filter
+  const [selectedFilter, setSelectedFilter] = useState<string>('');
+  
+  // Advanced calculations
+  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
+
+  // Filter suitable filters based on criteria
+  const suitableFilters = useMemo(() => {
+    const airflow = parseFloat(requiredAirflow);
+    const efficiency = parseFloat(efficiencyTarget);
+    const maxPD = parseFloat(maxPressureDrop);
+    
+    if (isNaN(airflow) || isNaN(efficiency)) return rotaryFiltersDatabase;
+    
+    let filtered = rotaryFiltersDatabase.filter(filter => {
+      // Airflow capacity check
+      const airflowMatch = filter.maxAirflow >= airflow * 0.8; // 20% safety margin
+      
+      // Efficiency check based on dust type
+      const efficiencyMatch = filter.efficiency.fiber >= efficiency && 
+                             filter.efficiency.dust >= efficiency;
+      
+      // Pressure drop check
+      const pressureMatch = !isNaN(maxPD) ? filter.pressureDrop.dirty <= maxPD : true;
+      
+      // Textile industry suitability
+      const textileRating = filter.textileIndustryRating >= 7;
+      
+      // Dust type specific filtering
+      const dustTypeMatch = filter.applications.some(app => 
+        app.toLowerCase().includes(dustType.toLowerCase()) ||
+        app.toLowerCase().includes('textile')
+      );
+      
+      return airflowMatch && efficiencyMatch && pressureMatch && textileRating && dustTypeMatch;
+    });
+    
+    // Sort by textile industry rating and efficiency
+    filtered.sort((a, b) => {
+      const scoreA = a.textileIndustryRating * 10 + a.efficiency.fiber;
+      const scoreB = b.textileIndustryRating * 10 + b.efficiency.fiber;
+      return scoreB - scoreA;
+    });
+    
+    return filtered;
+  }, [requiredAirflow, dustType, efficiencyTarget, maxPressureDrop]);
+
+  // Calculate filter performance
+  const calculateFilterPerformance = (filter: RotaryFilter) => {
+    const airflow = parseFloat(requiredAirflow);
+    const concentration = parseFloat(dustConcentration);
+    const hours = parseFloat(operatingHours);
+    
+    // Face velocity calculation
+    const faceVelocity = airflow / filter.filterArea / 3600; // m/s
+    
+    // Dust load calculation
+    const dailyDustLoad = (airflow * concentration * hours) / 1000000; // kg/day
+    const annualDustLoad = dailyDustLoad * 365; // kg/year
+    
+    // Filter life estimation
+    const filterLoadingCapacity = filter.filterArea * 2; // kg/m² typical capacity
+    const estimatedLife = filterLoadingCapacity / dailyDustLoad; // days
+    
+    // Pressure drop at operating conditions
+    const operatingPD = filter.pressureDrop.clean + 
+                       (filter.pressureDrop.dirty - filter.pressureDrop.clean) * 0.6; // 60% loaded
+    
+    // Energy consumption
+    const fanPower = (airflow * operatingPD) / (3600 * 1000 * 0.75); // kW (75% fan efficiency)
+    const totalPower = fanPower + filter.power; // Including filter motor
+    const dailyEnergy = totalPower * hours; // kWh/day
+    const annualEnergy = dailyEnergy * 365; // kWh/year
+    
+    // Operating costs
+    const energyCost = annualEnergy * 0.12; // $/kWh
+    const maintenanceCost = (8760 / filter.maintenanceInterval) * 500; // Annual maintenance
+    const filterReplacementCost = filter.cost * 0.15; // 15% annual replacement cost
+    const totalAnnualCost = energyCost + maintenanceCost + filterReplacementCost;
+    
+    return {
+      faceVelocity: faceVelocity.toFixed(2),
+      dailyDustLoad: dailyDustLoad.toFixed(2),
+      annualDustLoad: annualDustLoad.toFixed(0),
+      estimatedLife: Math.min(estimatedLife, 90).toFixed(0), // Max 90 days
+      operatingPD: operatingPD.toFixed(0),
+      totalPower: totalPower.toFixed(1),
+      dailyEnergy: dailyEnergy.toFixed(1),
+      annualEnergy: annualEnergy.toFixed(0),
+      energyCost: energyCost.toFixed(0),
+      maintenanceCost: maintenanceCost.toFixed(0),
+      totalAnnualCost: totalAnnualCost.toFixed(0)
+    };
+  };
+
+  // Get detailed analysis for selected filter
+  const getSelectedFilterAnalysis = () => {
+    const filter = rotaryFiltersDatabase.find(f => f.id === selectedFilter);
+    if (!filter) return null;
+    
+    const performance = calculateFilterPerformance(filter);
+    const dustInfo = textileDustTypes[dustType as keyof typeof textileDustTypes];
+    
+    return { filter, performance, dustInfo };
+  };
+
+  const selectedAnalysis = getSelectedFilterAnalysis();
+
+  // Generate recommendations
+  const generateRecommendations = () => {
+    const recommendations = [];
+    const airflow = parseFloat(requiredAirflow);
+    const concentration = parseFloat(dustConcentration);
+    
+    if (concentration > 100) {
+      recommendations.push({
+        type: 'warning',
+        title: 'High Dust Concentration',
+        message: 'Consider pre-filtration or cyclone separators to reduce filter loading.'
+      });
+    }
+    
+    if (airflow > 15000) {
+      recommendations.push({
+        type: 'info',
+        title: 'High Airflow Requirement',
+        message: 'Multiple filters in parallel may be more efficient than a single large unit.'
+      });
+    }
+    
+    if (dustType === 'cotton') {
+      recommendations.push({
+        type: 'info',
+        title: 'Cotton Dust Handling',
+        message: 'Ensure filter has fire suppression system due to cotton dust fire risk.'
+      });
+    }
+    
+    if (highDustLoad) {
+      recommendations.push({
+        type: 'warning',
+        title: 'Heavy Dust Load',
+        message: 'Select filters with self-cleaning capability and robust washing systems.'
+      });
+    }
+    
+    recommendations.push({
+      type: 'success',
+      title: 'Textile Industry Standards',
+      message: 'Ensure compliance with OSHA PEL limits for textile dust exposure.'
+    });
+    
+    return recommendations;
+  };
+
+  const recommendations = generateRecommendations();
+
   return (
-    <div>
-      <h2 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-blue-500 pb-4">
-        Rotary Filtration
-      </h2>
-      <Block
-        title="Filter Selection"
-        defaultExpanded
-        gradient="from-blue-50 to-indigo-50"
-      >
-        <div className="text-center py-8">
-          <p className="text-gray-600 text-lg">
-            Rotary filter selection tools coming soon...
-          </p>
-          <p className="text-sm text-gray-500 mt-2">
-            This section will include filter sizing, air velocity calculations,
-            and performance optimization.
-          </p>
+    <div className="space-y-6">
+      {/* Enhanced Header */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-8 text-white shadow-2xl">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-16 -translate-x-16"></div>
+        
+        <div className="relative z-10">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
+              <FunnelIcon className="w-8 h-8" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold tracking-tight">Rotary Filtration System</h1>
+              <p className="text-xl text-blue-100 font-medium">Advanced dust collection for textile manufacturing</p>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+              <div className="text-2xl font-bold">{suitableFilters.length}</div>
+              <div className="text-sm text-blue-200">Suitable Filters</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+              <div className="text-2xl font-bold">{efficiencyTarget}%</div>
+              <div className="text-sm text-blue-200">Target Efficiency</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+              <div className="text-2xl font-bold">{requiredAirflow}</div>
+              <div className="text-sm text-blue-200">m³/h Airflow</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+              <div className="text-2xl font-bold">{dustType}</div>
+              <div className="text-sm text-blue-200">Dust Type</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Selection Criteria */}
+      <Block title="Textile Factory Filter Requirements" defaultExpanded gradient="from-blue-50 to-indigo-50">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+          <FormField
+            label="Required Airflow (m³/h)"
+            type="number"
+            value={requiredAirflow}
+            onChange={setRequiredAirflow}
+            placeholder="Total air volume to filter"
+          />
+          
+          <FormField
+            label="Textile Dust Type"
+            type="select"
+            value={dustType}
+            onChange={setDustType}
+            options={[
+              { value: 'cotton', label: 'Cotton Fibers' },
+              { value: 'polyester', label: 'Polyester/Synthetic' },
+              { value: 'wool', label: 'Wool Fibers' },
+              { value: 'silk', label: 'Silk Fibers' },
+              { value: 'synthetic', label: 'Synthetic Blend' },
+              { value: 'mixed', label: 'Mixed Textile Dust' }
+            ]}
+          />
+          
+          <FormField
+            label="Dust Concentration (mg/m³)"
+            type="number"
+            value={dustConcentration}
+            onChange={setDustConcentration}
+            placeholder="Expected dust loading"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <FormField
+            label="Efficiency Target (%)"
+            type="number"
+            value={efficiencyTarget}
+            onChange={setEfficiencyTarget}
+            min="85"
+            max="99.99"
+            step="0.1"
+          />
+          
+          <FormField
+            label="Max Pressure Drop (Pa)"
+            type="number"
+            value={maxPressureDrop}
+            onChange={setMaxPressureDrop}
+            placeholder="Maximum allowable ΔP"
+          />
+          
+          <FormField
+            label="Operating Hours/Day"
+            type="number"
+            value={operatingHours}
+            onChange={setOperatingHours}
+            min="1"
+            max="24"
+          />
+          
+          <FormField
+            label="Operating Temperature (°C)"
+            type="number"
+            value={temperature}
+            onChange={setTemperature}
+            placeholder="Ambient temperature"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div className="flex items-center space-x-3">
+            <input
+              type="checkbox"
+              id="chemicalExposure"
+              checked={chemicalExposure}
+              onChange={(e) => setChemicalExposure(e.target.checked)}
+              className="rounded"
+            />
+            <label htmlFor="chemicalExposure" className="text-sm font-medium">
+              Chemical/Dye Exposure
+            </label>
+          </div>
+          
+          <div className="flex items-center space-x-3">
+            <input
+              type="checkbox"
+              id="highDustLoad"
+              checked={highDustLoad}
+              onChange={(e) => setHighDustLoad(e.target.checked)}
+              className="rounded"
+            />
+            <label htmlFor="highDustLoad" className="text-sm font-medium">
+              Heavy Dust Loading
+            </label>
+          </div>
+          
+          <FormField
+            label="Humidity (%)"
+            type="number"
+            value={humidity}
+            onChange={setHumidity}
+            min="0"
+            max="100"
+          />
+        </div>
+      </Block>
+
+      {/* Suitable Filters */}
+      <Block title="Recommended Filtration Systems" defaultExpanded gradient="from-green-50 to-teal-50">
+        {suitableFilters.length > 0 ? (
+          <div className="space-y-4">
+            {suitableFilters.map((filter) => {
+              const performance = calculateFilterPerformance(filter);
+              
+              return (
+                <div
+                  key={filter.id}
+                  className={`p-6 border rounded-xl cursor-pointer transition-all ${
+                    selectedFilter === filter.id
+                      ? 'border-blue-500 bg-blue-50 shadow-lg'
+                      : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
+                  }`}
+                  onClick={() => setSelectedFilter(filter.id)}
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <h4 className="text-xl font-semibold text-gray-900">{filter.model}</h4>
+                      <p className="text-gray-600">{filter.manufacturer} • {filter.type.toUpperCase()}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded">
+                          Textile Rating: {filter.textileIndustryRating}/10
+                        </span>
+                        {filter.selfCleaning && (
+                          <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
+                            Self-Cleaning
+                          </span>
+                        )}
+                        {filter.washingSystem && (
+                          <span className="px-2 py-1 bg-purple-100 text-purple-800 text-xs font-medium rounded">
+                            Washing System
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-blue-600">
+                        {filter.efficiency.fiber}%
+                      </div>
+                      <div className="text-sm text-gray-500">Fiber Efficiency</div>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                    <div>
+                      <span className="text-gray-500">Max Airflow:</span>
+                      <div className="font-medium">{filter.maxAirflow.toLocaleString()} m³/h</div>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Filter Area:</span>
+                      <div className="font-medium">{filter.filterArea} m²</div>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Face Velocity:</span>
+                      <div className="font-medium">{performance.faceVelocity} m/s</div>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Pressure Drop:</span>
+                      <div className="font-medium">{performance.operatingPD} Pa</div>
+                    </div>
+                    <div>
+                      <span className="text-gray-500">Annual Cost:</span>
+                      <div className="font-medium">${performance.totalAnnualCost}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 flex flex-wrap gap-1">
+                    {filter.applications.map((app, index) => (
+                      <span
+                        key={index}
+                        className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded"
+                      >
+                        {app}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="text-center py-8">
+            <FunnelIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-600 text-lg">No filters match your criteria</p>
+            <p className="text-gray-500">Try adjusting your requirements</p>
+          </div>
+        )}
+      </Block>
+
+      {/* Detailed Analysis for Selected Filter */}
+      {selectedAnalysis && (
+        <Block title="Selected Filter Analysis" defaultExpanded gradient="from-purple-50 to-pink-50">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Technical Specifications */}
+            <div>
+              <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <CogIcon className="w-5 h-5 text-purple-600" />
+                Technical Specifications
+              </h4>
+              <CalculationResults
+                results={[
+                  { label: 'Model', value: selectedAnalysis.filter.model },
+                  { label: 'Type', value: selectedAnalysis.filter.type.toUpperCase() },
+                  { label: 'Dimensions', value: `${selectedAnalysis.filter.diameter}m × ${selectedAnalysis.filter.length}m` },
+                  { label: 'Filter Area', value: selectedAnalysis.filter.filterArea, unit: 'm²' },
+                  { label: 'Max Capacity', value: selectedAnalysis.filter.maxAirflow.toLocaleString(), unit: 'm³/h' },
+                  { label: 'Rotation Speed', value: selectedAnalysis.filter.rotationSpeed, unit: 'rpm' },
+                  { label: 'Material', value: selectedAnalysis.filter.material },
+                  { label: 'Power Rating', value: selectedAnalysis.filter.power, unit: 'kW' }
+                ]}
+              />
+            </div>
+
+            {/* Performance Analysis */}
+            <div>
+              <h4 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                <ChartBarIcon className="w-5 h-5 text-green-600" />
+                Performance Analysis
+              </h4>
+              <CalculationResults
+                results={[
+                  { label: 'Face Velocity', value: selectedAnalysis.performance.faceVelocity, unit: 'm/s' },
+                  { label: 'Daily Dust Load', value: selectedAnalysis.performance.dailyDustLoad, unit: 'kg/day' },
+                  { label: 'Operating Pressure Drop', value: selectedAnalysis.performance.operatingPD, unit: 'Pa' },
+                  { label: 'Total Power', value: selectedAnalysis.performance.totalPower, unit: 'kW' },
+                  { label: 'Daily Energy', value: selectedAnalysis.performance.dailyEnergy, unit: 'kWh' },
+                  { label: 'Filter Life', value: selectedAnalysis.performance.estimatedLife, unit: 'days' },
+                  { label: 'Energy Cost/Year', value: '$' + selectedAnalysis.performance.energyCost },
+                  { label: 'Total Annual Cost', value: '$' + selectedAnalysis.performance.totalAnnualCost }
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Efficiency Breakdown */}
+          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+            <h4 className="font-semibold mb-3 flex items-center gap-2">
+              <ShieldCheckIcon className="w-5 h-5 text-blue-600" />
+              Filtration Efficiency Breakdown
+            </h4>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-600">{selectedAnalysis.filter.efficiency.dust}%</div>
+                <div className="text-sm text-gray-600">General Dust</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-green-600">{selectedAnalysis.filter.efficiency.fiber}%</div>
+                <div className="text-sm text-gray-600">Textile Fibers</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-purple-600">{selectedAnalysis.filter.efficiency.pm25}%</div>
+                <div className="text-sm text-gray-600">PM2.5</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-orange-600">{selectedAnalysis.filter.efficiency.pm10}%</div>
+                <div className="text-sm text-gray-600">PM10</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Maintenance Schedule */}
+          <div className="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+            <h4 className="font-semibold mb-3 flex items-center gap-2">
+              <WrenchScrewdriverIcon className="w-5 h-5 text-yellow-600" />
+              Maintenance Schedule
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div>
+                <div className="font-medium">Daily</div>
+                <ul className="text-gray-600 mt-1 space-y-1">
+                  <li>• Visual inspection</li>
+                  <li>• Pressure drop monitoring</li>
+                  <li>• Rotation check</li>
+                </ul>
+              </div>
+              <div>
+                <div className="font-medium">Weekly</div>
+                <ul className="text-gray-600 mt-1 space-y-1">
+                  <li>• Filter washing cycle</li>
+                  <li>• Compressed air check</li>
+                  <li>• Dust collection emptying</li>
+                </ul>
+              </div>
+              <div>
+                <div className="font-medium">Every {selectedAnalysis.filter.maintenanceInterval} hours</div>
+                <ul className="text-gray-600 mt-1 space-y-1">
+                  <li>• Filter media inspection</li>
+                  <li>• Motor maintenance</li>
+                  <li>• System calibration</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </Block>
+      )}
+
+      {/* Engineering Recommendations */}
+      <Block title="Engineering Recommendations" gradient="from-orange-50 to-red-50">
+        <div className="space-y-4">
+          {recommendations.map((rec, index) => (
+            <div
+              key={index}
+              className={`p-4 rounded-lg border-l-4 ${
+                rec.type === 'warning'
+                  ? 'border-yellow-400 bg-yellow-50'
+                  : rec.type === 'info'
+                  ? 'border-blue-400 bg-blue-50'
+                  : 'border-green-400 bg-green-50'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                {rec.type === 'warning' ? (
+                  <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 mt-0.5" />
+                ) : rec.type === 'info' ? (
+                  <ClipboardDocumentListIcon className="w-5 h-5 text-blue-600 mt-0.5" />
+                ) : (
+                  <CheckCircleIcon className="w-5 h-5 text-green-600 mt-0.5" />
+                )}
+                <div>
+                  <h4 className="font-semibold">{rec.title}</h4>
+                  <p className="text-sm mt-1">{rec.message}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+          
+          <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+            <h4 className="font-semibold text-blue-800 mb-2">Textile Industry Best Practices</h4>
+            <ul className="text-sm text-blue-700 space-y-1">
+              <li>• Install fire suppression systems for cotton dust applications</li>
+              <li>• Implement regular filter media inspection schedules</li>
+              <li>• Monitor differential pressure continuously</li>
+              <li>• Ensure compliance with OSHA standards for textile dust</li>
+              <li>• Consider explosion-proof electrical components</li>
+              <li>• Plan for emergency shutdown procedures</li>
+              <li>• Maintain spare filter media inventory</li>
+            </ul>
+          </div>
         </div>
       </Block>
     </div>
