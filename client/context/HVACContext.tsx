@@ -122,7 +122,12 @@ type HVACAction =
   | { type: "SET_SELECTED_FILTER"; payload: SelectedFilter | null }
   | { type: "UPDATE_FILTER_COUNT"; payload: string }
   | { type: "UPDATE_SUPPLY_DUCT"; payload: Partial<DuctConfig> }
-  | { type: "UPDATE_RETURN_DUCT"; payload: Partial<DuctConfig> };
+  | { type: "UPDATE_RETURN_DUCT"; payload: Partial<DuctConfig> }
+  | { type: "SAVE_DESIGN"; payload: { name: string } }
+  | { type: "LOAD_DESIGN"; payload: string }
+  | { type: "DELETE_DESIGN"; payload: string }
+  | { type: "UPDATE_DESIGN"; payload: { designId: string; updates: Partial<SavedDesign> } }
+  | { type: "TOGGLE_SECTION_EXPANDED"; payload: string };
 
 // Initial state
 const initialState: HVACState = {
