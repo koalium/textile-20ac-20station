@@ -283,6 +283,72 @@ export function RotaryFiltration() {
     return filtered;
   }, [requiredAirflow, dustType, efficiencyTarget, maxPressureDrop]);
 
+  // Filter dimension calculations based on provided module
+  const calculateFilterDimensions = () => {
+    const len1_7 = 1.7;
+    const len3 = 3.4;
+    const len5 = 5.1;
+    const diam2 = 2;
+    const diam2_5 = 2.5;
+    const diam3 = 3;
+
+    const filterArea3_2 = diam2 * Math.PI * len3;
+    const filterArea3_25 = diam2_5 * Math.PI * len3;
+    const filterArea3_3 = diam3 * Math.PI * len3;
+    const filterArea5_2 = diam2 * Math.PI * len5;
+    const filterArea5_25 = diam2_5 * Math.PI * len5;
+    const filterArea5_3 = diam3 * Math.PI * len5;
+    const filterArea1_2 = diam2 * Math.PI * len1_7;
+    const filterArea1_25 = diam2_5 * Math.PI * len1_7;
+    const filterArea1_3 = diam3 * Math.PI * len1_7;
+
+    // Calculate selected filter area
+    const selectedDiameter = parseFloat(selectedFilterDiameter);
+    const selectedLength = parseFloat(selectedFilterLength);
+    const calculatedSelectedFilterArea = selectedDiameter * Math.PI * selectedLength;
+
+    // Calculate total filter area and air velocity
+    const count = parseInt(filterCount) || 1;
+    const totalFilterArea = calculatedSelectedFilterArea * count;
+    const airflow = parseFloat(requiredAirflow);
+    const filterAirVelocity = totalFilterArea > 0 ? airflow / totalFilterArea / 3600 : 0; // m/s
+
+    // Component calculations
+    const dustFanTotal = count * 2;
+    const dustBagTotal = count * 2;
+    const dustHeaderTotal = Math.ceil(count * selectedLength / 1.7);
+    const dustCRMTotal = Math.ceil(count * selectedLength / 1.7);
+    const dustGearMotorTotal = count;
+
+    return {
+      predefinedAreas: {
+        filterArea1_2: Math.round(filterArea1_2 * 100) / 100,
+        filterArea1_25: Math.round(filterArea1_25 * 100) / 100,
+        filterArea1_3: Math.round(filterArea1_3 * 100) / 100,
+        filterArea3_2: Math.round(filterArea3_2 * 100) / 100,
+        filterArea3_25: Math.round(filterArea3_25 * 100) / 100,
+        filterArea3_3: Math.round(filterArea3_3 * 100) / 100,
+        filterArea5_2: Math.round(filterArea5_2 * 100) / 100,
+        filterArea5_25: Math.round(filterArea5_25 * 100) / 100,
+        filterArea5_3: Math.round(filterArea5_3 * 100) / 100,
+      },
+      selectedFilterCalculations: {
+        calculatedSelectedFilterArea: Math.round(calculatedSelectedFilterArea * 100) / 100,
+        totalFilterArea: Math.round(totalFilterArea * 100) / 100,
+        filterAirVelocity: Math.round(filterAirVelocity * 100) / 100,
+      },
+      componentTotals: {
+        dustFanTotal,
+        dustBagTotal,
+        dustHeaderTotal,
+        dustCRMTotal,
+        dustGearMotorTotal
+      }
+    };
+  };
+
+  const filterCalculations = calculateFilterDimensions();
+
   // Calculate filter performance
   const calculateFilterPerformance = (filter: RotaryFilter) => {
     const airflow = parseFloat(requiredAirflow);
