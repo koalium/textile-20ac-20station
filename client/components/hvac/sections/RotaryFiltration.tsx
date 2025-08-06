@@ -242,6 +242,25 @@ export function RotaryFiltration() {
   const [selectedFiltersForComparison, setSelectedFiltersForComparison] = useState<string[]>([]);
   const [featureMatrix, setFeatureMatrix] = useState<any>(null);
 
+  // Economic analysis
+  const [economicParams, setEconomicParams] = useState({
+    electricityRate: '0.12', // $/kWh
+    laborCostPerHour: '35', // $/hour
+    inflationRate: '3', // %
+    discountRate: '8', // %
+    projectLifespan: '15', // years
+    maintenanceCrewSize: '2', // people
+    downtime: {
+      filterChange: '4', // hours per change
+      maintenance: '8', // hours per maintenance
+      breakdown: '24' // hours per breakdown
+    },
+    productionLoss: '500', // $/hour of downtime
+    insuranceRate: '0.5', // % of equipment cost
+    taxRate: '25' // %
+  });
+  const [showEconomicAnalysis, setShowEconomicAnalysis] = useState<boolean>(false);
+
   // Filter suitable filters based on criteria
   const suitableFilters = useMemo(() => {
     const airflow = parseFloat(requiredAirflow);
