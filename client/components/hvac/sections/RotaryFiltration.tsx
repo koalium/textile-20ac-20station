@@ -221,7 +221,12 @@ export function RotaryFiltration() {
   
   // Selected filter
   const [selectedFilter, setSelectedFilter] = useState<string>('');
-  
+
+  // Filter dimension selection
+  const [selectedFilterLength, setSelectedFilterLength] = useState<string>('3.4');
+  const [selectedFilterDiameter, setSelectedFilterDiameter] = useState<string>('2.5');
+  const [filterCount, setFilterCount] = useState<string>('1');
+
   // Advanced calculations
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
 
