@@ -204,6 +204,11 @@ const performanceFactors = {
 export function ACStation() {
   const { state, dispatch } = useHVAC();
 
+  // Design management state
+  const [designName, setDesignName] = useState<string>("");
+  const [showSaveModal, setShowSaveModal] = useState<boolean>(false);
+  const [showDesignManager, setShowDesignManager] = useState<boolean>(false);
+
   // Selection criteria
   const [requiredCapacity, setRequiredCapacity] = useState<string>("25");
   const [preferredType, setPreferredType] = useState<string>("any");
