@@ -37,7 +37,12 @@ interface PerformanceData {
 const performanceDataRaw: PerformanceData[] = [
   // Fan ID 1: B 410-1120, Dia: 1120, RPM: 1500
   // Pressure data (retained for consistency with previous request)
-  { fan_id: 1, blade_angle_deg: 5.0, airflow_m3_s: 10.0, delta_p_tot_kpm2: 22.4 },
+  {
+    fan_id: 1,
+    blade_angle_deg: 5.0,
+    airflow_m3_s: 10.0,
+    delta_p_tot_kpm2: 22.4,
+  },
   {
     fan_id: 1,
     blade_angle_deg: 5.0,
