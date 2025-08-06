@@ -107,7 +107,6 @@ const advancedReportSections: ReportSection[] = [
     category: 'core',
     estimatedPages: 4
   },
-
   // Technical Analysis
   {
     id: "load_analysis_detailed",
@@ -159,7 +158,6 @@ const advancedReportSections: ReportSection[] = [
     category: 'technical',
     estimatedPages: 3
   },
-
   // Performance Analysis
   {
     id: "energy_analysis",
@@ -201,7 +199,6 @@ const advancedReportSections: ReportSection[] = [
     category: 'analysis',
     estimatedPages: 3
   },
-
   // Compliance & Standards
   {
     id: "code_compliance",
@@ -297,13 +294,6 @@ export function Report() {
     )
   );
 
-  // Analytics & Filters
-  const [analyticsFilter, setAnalyticsFilter] = useState({
-    dateRange: "30days" as "7days" | "30days" | "90days" | "1year",
-    projectType: "all" as "all" | "textile" | "commercial" | "industrial",
-    systemType: "all" as "all" | "central" | "split" | "vrf"
-  });
-
   // UI State
   const [activeTab, setActiveTab] = useState<"config" | "sections" | "preview" | "analytics" | "export">("config");
   const [showPreview, setShowPreview] = useState(false);
@@ -312,7 +302,7 @@ export function Report() {
 
   // Advanced Project Metrics Calculation
   const advancedMetrics = useMemo((): ReportMetrics => {
-    const totalSections = 20; // Enhanced section count
+    const totalSections = 20;
     let completedSections = 0;
     let criticalIssues = 0;
     let warnings = 0;
@@ -343,14 +333,11 @@ export function Report() {
     if (ductsComplete) completedSections += 2;
     else warnings += 1;
 
-    // Additional sections (estimated)
-    completedSections += 6; // Base sections always present
+    completedSections += 6;
 
-    // Quality scoring
     const designQualityScore = Math.min(100, (completedSections / totalSections) * 100 + (loadComplete ? 20 : 0));
     const systemEfficiencyScore = Math.min(100, 75 + (buildingComplete ? 15 : 0) + (ductsComplete ? 10 : 0));
 
-    // Base recommendations
     recommendations = 5 + (criticalIssues * 2) + warnings;
 
     const completionPercentage = (completedSections / totalSections) * 100;
@@ -369,10 +356,9 @@ export function Report() {
 
   // Performance Analytics
   const performanceAnalytics = useMemo((): ReportAnalytics => {
-    // Mock analytics data - in real implementation, this would come from backend
     return {
-      totalProjects: state.savedDesigns.length + 47, // Base + saved
-      avgCompletionTime: 12.5, // days
+      totalProjects: state.savedDesigns.length + 47,
+      avgCompletionTime: 12.5,
       commonIssues: [
         "Incomplete load calculations",
         "Missing equipment specifications", 
@@ -482,7 +468,6 @@ export function Report() {
     setExportProgress(0);
 
     try {
-      // Simulate export progress
       for (let i = 0; i <= 100; i += 10) {
         setExportProgress(i);
         await new Promise(resolve => setTimeout(resolve, 200));
@@ -510,11 +495,9 @@ export function Report() {
           }
         },
         sections: advancedReportSections.filter(section => includeSections[section.id]),
-        recommendations: generateAdvancedRecommendations(),
-        appendices: reportOptions.includeAppendices ? generateAppendices() : []
+        recommendations: generateAdvancedRecommendations()
       };
 
-      // Create and download file
       const fileName = `hvac-report-${reportConfig.projectNumber || 'draft'}-v${reportConfig.version}.${format}`;
       const blob = new Blob([JSON.stringify(content, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -536,39 +519,27 @@ export function Report() {
   const generateAdvancedRecommendations = useCallback((): string[] => {
     const recommendations = [];
 
-    // Design Quality Recommendations
     if (advancedMetrics.designQualityScore < 80) {
       recommendations.push("🔧 Design Optimization: Complete missing design sections to improve overall system quality and performance validation.");
     }
 
-    // Energy Efficiency Recommendations
     if (advancedMetrics.systemEfficiencyScore < 85) {
       recommendations.push("⚡ Energy Efficiency: Implement variable speed drives and smart controls to improve system efficiency by 15-25%.");
     }
 
-    // Load Analysis Recommendations
     if (state.loadEstimation.coolingLoad === 0) {
       recommendations.push("📊 Load Analysis: Perform detailed load calculations using ASHRAE standards for accurate equipment sizing.");
     }
 
-    // Equipment Sizing Recommendations
     if (state.acBlocks.length === 0) {
       recommendations.push("🏭 Equipment Layout: Define air conditioning blocks with proper zoning for optimal comfort and efficiency.");
     }
 
-    // Control System Recommendations
     recommendations.push("🎛️ Smart Controls: Integrate building automation system with advanced scheduling and optimization algorithms.");
-
-    // Maintenance Recommendations
     recommendations.push("🔧 Predictive Maintenance: Implement IoT sensors and predictive analytics for proactive maintenance strategies.");
-
-    // Sustainability Recommendations
     recommendations.push("🌱 Sustainability: Consider renewable energy integration and high-efficiency equipment for improved environmental impact.");
-
-    // Compliance Recommendations
     recommendations.push("📋 Code Compliance: Verify compliance with latest ASHRAE 90.1, local building codes, and energy standards.");
 
-    // Cost Optimization Recommendations
     if (state.savedDesigns.length > 0) {
       const avgCost = state.savedDesigns.reduce((sum, d) => sum + d.summary.estimatedCost, 0) / state.savedDesigns.length;
       if (avgCost > 100000) {
@@ -576,39 +547,16 @@ export function Report() {
       }
     }
 
-    // Indoor Air Quality Recommendations
     recommendations.push("🌬️ Air Quality: Implement advanced filtration and air purification systems for enhanced indoor environmental quality.");
 
     return recommendations;
   }, [state, advancedMetrics]);
 
-  // Generate Appendices
-  const generateAppendices = useCallback(() => {
-    return [
-      {
-        title: "Equipment Specifications",
-        content: "Detailed manufacturer specifications and performance data"
-      },
-      {
-        title: "Calculation Worksheets", 
-        content: "Complete engineering calculations and methodology"
-      },
-      {
-        title: "Code References",
-        content: "Applicable building codes, standards, and compliance documentation"
-      },
-      {
-        title: "Maintenance Schedules",
-        content: "Detailed maintenance procedures and schedules"
-      }
-    ];
-  }, []);
-
   // Estimated report statistics
   const reportStats = useMemo(() => {
     const includedSections = advancedReportSections.filter(section => includeSections[section.id]);
     const estimatedPages = includedSections.reduce((total, section) => total + section.estimatedPages, 0);
-    const estimatedTime = Math.ceil(estimatedPages * 0.5); // 30 seconds per page
+    const estimatedTime = Math.ceil(estimatedPages * 0.5);
     
     return {
       sections: includedSections.length,
@@ -670,6 +618,153 @@ export function Report() {
           </div>
         </div>
       </div>
+
+      {/* Textile Factory Designs Overview */}
+      {state.savedDesigns.length > 0 && (
+        <Block title="Textile Factory AC Designs" defaultExpanded gradient="from-indigo-50 to-purple-50">
+          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 rounded-xl text-white mb-6">
+            <div className="flex items-center gap-4 mb-4">
+              <BuildingStorefrontIcon className="w-8 h-8" />
+              <div>
+                <h3 className="text-xl font-bold">Textile Factory Climate Control System</h3>
+                <p className="text-indigo-100">Complete saloon design analysis and equipment specification</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">{state.savedDesigns.length}</div>
+                <div className="text-sm text-indigo-200">Saved Designs</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">
+                  {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalArea, 0).toFixed(0)} m²
+                </div>
+                <div className="text-sm text-indigo-200">Total Area</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">
+                  {state.savedDesigns.reduce((sum, d) => sum + d.summary.totalCapacity, 0).toFixed(0)} kW
+                </div>
+                <div className="text-sm text-indigo-200">Total Capacity</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3">
+                <div className="text-2xl font-bold">
+                  ${state.savedDesigns.reduce((sum, d) => sum + d.summary.estimatedCost, 0).toLocaleString()}
+                </div>
+                <div className="text-sm text-indigo-200">Total Investment</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4">
+            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <DocumentDuplicateIcon className="w-5 h-5" />
+              Individual Design Reports
+            </h4>
+
+            {state.savedDesigns.map((design) => (
+              <div key={design.id} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h5 className="text-lg font-semibold text-gray-900">{design.name}</h5>
+                    <p className="text-sm text-gray-600">
+                      Created: {new Date(design.createdAt).toLocaleDateString()} •
+                      Last Modified: {new Date(design.lastModified).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => exportAdvancedReport('pdf')}
+                      className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition-colors flex items-center gap-1"
+                    >
+                      <DocumentTextIcon className="w-4 h-4" />
+                      PDF Report
+                    </button>
+                    <button
+                      onClick={() => dispatch({ type: "LOAD_DESIGN", payload: design.id })}
+                      className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition-colors"
+                    >
+                      View Design
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                  <div>
+                    <div className="text-gray-600">Floor Area</div>
+                    <div className="font-semibold">{design.summary.totalArea.toFixed(0)} m²</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Cooling Capacity</div>
+                    <div className="font-semibold">{design.summary.totalCapacity.toFixed(0)} kW</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Equipment Count</div>
+                    <div className="font-semibold">{design.summary.equipmentCount} units</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">Estimated Cost</div>
+                    <div className="font-semibold">${design.summary.estimatedCost.toLocaleString()}</div>
+                  </div>
+                  <div>
+                    <div className="text-gray-600">System Type</div>
+                    <div className="font-semibold">Textile Factory</div>
+                  </div>
+                </div>
+
+                <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                  <h6 className="font-medium text-gray-900 mb-2">Design Summary</h6>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p>• Building dimensions: {design.buildingDimensions.length || 'N/A'}m × {design.buildingDimensions.width || 'N/A'}m × {design.buildingDimensions.height || 'N/A'}m</p>
+                    <p>• AC blocks configured: {design.acBlocks.length} zones</p>
+                    <p>• Supply duct: {design.supplyDuct.shape} - {design.supplyDuct.height}m × {design.supplyDuct.width}m</p>
+                    <p>• Return duct: {design.returnDuct.shape} - {design.returnDuct.height}m × {design.returnDuct.width}m</p>
+                    {design.projectData.description && (
+                      <p>• Description: {design.projectData.description}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+              <h4 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <ChartBarIcon className="w-5 h-5 text-green-600" />
+                Combined Textile Factory Report
+              </h4>
+              <p className="text-gray-700 mb-4">
+                Generate a comprehensive report covering all textile factory AC designs with consolidated analysis,
+                equipment specifications, and total project overview.
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button
+                  onClick={() => exportAdvancedReport('pdf')}
+                  className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <DocumentTextIcon className="w-5 h-5" />
+                  Combined PDF Report
+                </button>
+                <button
+                  onClick={() => exportAdvancedReport('excel')}
+                  className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <ChartBarIcon className="w-5 h-5" />
+                  Equipment Schedule
+                </button>
+                <button
+                  onClick={() => exportAdvancedReport('word')}
+                  className="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
+                >
+                  <DocumentTextIcon className="w-5 h-5" />
+                  Technical Specifications
+                </button>
+              </div>
+            </div>
+          </div>
+        </Block>
+      )}
 
       {/* Navigation Tabs */}
       <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
@@ -861,7 +956,6 @@ export function Report() {
           {/* Sections Tab */}
           {activeTab === "sections" && (
             <div className="space-y-6">
-              {/* Category Toggle Controls */}
               <div className="bg-gray-50 p-4 rounded-lg">
                 <h3 className="font-semibold text-gray-900 mb-4">Quick Section Management</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -884,7 +978,6 @@ export function Report() {
                 </div>
               </div>
 
-              {/* Sections by Category */}
               {["core", "technical", "analysis", "compliance"].map(category => (
                 <Block 
                   key={category}
@@ -955,7 +1048,6 @@ export function Report() {
             <div className="space-y-6">
               <Block title="Project Performance Dashboard" gradient="from-blue-50 to-indigo-50">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Performance Metrics */}
                   <div className="space-y-4">
                     <h4 className="font-semibold text-gray-900">System Performance</h4>
                     {Object.entries(performanceAnalytics.systemPerformance).map(([key, value]) => (
@@ -976,7 +1068,6 @@ export function Report() {
                     ))}
                   </div>
 
-                  {/* Common Issues */}
                   <div className="space-y-4">
                     <h4 className="font-semibold text-gray-900">Common Issues</h4>
                     <div className="space-y-2">
@@ -989,7 +1080,6 @@ export function Report() {
                     </div>
                   </div>
 
-                  {/* Recommendation Frequency */}
                   <div className="space-y-4">
                     <h4 className="font-semibold text-gray-900">Top Recommendations</h4>
                     <div className="space-y-3">
@@ -1035,168 +1125,169 @@ export function Report() {
                     <StarIcon className="h-6 w-6 text-yellow-500 mx-auto mt-2" />
                   </div>
 
-                  <div className="text-3xl font-bold text-purple-600">
-                    {advancedMetrics.systemEfficiencyScore.toFixed(0)}%
+                  <div className="text-center p-4 bg-white rounded-lg border">
+                    <div className="text-3xl font-bold text-purple-600">
+                      {advancedMetrics.systemEfficiencyScore.toFixed(0)}%
+                    </div>
+                    <div className="text-sm text-gray-600">System Efficiency</div>
+                    <TrophyIcon className="h-6 w-6 text-purple-500 mx-auto mt-2" />
                   </div>
-                  <div className="text-sm text-gray-600">System Efficiency</div>
-                  <TrophyIcon className="h-6 w-6 text-purple-500 mx-auto mt-2" />
-                </div>
 
-                <div className="text-center p-4 bg-white rounded-lg border">
-                  <div className="text-3xl font-bold text-orange-600">
-                    {advancedMetrics.recommendations}
-                  </div>
-                  <div className="text-sm text-gray-600">Recommendations</div>
-                  <LightBulbIcon className="h-6 w-6 text-orange-500 mx-auto mt-2" />
-                </div>
-              </div>
-            </Block>
-          </div>
-        )}
-
-        {/* Preview Tab */}
-        {activeTab === "preview" && (
-          <div className="space-y-6">
-            <Block title="Report Preview" gradient="from-purple-50 to-pink-50">
-              <div className="bg-white border rounded-lg p-6 max-h-96 overflow-y-auto">
-                <div className="text-center mb-6">
-                  <h1 className="text-2xl font-bold text-gray-900">
-                    {reportConfig.title}
-                  </h1>
-                  <h2 className="text-lg text-gray-700 mt-1">
-                    {reportConfig.subtitle}
-                  </h2>
-                  <div className="mt-4 text-sm text-gray-600">
-                    <p>Project: {reportConfig.projectNumber || "No Project Number"}</p>
-                    <p>Client: {reportConfig.clientName || "No Client Specified"}</p>
-                    <p>Engineer: {reportConfig.engineer || "No Engineer Specified"}</p>
-                    <p>Date: {reportConfig.reportDate} | Version: {reportConfig.version}</p>
+                  <div className="text-center p-4 bg-white rounded-lg border">
+                    <div className="text-3xl font-bold text-orange-600">
+                      {advancedMetrics.recommendations}
+                    </div>
+                    <div className="text-sm text-gray-600">Recommendations</div>
+                    <LightBulbIcon className="h-6 w-6 text-orange-500 mx-auto mt-2" />
                   </div>
                 </div>
+              </Block>
+            </div>
+          )}
 
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-3">
-                      Executive Summary
+          {/* Preview Tab */}
+          {activeTab === "preview" && (
+            <div className="space-y-6">
+              <Block title="Report Preview" gradient="from-purple-50 to-pink-50">
+                <div className="bg-white border rounded-lg p-6 max-h-96 overflow-y-auto">
+                  <div className="text-center mb-6">
+                    <h1 className="text-2xl font-bold text-gray-900">
+                      {reportConfig.title}
+                    </h1>
+                    <h2 className="text-lg text-gray-700 mt-1">
+                      {reportConfig.subtitle}
                     </h2>
-                    <div className="space-y-2">
-                      {generateExecutiveSummary().map((sentence, index) => (
-                        <p key={index} className="text-gray-700 text-sm">
-                          {sentence}
-                        </p>
-                      ))}
+                    <div className="mt-4 text-sm text-gray-600">
+                      <p>Project: {reportConfig.projectNumber || "No Project Number"}</p>
+                      <p>Client: {reportConfig.clientName || "No Client Specified"}</p>
+                      <p>Engineer: {reportConfig.engineer || "No Engineer Specified"}</p>
+                      <p>Date: {reportConfig.reportDate} | Version: {reportConfig.version}</p>
                     </div>
                   </div>
 
-                  <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-3">
-                      Advanced Recommendations
-                    </h2>
-                    <ul className="list-disc list-inside space-y-1 text-gray-700 text-sm">
-                      {generateAdvancedRecommendations().slice(0, 5).map((rec, index) => (
-                        <li key={index}>{rec}</li>
-                      ))}
-                    </ul>
+                  <div className="space-y-6">
+                    <div>
+                      <h2 className="text-xl font-semibold text-gray-900 mb-3">
+                        Executive Summary
+                      </h2>
+                      <div className="space-y-2">
+                        {generateExecutiveSummary().map((sentence, index) => (
+                          <p key={index} className="text-gray-700 text-sm">
+                            {sentence}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h2 className="text-xl font-semibold text-gray-900 mb-3">
+                        Advanced Recommendations
+                      </h2>
+                      <ul className="list-disc list-inside space-y-1 text-gray-700 text-sm">
+                        {generateAdvancedRecommendations().slice(0, 5).map((rec, index) => (
+                          <li key={index}>{rec}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Block>
-          </div>
-        )}
+              </Block>
+            </div>
+          )}
 
-        {/* Export Tab */}
-        {activeTab === "export" && (
-          <div className="space-y-6">
-            <Block title="Export Options" gradient="from-indigo-50 to-purple-50">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button
-                  onClick={() => exportAdvancedReport("pdf")}
-                  disabled={isExporting}
-                  className="p-6 border border-red-200 rounded-lg hover:border-red-400 hover:bg-red-50 transition-all group disabled:opacity-50"
-                >
-                  <DocumentTextIcon className="w-12 h-12 text-red-600 mx-auto mb-3" />
-                  <h3 className="font-semibold text-gray-900">Professional PDF</h3>
-                  <p className="text-sm text-gray-600 mt-1">Complete formatted report</p>
-                  <div className="text-xs text-gray-500 mt-2">~{reportStats.pages} pages</div>
-                </button>
+          {/* Export Tab */}
+          {activeTab === "export" && (
+            <div className="space-y-6">
+              <Block title="Export Options" gradient="from-indigo-50 to-purple-50">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <button
+                    onClick={() => exportAdvancedReport("pdf")}
+                    disabled={isExporting}
+                    className="p-6 border border-red-200 rounded-lg hover:border-red-400 hover:bg-red-50 transition-all group disabled:opacity-50"
+                  >
+                    <DocumentTextIcon className="w-12 h-12 text-red-600 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900">Professional PDF</h3>
+                    <p className="text-sm text-gray-600 mt-1">Complete formatted report</p>
+                    <div className="text-xs text-gray-500 mt-2">~{reportStats.pages} pages</div>
+                  </button>
 
-                <button
-                  onClick={() => exportAdvancedReport("word")}
-                  disabled={isExporting}
-                  className="p-6 border border-blue-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group disabled:opacity-50"
-                >
-                  <DocumentTextIcon className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-                  <h3 className="font-semibold text-gray-900">Word Document</h3>
-                  <p className="text-sm text-gray-600 mt-1">Editable format</p>
-                  <div className="text-xs text-gray-500 mt-2">Fully editable</div>
-                </button>
+                  <button
+                    onClick={() => exportAdvancedReport("word")}
+                    disabled={isExporting}
+                    className="p-6 border border-blue-200 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group disabled:opacity-50"
+                  >
+                    <DocumentTextIcon className="w-12 h-12 text-blue-600 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900">Word Document</h3>
+                    <p className="text-sm text-gray-600 mt-1">Editable format</p>
+                    <div className="text-xs text-gray-500 mt-2">Fully editable</div>
+                  </button>
 
-                <button
-                  onClick={() => exportAdvancedReport("excel")}
-                  disabled={isExporting}
-                  className="p-6 border border-green-200 rounded-lg hover:border-green-400 hover:bg-green-50 transition-all group disabled:opacity-50"
-                >
-                  <TableCellsIcon className="w-12 h-12 text-green-600 mx-auto mb-3" />
-                  <h3 className="font-semibold text-gray-900">Excel Workbook</h3>
-                  <p className="text-sm text-gray-600 mt-1">Data tables & calculations</p>
-                  <div className="text-xs text-gray-500 mt-2">Multiple sheets</div>
-                </button>
+                  <button
+                    onClick={() => exportAdvancedReport("excel")}
+                    disabled={isExporting}
+                    className="p-6 border border-green-200 rounded-lg hover:border-green-400 hover:bg-green-50 transition-all group disabled:opacity-50"
+                  >
+                    <TableCellsIcon className="w-12 h-12 text-green-600 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900">Excel Workbook</h3>
+                    <p className="text-sm text-gray-600 mt-1">Data tables & calculations</p>
+                    <div className="text-xs text-gray-500 mt-2">Multiple sheets</div>
+                  </button>
 
-                <button
-                  onClick={() => exportAdvancedReport("powerpoint")}
-                  disabled={isExporting}
-                  className="p-6 border border-orange-200 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all group disabled:opacity-50"
-                >
-                  <PresentationChartLineIcon className="w-12 h-12 text-orange-600 mx-auto mb-3" />
-                  <h3 className="font-semibold text-gray-900">PowerPoint</h3>
-                  <p className="text-sm text-gray-600 mt-1">Presentation slides</p>
-                  <div className="text-xs text-gray-500 mt-2">Executive format</div>
-                </button>
-              </div>
+                  <button
+                    onClick={() => exportAdvancedReport("powerpoint")}
+                    disabled={isExporting}
+                    className="p-6 border border-orange-200 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all group disabled:opacity-50"
+                  >
+                    <PresentationChartLineIcon className="w-12 h-12 text-orange-600 mx-auto mb-3" />
+                    <h3 className="font-semibold text-gray-900">PowerPoint</h3>
+                    <p className="text-sm text-gray-600 mt-1">Presentation slides</p>
+                    <div className="text-xs text-gray-500 mt-2">Executive format</div>
+                  </button>
+                </div>
 
-              {isExporting && (
-                <div className="mt-6 bg-blue-50 p-4 rounded-lg">
-                  <div className="flex items-center gap-3 mb-2">
-                    <ArrowPathIcon className="w-5 h-5 text-blue-600 animate-spin" />
-                    <span className="font-medium text-blue-900">Generating report...</span>
+                {isExporting && (
+                  <div className="mt-6 bg-blue-50 p-4 rounded-lg">
+                    <div className="flex items-center gap-3 mb-2">
+                      <ArrowPathIcon className="w-5 h-5 text-blue-600 animate-spin" />
+                      <span className="font-medium text-blue-900">Generating report...</span>
+                    </div>
+                    <div className="w-full bg-blue-200 rounded-full h-2">
+                      <div
+                        className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${exportProgress}%` }}
+                      ></div>
+                    </div>
+                    <p className="text-sm text-blue-700 mt-1">{exportProgress}% complete</p>
                   </div>
-                  <div className="w-full bg-blue-200 rounded-full h-2">
-                    <div
-                      className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${exportProgress}%` }}
-                    ></div>
-                  </div>
-                  <p className="text-sm text-blue-700 mt-1">{exportProgress}% complete</p>
-                </div>
-              )}
-            </Block>
+                )}
+              </Block>
 
-            <Block title="Report Statistics" gradient="from-gray-50 to-blue-50">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-blue-600">{reportStats.sections}</div>
-                  <div className="text-sm text-gray-600">Total Sections</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-green-600">{reportStats.pages}</div>
-                  <div className="text-sm text-gray-600">Estimated Pages</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">{reportStats.timeMinutes}</div>
-                  <div className="text-sm text-gray-600">Generation Time (min)</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-orange-600">
-                    {Object.values(reportStats.categories).reduce((a, b) => a + b, 0)}
+              <Block title="Report Statistics" gradient="from-gray-50 to-blue-50">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-blue-600">{reportStats.sections}</div>
+                    <div className="text-sm text-gray-600">Total Sections</div>
                   </div>
-                  <div className="text-sm text-gray-600">Content Blocks</div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-600">{reportStats.pages}</div>
+                    <div className="text-sm text-gray-600">Estimated Pages</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-purple-600">{reportStats.timeMinutes}</div>
+                    <div className="text-sm text-gray-600">Generation Time (min)</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-orange-600">
+                      {Object.values(reportStats.categories).reduce((a, b) => a + b, 0)}
+                    </div>
+                    <div className="text-sm text-gray-600">Content Blocks</div>
+                  </div>
                 </div>
-              </div>
-            </Block>
-          </div>
-        )}
+              </Block>
+            </div>
+          )}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
 }
