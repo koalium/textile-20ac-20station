@@ -16,7 +16,16 @@ import {
   ShieldCheckIcon,
   BuildingStorefrontIcon,
   FireIcon,
-  ClipboardDocumentListIcon
+  ClipboardDocumentListIcon,
+  CloudArrowUpIcon,
+  DocumentArrowUpIcon,
+  BeakerIcon,
+  ScaleIcon,
+  LinkIcon,
+  MagnifyingGlassIcon,
+  ArrowsRightLeftIcon,
+  XMarkIcon,
+  PlusIcon
 } from '@heroicons/react/24/outline';
 
 interface RotaryFilter {
