@@ -58,6 +58,20 @@ interface RotaryFilter {
   lifespan: number; // years
   applications: string[];
   textileIndustryRating: number; // 1-10
+  isUploaded?: boolean;
+  uploadedAt?: string;
+  customFeatures?: string[];
+}
+
+interface UploadedFilterData {
+  id: string;
+  name: string;
+  specifications: any;
+  features: string[];
+  performanceData: any;
+  uploadedAt: string;
+  fileType: string;
+  originalFileName: string;
 }
 
 const rotaryFiltersDatabase: RotaryFilter[] = [
