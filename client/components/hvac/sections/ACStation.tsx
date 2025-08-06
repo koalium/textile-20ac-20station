@@ -471,7 +471,7 @@ export function ACStation() {
                 disabled={!designName.trim()}
                 className="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
               >
-                <SaveIcon className="w-4 h-4" />
+                <BookmarkIcon className="w-4 h-4" />
                 Save Design for Textile Factory
               </button>
             </div>
