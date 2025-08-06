@@ -349,7 +349,7 @@ export function AirWasher() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <WaterDropIcon className="w-5 h-5 text-blue-600" />
+              <BeakerIcon className="w-5 h-5 text-blue-600" />
               Pump Configuration
             </h4>
             
