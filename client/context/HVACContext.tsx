@@ -200,6 +200,9 @@ const initialState: HVACState = {
     ventLength: "1.8",
     ventCount: "1",
   },
+  savedDesigns: [],
+  activeDesignId: null,
+  expandedSections: ["ac-station"],
 };
 
 // Reducer
