@@ -767,7 +767,7 @@ export function PlanDrawing() {
             </CardHeader>
             <CardContent className="space-y-2">
               <Button onClick={handlePrint} className="w-full">
-                <Print className="w-4 h-4 mr-2" />
+                <Printer className="w-4 h-4 mr-2" />
                 Print
               </Button>
               <Button onClick={handleExport} variant="outline" className="w-full">
