@@ -601,7 +601,7 @@ function EquipmentCard({
                 isInComparison ? "text-blue-500" : "text-gray-400"
               )}
             >
-              <Compare className="w-4 h-4" />
+              <ArrowLeftRight className="w-4 h-4" />
             </Button>
           </div>
         </div>
