@@ -67,7 +67,7 @@ const sectionInfo = {
   },
 };
 
-export function StatusIndicator() {
+export function StatusIndicator({ compact = false }: StatusIndicatorProps = {}) {
   const { state } = useHVAC();
 
   const currentSection =
