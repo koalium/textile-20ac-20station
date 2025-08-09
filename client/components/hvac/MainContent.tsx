@@ -38,6 +38,7 @@ export function MainContent() {
       case "load-estimation":
         return <LoadEstimation />;
       case "ac-station":
+      case "ac-station-main":
         return <ACStation />;
       case "airflow-calculation":
         return <AirflowCalculation />;
@@ -83,6 +84,11 @@ export function MainContent() {
         return <EnergyAnalysis />;
       case "3d-view":
         return <HVACView3D />;
+      case "optional-features":
+      case "optional-features-main":
+        return <OptionalFeatures />;
+      case "additional-features":
+        return <AdditionalFeatures />;
       default:
         return <ProblemDefinition />;
     }
