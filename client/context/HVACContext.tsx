@@ -100,6 +100,13 @@ export interface SavedDesign {
   };
 }
 
+export interface ValidationState {
+  isValid: boolean;
+  errors: Record<string, string[]>;
+  warnings: Record<string, string[]>;
+  lastValidated: string | null;
+}
+
 export interface HVACState {
   activeSection: string;
   sidebarCollapsed: boolean;
@@ -115,6 +122,15 @@ export interface HVACState {
   savedDesigns: SavedDesign[];
   activeDesignId: string | null;
   expandedSections: string[];
+  validation: {
+    projectData: ValidationState;
+    buildingDimensions: ValidationState;
+    loadEstimation: ValidationState;
+    overall: ValidationState;
+  };
+  isAutoSaving: boolean;
+  lastSaved: string | null;
+  hasUnsavedChanges: boolean;
 }
 
 // Actions
