@@ -251,7 +251,7 @@ export function EquipmentSelection() {
             Recommended
           </TabsTrigger>
           <TabsTrigger value="compare">
-            <Compare className="w-4 h-4 mr-2" />
+            <ArrowLeftRight className="w-4 h-4 mr-2" />
             Compare ({comparison.length})
           </TabsTrigger>
           <TabsTrigger value="favorites">
