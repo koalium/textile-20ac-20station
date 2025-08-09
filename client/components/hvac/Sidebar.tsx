@@ -30,7 +30,6 @@ import {
   CalculatorIcon,
   BoltIcon,
   CubeTransparentIcon,
-  CircleStackIcon,
 } from "@heroicons/react/24/outline";
 
 const menuItems = [
