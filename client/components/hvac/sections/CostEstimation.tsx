@@ -152,6 +152,9 @@ export function CostEstimation({ selectedEquipment = [] }: CostEstimationProps) 
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Cost Estimation Tools</h2>
           <p className="text-gray-600">Comprehensive project cost analysis and budgeting</p>
+          <div className="mt-2 text-sm text-gray-500">
+            📋 Related sections: BOM • Equipment Selection • MTO • MR Creator
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-green-50">
