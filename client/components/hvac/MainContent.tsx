@@ -58,6 +58,7 @@ export function MainContent() {
       case "bom":
         return <BOM />;
       case "plan-drawing":
+      case "plan-drawing-main":
         return <PlanDrawing />;
       case "technical-drawings":
         return <TechnicalDrawings />;
@@ -72,7 +73,12 @@ export function MainContent() {
       case "equipment-selection":
         return <EquipmentSelection />;
       case "cost-estimation":
+      case "cost-estimation-main":
         return <CostEstimation />;
+      case "mto":
+        return <MTO />;
+      case "mr-creator":
+        return <MRCreator />;
       case "energy-analysis":
         return <EnergyAnalysis />;
       case "3d-view":
