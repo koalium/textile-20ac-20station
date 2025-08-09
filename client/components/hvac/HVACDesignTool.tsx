@@ -23,6 +23,8 @@ export function HVACDesignTool() {
               <ProjectManagerToolbar />
             </div>
             <div className="flex items-center gap-2">
+              <ReportGeneratorToolbar />
+              <div className="h-6 w-px bg-gray-300"></div>
               <StatusIndicator compact />
             </div>
           </div>
