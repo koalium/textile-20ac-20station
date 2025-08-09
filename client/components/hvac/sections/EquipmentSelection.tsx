@@ -357,7 +357,7 @@ export function EquipmentSelection() {
                       <SelectValue placeholder="All Ratings" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Ratings</SelectItem>
+                      <SelectItem value="all-ratings">All Ratings</SelectItem>
                       {energyRatings.map(rating => (
                         <SelectItem key={rating} value={rating}>{rating}</SelectItem>
                       ))}
