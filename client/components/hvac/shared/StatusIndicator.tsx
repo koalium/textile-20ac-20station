@@ -1,5 +1,9 @@
 import React from "react";
 import { useHVAC } from "../../../context/HVACContext";
+
+interface StatusIndicatorProps {
+  compact?: boolean;
+}
 import {
   CheckCircleIcon,
   ClockIcon,
