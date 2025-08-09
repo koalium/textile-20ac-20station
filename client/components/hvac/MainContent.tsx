@@ -57,7 +57,10 @@ export function MainContent() {
       case "fan-motors":
         return <FanMotors />;
       case "report":
+      case "report-main":
         return <Report />;
+      case "energy-analysis":
+        return <EnergyAnalysis />;
       case "bom":
         return <BOM />;
       case "plan-drawing":
@@ -82,8 +85,6 @@ export function MainContent() {
         return <MTO />;
       case "mr-creator":
         return <MRCreator />;
-      case "energy-analysis":
-        return <EnergyAnalysis />;
       case "3d-view":
         return <HVACView3D />;
       case "optional-features":
