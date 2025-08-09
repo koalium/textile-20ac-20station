@@ -23,6 +23,8 @@ import { CostEstimation } from "./sections/CostEstimation";
 import { EnergyAnalysis } from "./sections/EnergyAnalysis";
 import { HVACView3D } from "./sections/HVACView3D";
 import { TechnicalDrawings } from "./sections/TechnicalDrawings";
+import { MTO } from "./sections/MTO";
+import { MRCreator } from "./sections/MRCreator";
 
 export function MainContent() {
   const { state } = useHVAC();
