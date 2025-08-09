@@ -169,7 +169,6 @@ type HVACAction =
   | { type: "SET_AUTO_SAVING"; payload: boolean }
   | { type: "SET_LAST_SAVED"; payload: string }
   | { type: "SET_UNSAVED_CHANGES"; payload: boolean }
-  | { type: "TOGGLE_SECTION_EXPANDED"; payload: string }
   | { type: "TOGGLE_SECTION_EXPANDED"; payload: string };
 
 // Initial state
