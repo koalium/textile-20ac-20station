@@ -50,23 +50,32 @@ const menuItems: MenuItem[] = [
     label: "Problem Definition",
     color: "from-red-500 to-pink-500",
   },
-  {
-    id: "building-dimension",
-    icon: BuildingOfficeIcon,
-    label: "Building Dimension",
-    color: "from-green-500 to-emerald-500",
-  },
-  {
-    id: "load-estimation",
-    icon: ScaleIcon,
-    label: "Load Estimation",
-    color: "from-orange-500 to-yellow-500",
-  },
+  // AC Station (Parent Section) - Now includes Load Estimation and Building Dimension
   {
     id: "ac-station",
     icon: CubeIcon,
     label: "AC Station",
     color: "from-purple-500 to-indigo-500",
+    children: [
+      {
+        id: "ac-station-main",
+        icon: CubeIcon,
+        label: "AC Station",
+        color: "from-purple-500 to-indigo-500",
+      },
+      {
+        id: "load-estimation",
+        icon: ScaleIcon,
+        label: "Load Estimation",
+        color: "from-orange-500 to-yellow-500",
+      },
+      {
+        id: "building-dimension",
+        icon: BuildingOfficeIcon,
+        label: "Building Dimension",
+        color: "from-green-500 to-emerald-500",
+      }
+    ]
   },
   {
     id: "airflow-calculation",
@@ -109,6 +118,45 @@ const menuItems: MenuItem[] = [
     icon: AdjustmentsHorizontalIcon,
     label: "Fan & Motors",
     color: "from-purple-500 to-pink-500",
+  },
+  // Optional Features (Parent Section) - New section for optional equipment
+  {
+    id: "optional-features",
+    icon: SparklesIcon,
+    label: "Optional Features",
+    color: "from-amber-500 to-orange-500",
+    children: [
+      {
+        id: "optional-features-main",
+        icon: SparklesIcon,
+        label: "Optional Features",
+        color: "from-amber-500 to-orange-500",
+      },
+      {
+        id: "heat-exchangers",
+        icon: ArrowsRightLeftIcon,
+        label: "Heat Exchangers",
+        color: "from-orange-500 to-red-500",
+      },
+      {
+        id: "humidifier",
+        icon: CloudIcon,
+        label: "Humidifier",
+        color: "from-blue-500 to-cyan-500",
+      },
+      {
+        id: "dehumidifier",
+        icon: CloudArrowDownIcon,
+        label: "Dehumidifier",
+        color: "from-pink-500 to-rose-500",
+      },
+      {
+        id: "additional-features",
+        icon: TableCellsIcon,
+        label: "Additional Features",
+        color: "from-violet-500 to-purple-500",
+      }
+    ]
   },
   // Plan & Drawing (Parent Section)
   {
@@ -187,24 +235,6 @@ const menuItems: MenuItem[] = [
     icon: DocumentTextIcon,
     label: "Report",
     color: "from-red-500 to-orange-500",
-  },
-  {
-    id: "heat-exchangers",
-    icon: ArrowsRightLeftIcon,
-    label: "Heat Exchangers",
-    color: "from-orange-500 to-red-500",
-  },
-  {
-    id: "humidifier",
-    icon: CloudIcon,
-    label: "Humidifier",
-    color: "from-blue-500 to-cyan-500",
-  },
-  {
-    id: "dehumidifier",
-    icon: CloudArrowDownIcon,
-    label: "Dehumidifier",
-    color: "from-pink-500 to-rose-500",
   },
   {
     id: "file-database",
