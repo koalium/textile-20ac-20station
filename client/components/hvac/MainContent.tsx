@@ -64,8 +64,6 @@ export function MainContent() {
         return <Dehumidifier />;
       case "file-database":
         return <FileDatabase />;
-      case "humidifier":
-        return <Humidifier />;
       case "equipment-selection":
         return <EquipmentSelection />;
       case "cost-estimation":
