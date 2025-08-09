@@ -65,6 +65,18 @@ export interface DuctConfig {
   ventCount: string;
 }
 
+export interface SelectedEquipment {
+  id: string;
+  name: string;
+  category: string;
+  manufacturer: string;
+  model: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  specifications: Record<string, any>;
+}
+
 export interface SavedDesign {
   id: string;
   name: string;
@@ -79,6 +91,7 @@ export interface SavedDesign {
   filterCount: string;
   supplyDuct: DuctConfig;
   returnDuct: DuctConfig;
+  selectedEquipment: SelectedEquipment[];
   summary: {
     totalCapacity: number;
     totalArea: number;
@@ -98,6 +111,7 @@ export interface HVACState {
   filterCount: string;
   supplyDuct: DuctConfig;
   returnDuct: DuctConfig;
+  selectedEquipment: SelectedEquipment[];
   savedDesigns: SavedDesign[];
   activeDesignId: string | null;
   expandedSections: string[];
@@ -123,6 +137,10 @@ type HVACAction =
   | { type: "UPDATE_FILTER_COUNT"; payload: string }
   | { type: "UPDATE_SUPPLY_DUCT"; payload: Partial<DuctConfig> }
   | { type: "UPDATE_RETURN_DUCT"; payload: Partial<DuctConfig> }
+  | { type: "ADD_SELECTED_EQUIPMENT"; payload: SelectedEquipment }
+  | { type: "REMOVE_SELECTED_EQUIPMENT"; payload: string }
+  | { type: "UPDATE_SELECTED_EQUIPMENT"; payload: { id: string; updates: Partial<SelectedEquipment> } }
+  | { type: "CLEAR_SELECTED_EQUIPMENT" }
   | { type: "SAVE_DESIGN"; payload: { name: string } }
   | { type: "LOAD_DESIGN"; payload: string }
   | { type: "DELETE_DESIGN"; payload: string }
@@ -203,6 +221,7 @@ const initialState: HVACState = {
     ventLength: "1.8",
     ventCount: "1",
   },
+  selectedEquipment: [],
   savedDesigns: [],
   activeDesignId: null,
   expandedSections: ["ac-station"],
@@ -350,6 +369,57 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         returnDuct: { ...state.returnDuct, ...action.payload },
       };
 
+    case "ADD_SELECTED_EQUIPMENT":
+      const existingIndex = state.selectedEquipment.findIndex(
+        eq => eq.id === action.payload.id
+      );
+      
+      if (existingIndex >= 0) {
+        // Update existing equipment quantity
+        return {
+          ...state,
+          selectedEquipment: state.selectedEquipment.map((eq, index) =>
+            index === existingIndex
+              ? {
+                  ...eq,
+                  quantity: eq.quantity + action.payload.quantity,
+                  totalPrice: eq.unitPrice * (eq.quantity + action.payload.quantity)
+                }
+              : eq
+          )
+        };
+      } else {
+        // Add new equipment
+        return {
+          ...state,
+          selectedEquipment: [...state.selectedEquipment, action.payload]
+        };
+      }
+
+    case "REMOVE_SELECTED_EQUIPMENT":
+      return {
+        ...state,
+        selectedEquipment: state.selectedEquipment.filter(
+          eq => eq.id !== action.payload
+        )
+      };
+
+    case "UPDATE_SELECTED_EQUIPMENT":
+      return {
+        ...state,
+        selectedEquipment: state.selectedEquipment.map(eq =>
+          eq.id === action.payload.id
+            ? { ...eq, ...action.payload.updates }
+            : eq
+        )
+      };
+
+    case "CLEAR_SELECTED_EQUIPMENT":
+      return {
+        ...state,
+        selectedEquipment: []
+      };
+
     case "SAVE_DESIGN":
       const newDesign: SavedDesign = {
         id: `design_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -365,13 +435,15 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         filterCount: state.filterCount,
         supplyDuct: state.supplyDuct,
         returnDuct: state.returnDuct,
+        selectedEquipment: state.selectedEquipment,
         summary: {
           totalCapacity: parseFloat(state.projectData.coolingCapacity) || 0,
           totalArea:
             (parseFloat(state.buildingDimensions.length) || 0) *
             (parseFloat(state.buildingDimensions.width) || 0),
-          equipmentCount: state.acBlocks.length,
-          estimatedCost: state.acBlocks.length * 25000, // Estimated cost per AC block
+          equipmentCount: state.acBlocks.length + state.selectedEquipment.length,
+          estimatedCost: state.selectedEquipment.reduce((sum, eq) => sum + eq.totalPrice, 0) +
+                        (state.acBlocks.length * 25000)
         },
       };
       return {
@@ -395,6 +467,7 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         filterCount: designToLoad.filterCount,
         supplyDuct: designToLoad.supplyDuct,
         returnDuct: designToLoad.returnDuct,
+        selectedEquipment: designToLoad.selectedEquipment || [],
         activeDesignId: action.payload,
       };
 

@@ -26,6 +26,9 @@ import {
   DocumentDuplicateIcon,
   TrashIcon,
   EyeIcon,
+  ShoppingCartIcon,
+  CalculatorIcon,
+  BoltIcon,
 } from "@heroicons/react/24/outline";
 
 const menuItems = [
@@ -94,6 +97,24 @@ const menuItems = [
     icon: AdjustmentsHorizontalIcon,
     label: "Fan & Motors",
     color: "from-purple-500 to-pink-500",
+  },
+  {
+    id: "equipment-selection",
+    icon: ShoppingCartIcon,
+    label: "Equipment Selection",
+    color: "from-emerald-500 to-teal-500",
+  },
+  {
+    id: "cost-estimation",
+    icon: CalculatorIcon,
+    label: "Cost Estimation",
+    color: "from-green-500 to-emerald-500",
+  },
+  {
+    id: "energy-analysis",
+    icon: BoltIcon,
+    label: "Energy Analysis",
+    color: "from-yellow-500 to-orange-500",
   },
   {
     id: "report",

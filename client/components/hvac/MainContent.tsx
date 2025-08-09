@@ -18,6 +18,9 @@ import { HeatExchangers } from "./sections/HeatExchangers";
 import { Humidifier } from "./sections/Humidifier";
 import { Dehumidifier } from "./sections/Dehumidifier";
 import { FileDatabase } from "./sections/FileDatabase";
+import { EquipmentSelection } from "./sections/EquipmentSelection";
+import { CostEstimation } from "./sections/CostEstimation";
+import { EnergyAnalysis } from "./sections/EnergyAnalysis";
 
 export function MainContent() {
   const { state } = useHVAC();
@@ -60,6 +63,12 @@ export function MainContent() {
         return <Dehumidifier />;
       case "file-database":
         return <FileDatabase />;
+      case "equipment-selection":
+        return <EquipmentSelection />;
+      case "cost-estimation":
+        return <CostEstimation />;
+      case "energy-analysis":
+        return <EnergyAnalysis />;
       default:
         return <ProblemDefinition />;
     }
