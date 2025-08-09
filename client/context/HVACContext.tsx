@@ -164,6 +164,12 @@ type HVACAction =
       type: "UPDATE_DESIGN";
       payload: { designId: string; updates: Partial<SavedDesign> };
     }
+  | { type: "SET_VALIDATION_STATE"; payload: { section: keyof HVACState['validation']; state: ValidationState } }
+  | { type: "CLEAR_VALIDATION_ERRORS"; payload?: keyof HVACState['validation'] }
+  | { type: "SET_AUTO_SAVING"; payload: boolean }
+  | { type: "SET_LAST_SAVED"; payload: string }
+  | { type: "SET_UNSAVED_CHANGES"; payload: boolean }
+  | { type: "TOGGLE_SECTION_EXPANDED"; payload: string }
   | { type: "TOGGLE_SECTION_EXPANDED"; payload: string };
 
 // Initial state
