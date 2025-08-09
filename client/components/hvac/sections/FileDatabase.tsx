@@ -270,7 +270,7 @@ export function FileDatabase() {
 
   const getFileIcon = (mimeType: string) => {
     if (mimeType.startsWith('image/')) return <FileImage className="w-4 h-4" />;
-    if (mimeType.includes('pdf')) return <FilePdf className="w-4 h-4" />;
+    if (mimeType.includes('pdf')) return <FileText className="w-4 h-4" />;
     if (mimeType.includes('spreadsheet') || mimeType.includes('excel')) return <FileSpreadsheet className="w-4 h-4" />;
     return <FileText className="w-4 h-4" />;
   };
