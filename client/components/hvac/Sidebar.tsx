@@ -142,6 +142,12 @@ const menuItems = [
     color: "from-cyan-500 to-blue-500",
   },
   {
+    id: "technical-drawings",
+    icon: DocumentTextIcon,
+    label: "Technical Drawings",
+    color: "from-blue-500 to-indigo-500",
+  },
+  {
     id: "heat-exchangers",
     icon: ArrowsRightLeftIcon,
     label: "Heat Exchangers",
