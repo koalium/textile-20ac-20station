@@ -1,31 +1,56 @@
-import React, { useState, useRef, useCallback } from 'react';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Label } from '../ui/label';
-import { Textarea } from '../ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '../ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
-import { Badge } from '../ui/badge';
-import { Alert, AlertDescription } from '../ui/alert';
-import { ScrollArea } from '../ui/scroll-area';
-import { Progress } from '../ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
-import { Separator } from '../ui/separator';
+import React, { useState, useRef, useCallback } from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Textarea } from "../ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import {
-  FileText, Download, Eye, Settings, Printer, 
-  BarChart3, Calculator, Zap, DollarSign,
-  Building, Thermometer, FileSpreadsheet,
-  ClipboardList, Image, RefreshCw, Check
-} from 'lucide-react';
-import { useHVAC } from '../../context/HVACContext';
-import { 
-  ReportConfig, 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "../ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { Badge } from "../ui/badge";
+import { Alert, AlertDescription } from "../ui/alert";
+import { ScrollArea } from "../ui/scroll-area";
+import { Progress } from "../ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Separator } from "../ui/separator";
+import {
+  FileText,
+  Download,
+  Eye,
+  Settings,
+  Printer,
+  BarChart3,
+  Calculator,
+  Zap,
+  DollarSign,
+  Building,
+  Thermometer,
+  FileSpreadsheet,
+  ClipboardList,
+  Image,
+  RefreshCw,
+  Check,
+} from "lucide-react";
+import { useHVAC } from "../../context/HVACContext";
+import {
+  ReportConfig,
   ReportGenerator as ReportGeneratorClass,
   generateQuickReport,
-  generateDetailedReport
-} from '../../lib/reportGenerator';
-import { cn } from '../../lib/utils';
+  generateDetailedReport,
+} from "../../lib/reportGenerator";
+import { cn } from "../../lib/utils";
 
 interface ReportGeneratorProps {
   trigger?: React.ReactNode;
@@ -43,21 +68,25 @@ interface ReportTemplate {
   generationTime: string;
 }
 
-export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGeneratorProps) {
+export function ReportGenerator({
+  trigger,
+  isOpen,
+  onOpenChange,
+}: ReportGeneratorProps) {
   const { state } = useHVAC();
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationProgress, setGenerationProgress] = useState(0);
   const [generatedReport, setGeneratedReport] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
-  const [activeTab, setActiveTab] = useState('quick');
+  const [activeTab, setActiveTab] = useState("quick");
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Report configuration state
   const [reportConfig, setReportConfig] = useState<ReportConfig>({
-    title: `HVAC System Report - ${state.projectData.name || 'Untitled Project'}`,
-    subtitle: 'Technical Analysis and Specifications',
-    author: 'HVAC Engineer',
-    company: 'Engineering Consultants',
+    title: `HVAC System Report - ${state.projectData.name || "Untitled Project"}`,
+    subtitle: "Technical Analysis and Specifications",
+    author: "HVAC Engineer",
+    company: "Engineering Consultants",
     date: new Date().toLocaleDateString(),
     includeCalculations: true,
     includeDrawings: true,
@@ -66,65 +95,70 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
     includeCostAnalysis: true,
     includeEnergyAnalysis: true,
     includePsychrometricData: true,
-    format: 'html',
-    template: 'professional'
+    format: "html",
+    template: "professional",
   });
 
   const reportTemplates: ReportTemplate[] = [
     {
-      id: 'quick-summary',
-      name: 'Quick Summary',
-      description: 'Essential project information and basic calculations',
+      id: "quick-summary",
+      name: "Quick Summary",
+      description: "Essential project information and basic calculations",
       icon: FileText,
-      sections: ['Executive Summary', 'Project Info', 'Equipment List'],
+      sections: ["Executive Summary", "Project Info", "Equipment List"],
       estimatedPages: 3,
-      generationTime: '30 seconds'
+      generationTime: "30 seconds",
     },
     {
-      id: 'technical-report',
-      name: 'Technical Report',
-      description: 'Comprehensive technical analysis with detailed calculations',
+      id: "technical-report",
+      name: "Technical Report",
+      description:
+        "Comprehensive technical analysis with detailed calculations",
       icon: Calculator,
-      sections: ['All Sections', 'Detailed Calculations', 'Specifications'],
+      sections: ["All Sections", "Detailed Calculations", "Specifications"],
       estimatedPages: 15,
-      generationTime: '2 minutes'
+      generationTime: "2 minutes",
     },
     {
-      id: 'cost-analysis',
-      name: 'Cost Analysis',
-      description: 'Focus on financial aspects and cost breakdowns',
+      id: "cost-analysis",
+      name: "Cost Analysis",
+      description: "Focus on financial aspects and cost breakdowns",
       icon: DollarSign,
-      sections: ['Cost Analysis', 'Equipment List', 'ROI Analysis'],
+      sections: ["Cost Analysis", "Equipment List", "ROI Analysis"],
       estimatedPages: 8,
-      generationTime: '1 minute'
+      generationTime: "1 minute",
     },
     {
-      id: 'energy-report',
-      name: 'Energy Analysis',
-      description: 'Energy consumption and efficiency analysis',
+      id: "energy-report",
+      name: "Energy Analysis",
+      description: "Energy consumption and efficiency analysis",
       icon: Zap,
-      sections: ['Energy Analysis', 'Efficiency Metrics', 'Environmental Impact'],
+      sections: [
+        "Energy Analysis",
+        "Efficiency Metrics",
+        "Environmental Impact",
+      ],
       estimatedPages: 10,
-      generationTime: '1.5 minutes'
+      generationTime: "1.5 minutes",
     },
     {
-      id: 'compliance-report',
-      name: 'Compliance Report',
-      description: 'Standards compliance and regulatory requirements',
+      id: "compliance-report",
+      name: "Compliance Report",
+      description: "Standards compliance and regulatory requirements",
       icon: ClipboardList,
-      sections: ['Standards Compliance', 'Code Requirements', 'Certifications'],
+      sections: ["Standards Compliance", "Code Requirements", "Certifications"],
       estimatedPages: 6,
-      generationTime: '45 seconds'
+      generationTime: "45 seconds",
     },
     {
-      id: 'presentation',
-      name: 'Executive Presentation',
-      description: 'High-level overview for stakeholders and decision makers',
+      id: "presentation",
+      name: "Executive Presentation",
+      description: "High-level overview for stakeholders and decision makers",
       icon: BarChart3,
-      sections: ['Executive Summary', 'Key Metrics', 'Visual Charts'],
+      sections: ["Executive Summary", "Key Metrics", "Visual Charts"],
       estimatedPages: 12,
-      generationTime: '1 minute'
-    }
+      generationTime: "1 minute",
+    },
   ];
 
   const handleGenerateReport = async (templateId?: string) => {
@@ -134,17 +168,17 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
     try {
       // Simulate progress updates
       const progressInterval = setInterval(() => {
-        setGenerationProgress(prev => Math.min(prev + 10, 90));
+        setGenerationProgress((prev) => Math.min(prev + 10, 90));
       }, 200);
 
       let reportHTML: string;
 
-      if (templateId === 'quick-summary') {
+      if (templateId === "quick-summary") {
         reportHTML = await generateQuickReport(state);
       } else {
         const customConfig = {
           ...reportConfig,
-          template: templateId as any || reportConfig.template
+          template: (templateId as any) || reportConfig.template,
         };
         reportHTML = await generateDetailedReport(state, customConfig);
       }
@@ -154,7 +188,7 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
 
       setGeneratedReport(reportHTML);
       setPreviewMode(true);
-      
+
       // Load report into iframe
       setTimeout(() => {
         if (iframeRef.current) {
@@ -167,9 +201,8 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
           }
         }
       }, 100);
-
     } catch (error) {
-      console.error('Failed to generate report:', error);
+      console.error("Failed to generate report:", error);
     } finally {
       setIsGenerating(false);
       setTimeout(() => setGenerationProgress(0), 1000);
@@ -179,9 +212,9 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
   const handleDownloadReport = () => {
     if (!generatedReport) return;
 
-    const blob = new Blob([generatedReport], { type: 'text/html' });
+    const blob = new Blob([generatedReport], { type: "text/html" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
     link.download = `hvac-report-${Date.now()}.html`;
     document.body.appendChild(link);
@@ -198,7 +231,7 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
 
   const ReportTemplateCard = ({ template }: { template: ReportTemplate }) => {
     const IconComponent = template.icon;
-    
+
     return (
       <Card className="transition-all duration-200 hover:shadow-md cursor-pointer">
         <CardHeader className="pb-3">
@@ -224,7 +257,7 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
           <div className="space-y-1">
             <span className="text-sm font-medium text-gray-700">Includes:</span>
             <div className="flex flex-wrap gap-1">
-              {template.sections.slice(0, 3).map(section => (
+              {template.sections.slice(0, 3).map((section) => (
                 <Badge key={section} variant="secondary" className="text-xs">
                   {section}
                 </Badge>
@@ -236,7 +269,7 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
               )}
             </div>
           </div>
-          <Button 
+          <Button
             onClick={() => handleGenerateReport(template.id)}
             className="w-full"
             disabled={isGenerating}
@@ -277,7 +310,11 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
         </DialogHeader>
 
         {!previewMode ? (
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+          <Tabs
+            value={activeTab}
+            onValueChange={setActiveTab}
+            className="flex-1 flex flex-col"
+          >
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="quick">Quick Reports</TabsTrigger>
               <TabsTrigger value="custom">Custom Report</TabsTrigger>
@@ -287,9 +324,12 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
             <TabsContent value="quick" className="flex-1">
               <div className="space-y-4">
                 <div className="text-center py-4">
-                  <h3 className="text-lg font-semibold mb-2">Choose a Report Template</h3>
+                  <h3 className="text-lg font-semibold mb-2">
+                    Choose a Report Template
+                  </h3>
                   <p className="text-gray-600">
-                    Select a pre-configured report template to quickly generate professional documentation
+                    Select a pre-configured report template to quickly generate
+                    professional documentation
                   </p>
                 </div>
 
@@ -300,10 +340,17 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                         <RefreshCw className="w-5 h-5 animate-spin text-blue-600" />
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-2">
-                            <span className="font-medium">Generating Report...</span>
-                            <span className="text-sm text-gray-600">{generationProgress}%</span>
+                            <span className="font-medium">
+                              Generating Report...
+                            </span>
+                            <span className="text-sm text-gray-600">
+                              {generationProgress}%
+                            </span>
                           </div>
-                          <Progress value={generationProgress} className="h-2" />
+                          <Progress
+                            value={generationProgress}
+                            className="h-2"
+                          />
                         </div>
                       </div>
                     </CardContent>
@@ -311,7 +358,7 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {reportTemplates.map(template => (
+                  {reportTemplates.map((template) => (
                     <ReportTemplateCard key={template.id} template={template} />
                   ))}
                 </div>
@@ -322,14 +369,21 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
               <ScrollArea className="h-full">
                 <div className="space-y-6 p-4">
                   <div>
-                    <h3 className="text-lg font-semibold mb-4">Custom Report Configuration</h3>
+                    <h3 className="text-lg font-semibold mb-4">
+                      Custom Report Configuration
+                    </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="reportTitle">Report Title</Label>
                         <Input
                           id="reportTitle"
                           value={reportConfig.title}
-                          onChange={(e) => setReportConfig(prev => ({ ...prev, title: e.target.value }))}
+                          onChange={(e) =>
+                            setReportConfig((prev) => ({
+                              ...prev,
+                              title: e.target.value,
+                            }))
+                          }
                           placeholder="Enter report title"
                         />
                       </div>
@@ -338,7 +392,12 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                         <Input
                           id="reportSubtitle"
                           value={reportConfig.subtitle}
-                          onChange={(e) => setReportConfig(prev => ({ ...prev, subtitle: e.target.value }))}
+                          onChange={(e) =>
+                            setReportConfig((prev) => ({
+                              ...prev,
+                              subtitle: e.target.value,
+                            }))
+                          }
                           placeholder="Enter subtitle"
                         />
                       </div>
@@ -347,7 +406,12 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                         <Input
                           id="author"
                           value={reportConfig.author}
-                          onChange={(e) => setReportConfig(prev => ({ ...prev, author: e.target.value }))}
+                          onChange={(e) =>
+                            setReportConfig((prev) => ({
+                              ...prev,
+                              author: e.target.value,
+                            }))
+                          }
                           placeholder="Enter author name"
                         />
                       </div>
@@ -356,7 +420,12 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                         <Input
                           id="company"
                           value={reportConfig.company}
-                          onChange={(e) => setReportConfig(prev => ({ ...prev, company: e.target.value }))}
+                          onChange={(e) =>
+                            setReportConfig((prev) => ({
+                              ...prev,
+                              company: e.target.value,
+                            }))
+                          }
                           placeholder="Enter company name"
                         />
                       </div>
@@ -369,27 +438,61 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                     <h4 className="font-semibold mb-3">Report Sections</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {[
-                        { key: 'includeCalculations', label: 'Load Calculations', icon: Calculator },
-                        { key: 'includeSpecifications', label: 'Equipment Specifications', icon: Settings },
-                        { key: 'includeDrawings', label: 'Technical Drawings', icon: Image },
-                        { key: 'includeEquipmentList', label: 'Equipment List', icon: ClipboardList },
-                        { key: 'includeCostAnalysis', label: 'Cost Analysis', icon: DollarSign },
-                        { key: 'includeEnergyAnalysis', label: 'Energy Analysis', icon: Zap },
-                        { key: 'includePsychrometricData', label: 'Psychrometric Data', icon: Thermometer },
+                        {
+                          key: "includeCalculations",
+                          label: "Load Calculations",
+                          icon: Calculator,
+                        },
+                        {
+                          key: "includeSpecifications",
+                          label: "Equipment Specifications",
+                          icon: Settings,
+                        },
+                        {
+                          key: "includeDrawings",
+                          label: "Technical Drawings",
+                          icon: Image,
+                        },
+                        {
+                          key: "includeEquipmentList",
+                          label: "Equipment List",
+                          icon: ClipboardList,
+                        },
+                        {
+                          key: "includeCostAnalysis",
+                          label: "Cost Analysis",
+                          icon: DollarSign,
+                        },
+                        {
+                          key: "includeEnergyAnalysis",
+                          label: "Energy Analysis",
+                          icon: Zap,
+                        },
+                        {
+                          key: "includePsychrometricData",
+                          label: "Psychrometric Data",
+                          icon: Thermometer,
+                        },
                       ].map(({ key, label, icon: IconComponent }) => (
                         <div key={key} className="flex items-center space-x-2">
                           <input
                             type="checkbox"
                             id={key}
-                            checked={reportConfig[key as keyof ReportConfig] as boolean}
-                            onChange={(e) => setReportConfig(prev => ({ 
-                              ...prev, 
-                              [key]: e.target.checked 
-                            }))}
+                            checked={
+                              reportConfig[key as keyof ReportConfig] as boolean
+                            }
+                            onChange={(e) =>
+                              setReportConfig((prev) => ({
+                                ...prev,
+                                [key]: e.target.checked,
+                              }))
+                            }
                             className="rounded"
                           />
                           <IconComponent className="w-4 h-4 text-gray-600" />
-                          <Label htmlFor={key} className="text-sm font-normal">{label}</Label>
+                          <Label htmlFor={key} className="text-sm font-normal">
+                            {label}
+                          </Label>
                         </div>
                       ))}
                     </div>
@@ -401,21 +504,29 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                     <h4 className="font-semibold mb-3">Output Format</h4>
                     <div className="grid grid-cols-3 gap-3">
                       {[
-                        { value: 'html', label: 'HTML', icon: '🌐' },
-                        { value: 'pdf', label: 'PDF', icon: '📄' },
-                        { value: 'docx', label: 'Word', icon: '📝' }
-                      ].map(format => (
-                        <Card 
+                        { value: "html", label: "HTML", icon: "🌐" },
+                        { value: "pdf", label: "PDF", icon: "📄" },
+                        { value: "docx", label: "Word", icon: "📝" },
+                      ].map((format) => (
+                        <Card
                           key={format.value}
                           className={cn(
                             "cursor-pointer transition-all",
-                            reportConfig.format === format.value && "ring-2 ring-blue-500"
+                            reportConfig.format === format.value &&
+                              "ring-2 ring-blue-500",
                           )}
-                          onClick={() => setReportConfig(prev => ({ ...prev, format: format.value as any }))}
+                          onClick={() =>
+                            setReportConfig((prev) => ({
+                              ...prev,
+                              format: format.value as any,
+                            }))
+                          }
                         >
                           <CardContent className="p-3 text-center">
                             <div className="text-2xl mb-1">{format.icon}</div>
-                            <div className="text-sm font-medium">{format.label}</div>
+                            <div className="text-sm font-medium">
+                              {format.label}
+                            </div>
                           </CardContent>
                         </Card>
                       ))}
@@ -423,7 +534,7 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                   </div>
 
                   <div className="pt-4">
-                    <Button 
+                    <Button
                       onClick={() => handleGenerateReport()}
                       className="w-full"
                       disabled={isGenerating}
@@ -455,15 +566,21 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
                         <span className="font-medium">Project Name:</span>
-                        <p>{state.projectData.name || 'N/A'}</p>
+                        <p>{state.projectData.name || "N/A"}</p>
                       </div>
                       <div>
                         <span className="font-medium">Client:</span>
-                        <p>{state.projectData.client || 'N/A'}</p>
+                        <p>{state.projectData.client || "N/A"}</p>
                       </div>
                       <div>
                         <span className="font-medium">Building Area:</span>
-                        <p>{((parseFloat(state.buildingDimensions.length) || 0) * (parseFloat(state.buildingDimensions.width) || 0)).toFixed(0)} m²</p>
+                        <p>
+                          {(
+                            (parseFloat(state.buildingDimensions.length) || 0) *
+                            (parseFloat(state.buildingDimensions.width) || 0)
+                          ).toFixed(0)}{" "}
+                          m²
+                        </p>
                       </div>
                       <div>
                         <span className="font-medium">Equipment Count:</span>
@@ -483,17 +600,25 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                         <div className="text-2xl font-bold text-blue-600">
                           {state.selectedEquipment.length}
                         </div>
-                        <div className="text-sm text-gray-600">Equipment Items</div>
+                        <div className="text-sm text-gray-600">
+                          Equipment Items
+                        </div>
                       </div>
                       <div className="text-center">
                         <div className="text-2xl font-bold text-green-600">
-                          {state.acBlocks.reduce((sum, block) => sum + block.spaces.length, 0)}
+                          {state.acBlocks.reduce(
+                            (sum, block) => sum + block.spaces.length,
+                            0,
+                          )}
                         </div>
                         <div className="text-sm text-gray-600">Spaces</div>
                       </div>
                       <div className="text-center">
                         <div className="text-2xl font-bold text-purple-600">
-                          ${state.selectedEquipment.reduce((sum, eq) => sum + eq.totalPrice, 0).toLocaleString()}
+                          $
+                          {state.selectedEquipment
+                            .reduce((sum, eq) => sum + eq.totalPrice, 0)
+                            .toLocaleString()}
                         </div>
                         <div className="text-sm text-gray-600">Total Cost</div>
                       </div>
@@ -513,17 +638,25 @@ export function ReportGenerator({ trigger, isOpen, onOpenChange }: ReportGenerat
                   <Printer className="w-4 h-4 mr-2" />
                   Print
                 </Button>
-                <Button onClick={handleDownloadReport} variant="outline" size="sm">
+                <Button
+                  onClick={handleDownloadReport}
+                  variant="outline"
+                  size="sm"
+                >
                   <Download className="w-4 h-4 mr-2" />
                   Download
                 </Button>
-                <Button onClick={() => setPreviewMode(false)} variant="outline" size="sm">
+                <Button
+                  onClick={() => setPreviewMode(false)}
+                  variant="outline"
+                  size="sm"
+                >
                   <Eye className="w-4 h-4 mr-2" />
                   Back to Generator
                 </Button>
               </div>
             </div>
-            
+
             <div className="flex-1 border rounded-lg overflow-hidden">
               <iframe
                 ref={iframeRef}
@@ -546,9 +679,9 @@ export function ReportGeneratorToolbar() {
   const handleQuickReport = async () => {
     try {
       const reportHTML = await generateQuickReport(state);
-      const blob = new Blob([reportHTML], { type: 'text/html' });
+      const blob = new Blob([reportHTML], { type: "text/html" });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
       link.download = `hvac-quick-report-${Date.now()}.html`;
       document.body.appendChild(link);
@@ -556,7 +689,7 @@ export function ReportGeneratorToolbar() {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Failed to generate quick report:', error);
+      console.error("Failed to generate quick report:", error);
     }
   };
 

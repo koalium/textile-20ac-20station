@@ -4,16 +4,16 @@ import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
 import { MetricCard } from "../shared/MetricCard";
 import { useHVAC } from "../../../context/HVACContext";
-import { 
-  ArrowsRightLeftIcon, 
-  CubeIcon, 
+import {
+  ArrowsRightLeftIcon,
+  CubeIcon,
   WrenchScrewdriverIcon,
   CalculatorIcon,
   CurrencyDollarIcon,
   ClipboardDocumentListIcon,
   ShoppingCartIcon,
   CheckCircleIcon,
-  ExclamationTriangleIcon
+  ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 
 // TEMA Types and Standards
@@ -35,7 +35,7 @@ interface ShellTubeDesign {
   tubeWallThickness: number; // mm
   tubeLength: number; // mm
   tubeCount: number;
-  tubePattern: 'triangular' | 'square';
+  tubePattern: "triangular" | "square";
   tubePitch: number; // mm
   passConfiguration: {
     shellPasses: number;
@@ -49,7 +49,7 @@ interface ShellTubeDesign {
     gaskets: string;
   };
   baffles: {
-    type: 'segmental' | 'disc_donut' | 'helical';
+    type: "segmental" | "disc_donut" | "helical";
     spacing: number; // mm
     cut: number; // %
     count: number;
@@ -90,7 +90,7 @@ const temaTypes: TEMAType[] = [
     rearHead: "L",
     description: "Fixed Tubesheet - Single Pass Shell",
     applications: ["Clean fluids", "Low thermal stress", "Easy maintenance"],
-    complexityFactor: 1.0
+    complexityFactor: 1.0,
   },
   {
     frontHead: "B",
@@ -98,7 +98,7 @@ const temaTypes: TEMAType[] = [
     rearHead: "M",
     description: "Bonnet - Single Pass Shell - Fixed Tubesheet",
     applications: ["High pressure", "Gaseous fluids"],
-    complexityFactor: 1.2
+    complexityFactor: 1.2,
   },
   {
     frontHead: "A",
@@ -106,7 +106,7 @@ const temaTypes: TEMAType[] = [
     rearHead: "S",
     description: "Floating Head - Single Pass Shell",
     applications: ["High thermal stress", "Dirty fluids", "Expandable"],
-    complexityFactor: 1.5
+    complexityFactor: 1.5,
   },
   {
     frontHead: "A",
@@ -114,7 +114,7 @@ const temaTypes: TEMAType[] = [
     rearHead: "L",
     description: "Fixed Tubesheet - Two Pass Shell",
     applications: ["Higher heat transfer", "Temperature cross"],
-    complexityFactor: 1.3
+    complexityFactor: 1.3,
   },
   {
     frontHead: "A",
@@ -122,7 +122,7 @@ const temaTypes: TEMAType[] = [
     rearHead: "U",
     description: "U-Tube - Single Pass Shell",
     applications: ["High temperature difference", "Thermal expansion"],
-    complexityFactor: 1.1
+    complexityFactor: 1.1,
   },
   {
     frontHead: "A",
@@ -130,8 +130,8 @@ const temaTypes: TEMAType[] = [
     rearHead: "W",
     description: "Divided Flow Shell - Packed Floating Head",
     applications: ["Low pressure drop", "Large flow rates"],
-    complexityFactor: 1.8
-  }
+    complexityFactor: 1.8,
+  },
 ];
 
 const standardTubeSizes = [
@@ -143,15 +143,40 @@ const standardTubeSizes = [
   { od: 25.4, thickness: 2.11, material: "Stainless Steel 316L" },
   { od: 15.88, thickness: 1.24, material: "Carbon Steel" },
   { od: 19.05, thickness: 1.65, material: "Carbon Steel" },
-  { od: 25.4, thickness: 2.11, material: "Carbon Steel" }
+  { od: 25.4, thickness: 2.11, material: "Carbon Steel" },
 ];
 
 const shellMaterials = [
-  { name: "Carbon Steel A516 Gr.70", costFactor: 1.0, corrosionResistance: "Low", maxTemp: 400 },
-  { name: "Stainless Steel 304L", costFactor: 2.5, corrosionResistance: "High", maxTemp: 550 },
-  { name: "Stainless Steel 316L", costFactor: 3.2, corrosionResistance: "Excellent", maxTemp: 600 },
-  { name: "Hastelloy C-276", costFactor: 15.0, corrosionResistance: "Excellent", maxTemp: 750 },
-  { name: "Inconel 625", costFactor: 12.0, corrosionResistance: "Excellent", maxTemp: 800 }
+  {
+    name: "Carbon Steel A516 Gr.70",
+    costFactor: 1.0,
+    corrosionResistance: "Low",
+    maxTemp: 400,
+  },
+  {
+    name: "Stainless Steel 304L",
+    costFactor: 2.5,
+    corrosionResistance: "High",
+    maxTemp: 550,
+  },
+  {
+    name: "Stainless Steel 316L",
+    costFactor: 3.2,
+    corrosionResistance: "Excellent",
+    maxTemp: 600,
+  },
+  {
+    name: "Hastelloy C-276",
+    costFactor: 15.0,
+    corrosionResistance: "Excellent",
+    maxTemp: 750,
+  },
+  {
+    name: "Inconel 625",
+    costFactor: 12.0,
+    corrosionResistance: "Excellent",
+    maxTemp: 800,
+  },
 ];
 
 export function HeatExchangers() {
@@ -172,7 +197,9 @@ export function HeatExchangers() {
 
   // TEMA Selection
   const [selectedTema, setSelectedTema] = useState<string>("AEL");
-  const [shellMaterial, setShellMaterial] = useState<string>("Carbon Steel A516 Gr.70");
+  const [shellMaterial, setShellMaterial] = useState<string>(
+    "Carbon Steel A516 Gr.70",
+  );
   const [tubeMaterial, setTubeMaterial] = useState<string>("Copper");
   const [tubeSize, setTubeSize] = useState<string>("19.05");
 
@@ -184,10 +211,28 @@ export function HeatExchangers() {
   // Fluid Properties Database
   const fluidProperties = {
     water: { cp: 4186, density: 1000, viscosity: 0.001, k: 0.6, prandtl: 7.0 },
-    air: { cp: 1005, density: 1.225, viscosity: 0.0000181, k: 0.026, prandtl: 0.7 },
-    glycol_50: { cp: 3400, density: 1080, viscosity: 0.008, k: 0.38, prandtl: 60 },
+    air: {
+      cp: 1005,
+      density: 1.225,
+      viscosity: 0.0000181,
+      k: 0.026,
+      prandtl: 0.7,
+    },
+    glycol_50: {
+      cp: 3400,
+      density: 1080,
+      viscosity: 0.008,
+      k: 0.38,
+      prandtl: 60,
+    },
     oil: { cp: 2100, density: 850, viscosity: 0.05, k: 0.15, prandtl: 700 },
-    steam: { cp: 2050, density: 0.6, viscosity: 0.000012, k: 0.025, prandtl: 1.0 }
+    steam: {
+      cp: 2050,
+      density: 0.6,
+      viscosity: 0.000012,
+      k: 0.025,
+      prandtl: 1.0,
+    },
   };
 
   // Heat Transfer Correlations
@@ -195,22 +240,26 @@ export function HeatExchangers() {
     fluid: string,
     velocity: number,
     diameter: number,
-    temperature: number
+    temperature: number,
   ): number => {
     const props = fluidProperties[fluid as keyof typeof fluidProperties];
     if (!props) return 1000; // Default value
 
     // Reynolds number
     const reynolds = (props.density * velocity * diameter) / props.viscosity;
-    
+
     // Nusselt number (Dittus-Boelter correlation for turbulent flow)
     let nusselt: number;
     if (reynolds > 10000) {
       nusselt = 0.023 * Math.pow(reynolds, 0.8) * Math.pow(props.prandtl, 0.4);
     } else {
       // Laminar flow
-      nusselt = 3.66 + (0.0668 * reynolds * props.prandtl * (diameter / 1000)) / 
-                (1 + 0.04 * Math.pow(reynolds * props.prandtl * (diameter / 1000), 0.67));
+      nusselt =
+        3.66 +
+        (0.0668 * reynolds * props.prandtl * (diameter / 1000)) /
+          (1 +
+            0.04 *
+              Math.pow(reynolds * props.prandtl * (diameter / 1000), 0.67));
     }
 
     return (nusselt * props.k) / diameter;
@@ -231,12 +280,16 @@ export function HeatExchangers() {
     // Temperature differences
     const deltaT1 = shellIn - tubeOut;
     const deltaT2 = shellOut - tubeIn;
-    const lmtd = deltaT1 !== deltaT2 ? (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2) : deltaT1;
+    const lmtd =
+      deltaT1 !== deltaT2
+        ? (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2)
+        : deltaT1;
 
     // Tube sizing
-    const selectedTubeSize = standardTubeSizes.find(t => 
-      t.od.toString() === tubeSize && t.material === tubeMaterial
-    ) || standardTubeSizes[1];
+    const selectedTubeSize =
+      standardTubeSizes.find(
+        (t) => t.od.toString() === tubeSize && t.material === tubeMaterial,
+      ) || standardTubeSizes[1];
 
     // Initial estimate of heat transfer area
     const assumedU = 800; // W/m²K - initial estimate
@@ -245,41 +298,52 @@ export function HeatExchangers() {
     // Tube calculations
     const tubeID = selectedTubeSize.od - 2 * selectedTubeSize.thickness;
     const tubeArea = Math.PI * Math.pow(tubeID / 2000, 2); // m²
-    const tubeVelocity = (tubeFlow / 2) / tubeArea; // Assuming 2 tube passes initially
-    
+    const tubeVelocity = tubeFlow / 2 / tubeArea; // Assuming 2 tube passes initially
+
     // Estimate tube count based on area
     const singleTubeArea = Math.PI * (selectedTubeSize.od / 1000) * 2.0; // 2m tube length estimate
     let tubeCount = Math.ceil(requiredArea / singleTubeArea);
-    
+
     // Round to practical number
     tubeCount = Math.ceil(tubeCount / 10) * 10;
-    
+
     // Shell sizing based on tube count and pattern
-    const tubePattern = 'triangular';
+    const tubePattern = "triangular";
     const tubePitch = selectedTubeSize.od * 1.25;
-    
+
     // Estimate shell diameter (empirical correlation)
-    const bundleDiameter = Math.sqrt(tubeCount * Math.pow(tubePitch, 2) / 0.785);
+    const bundleDiameter = Math.sqrt(
+      (tubeCount * Math.pow(tubePitch, 2)) / 0.785,
+    );
     const shellDiameter = bundleDiameter + 100; // Add clearance
-    
+
     // Standard shell diameters (TEMA)
-    const standardShellDiameters = [300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000];
-    const actualShellDiameter = standardShellDiameters.find(d => d >= shellDiameter) || standardShellDiameters[0];
+    const standardShellDiameters = [
+      300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000,
+    ];
+    const actualShellDiameter =
+      standardShellDiameters.find((d) => d >= shellDiameter) ||
+      standardShellDiameters[0];
 
     // Tube length (standard lengths: 1.83, 2.44, 3.05, 3.66, 4.88, 6.10m)
     const standardLengths = [1830, 2440, 3050, 3660, 4880, 6100];
-    const estimatedLength = requiredArea / (tubeCount * Math.PI * selectedTubeSize.od / 1000);
-    const tubeLength = standardLengths.find(l => l >= estimatedLength * 1000) || standardLengths[2];
+    const estimatedLength =
+      requiredArea / ((tubeCount * Math.PI * selectedTubeSize.od) / 1000);
+    const tubeLength =
+      standardLengths.find((l) => l >= estimatedLength * 1000) ||
+      standardLengths[2];
 
     // Recalculate with actual dimensions
-    const actualArea = tubeCount * Math.PI * (selectedTubeSize.od / 1000) * (tubeLength / 1000);
-    
+    const actualArea =
+      tubeCount * Math.PI * (selectedTubeSize.od / 1000) * (tubeLength / 1000);
+
     // Baffle calculations
     const baffleSpacing = actualShellDiameter * 0.5; // Typical 0.2-1.0 times shell diameter
     const baffleCount = Math.floor((tubeLength - 200) / baffleSpacing) + 1;
 
     // Shell velocity calculation
-    const shellCrossArea = (actualShellDiameter / 1000) * (baffleSpacing / 1000) * 0.7; // 70% open area
+    const shellCrossArea =
+      (actualShellDiameter / 1000) * (baffleSpacing / 1000) * 0.7; // 70% open area
     const shellVelocity = shellFlow / shellCrossArea;
 
     return {
@@ -294,44 +358,59 @@ export function HeatExchangers() {
       tubePattern: tubePattern,
       tubePitch: tubePitch,
       passConfiguration: {
-        shellPasses: selectedTema.includes('F') ? 2 : 1,
-        tubePasses: 2
+        shellPasses: selectedTema.includes("F") ? 2 : 1,
+        tubePasses: 2,
       },
       materials: {
         shell: shellMaterial,
         tubes: `${tubeMaterial} ${selectedTubeSize.od}mm x ${selectedTubeSize.thickness}mm`,
         tubesheets: shellMaterial,
         baffles: shellMaterial,
-        gaskets: "PTFE"
+        gaskets: "PTFE",
       },
       baffles: {
-        type: 'segmental',
+        type: "segmental",
         spacing: baffleSpacing,
         cut: 25,
-        count: baffleCount
+        count: baffleCount,
       },
       nozzles: {
-        shellInlet: Math.max(100, Math.sqrt(shellFlow * 4000 / Math.PI)),
-        shellOutlet: Math.max(100, Math.sqrt(shellFlow * 4000 / Math.PI)),
-        tubeInlet: Math.max(80, Math.sqrt(tubeFlow * 4000 / Math.PI)),
-        tubeOutlet: Math.max(80, Math.sqrt(tubeFlow * 4000 / Math.PI))
+        shellInlet: Math.max(100, Math.sqrt((shellFlow * 4000) / Math.PI)),
+        shellOutlet: Math.max(100, Math.sqrt((shellFlow * 4000) / Math.PI)),
+        tubeInlet: Math.max(80, Math.sqrt((tubeFlow * 4000) / Math.PI)),
+        tubeOutlet: Math.max(80, Math.sqrt((tubeFlow * 4000) / Math.PI)),
       },
       design: {
         pressure: parseFloat(designPressure),
         temperature: parseFloat(designTemperature),
-        designCode: "ASME VIII Div.1"
-      }
+        designCode: "ASME VIII Div.1",
+      },
     };
   };
 
   // Generate BOM Components
   const generateBOMComponents = (design: ShellTubeDesign): BOMComponent[] => {
-    const shellMat = shellMaterials.find(m => m.name === shellMaterial) || shellMaterials[0];
-    const tubeMat = standardTubeSizes.find(t => t.od.toString() === tubeSize && t.material === tubeMaterial) || standardTubeSizes[1];
-    
-    const shellWeight = Math.PI * (design.shellDiameter / 1000) * (design.shellLength / 1000) * 0.02 * 7850; // kg
-    const tubeWeight = design.tubeCount * Math.PI * (design.tubeOD / 1000) * (design.tubeLength / 1000) * 0.003 * 8900; // kg
-    
+    const shellMat =
+      shellMaterials.find((m) => m.name === shellMaterial) || shellMaterials[0];
+    const tubeMat =
+      standardTubeSizes.find(
+        (t) => t.od.toString() === tubeSize && t.material === tubeMaterial,
+      ) || standardTubeSizes[1];
+
+    const shellWeight =
+      Math.PI *
+      (design.shellDiameter / 1000) *
+      (design.shellLength / 1000) *
+      0.02 *
+      7850; // kg
+    const tubeWeight =
+      design.tubeCount *
+      Math.PI *
+      (design.tubeOD / 1000) *
+      (design.tubeLength / 1000) *
+      0.003 *
+      8900; // kg
+
     return [
       {
         id: `shell_${design.id}`,
@@ -346,7 +425,7 @@ export function HeatExchangers() {
         totalCost: shellWeight * 15 * shellMat.costFactor,
         supplier: "Local Fabricator",
         leadTime: "8-10 weeks",
-        notes: `TEMA ${design.temaType} type shell`
+        notes: `TEMA ${design.temaType} type shell`,
       },
       {
         id: `tubes_${design.id}`,
@@ -357,11 +436,24 @@ export function HeatExchangers() {
         specification: `${design.tubeOD}mm OD x ${design.tubeWallThickness}mm WT x ${design.tubeLength}mm L`,
         quantity: design.tubeCount,
         unit: "pcs",
-        unitCost: (Math.PI * (design.tubeOD / 1000) * (design.tubeLength / 1000) * 0.003 * 8900) * 12,
-        totalCost: design.tubeCount * (Math.PI * (design.tubeOD / 1000) * (design.tubeLength / 1000) * 0.003 * 8900) * 12,
+        unitCost:
+          Math.PI *
+          (design.tubeOD / 1000) *
+          (design.tubeLength / 1000) *
+          0.003 *
+          8900 *
+          12,
+        totalCost:
+          design.tubeCount *
+          (Math.PI *
+            (design.tubeOD / 1000) *
+            (design.tubeLength / 1000) *
+            0.003 *
+            8900) *
+          12,
         supplier: "Tube Manufacturer",
         leadTime: "4-6 weeks",
-        notes: `${design.tubePattern} pattern, ${design.tubePitch}mm pitch`
+        notes: `${design.tubePattern} pattern, ${design.tubePitch}mm pitch`,
       },
       {
         id: `tubesheets_${design.id}`,
@@ -372,11 +464,24 @@ export function HeatExchangers() {
         specification: `${design.shellDiameter - 50}mm diameter x 80mm thick`,
         quantity: 2,
         unit: "pcs",
-        unitCost: Math.PI * Math.pow((design.shellDiameter - 50) / 2000, 2) * 0.08 * 7850 * 20 * shellMat.costFactor,
-        totalCost: 2 * Math.PI * Math.pow((design.shellDiameter - 50) / 2000, 2) * 0.08 * 7850 * 20 * shellMat.costFactor,
+        unitCost:
+          Math.PI *
+          Math.pow((design.shellDiameter - 50) / 2000, 2) *
+          0.08 *
+          7850 *
+          20 *
+          shellMat.costFactor,
+        totalCost:
+          2 *
+          Math.PI *
+          Math.pow((design.shellDiameter - 50) / 2000, 2) *
+          0.08 *
+          7850 *
+          20 *
+          shellMat.costFactor,
         supplier: "Local Fabricator",
         leadTime: "6-8 weeks",
-        notes: `Drilled for ${design.tubeCount} tubes`
+        notes: `Drilled for ${design.tubeCount} tubes`,
       },
       {
         id: `baffles_${design.id}`,
@@ -387,11 +492,24 @@ export function HeatExchangers() {
         specification: `${design.shellDiameter - 20}mm diameter, ${design.baffles.cut}% cut`,
         quantity: design.baffles.count,
         unit: "pcs",
-        unitCost: Math.PI * Math.pow((design.shellDiameter - 20) / 2000, 2) * 0.01 * 7850 * 18 * shellMat.costFactor,
-        totalCost: design.baffles.count * Math.PI * Math.pow((design.shellDiameter - 20) / 2000, 2) * 0.01 * 7850 * 18 * shellMat.costFactor,
+        unitCost:
+          Math.PI *
+          Math.pow((design.shellDiameter - 20) / 2000, 2) *
+          0.01 *
+          7850 *
+          18 *
+          shellMat.costFactor,
+        totalCost:
+          design.baffles.count *
+          Math.PI *
+          Math.pow((design.shellDiameter - 20) / 2000, 2) *
+          0.01 *
+          7850 *
+          18 *
+          shellMat.costFactor,
         supplier: "Local Fabricator",
         leadTime: "4-5 weeks",
-        notes: `Spaced at ${design.baffles.spacing}mm intervals`
+        notes: `Spaced at ${design.baffles.spacing}mm intervals`,
       },
       {
         id: `nozzles_${design.id}`,
@@ -406,7 +524,7 @@ export function HeatExchangers() {
         totalCost: 4 * 850,
         supplier: "Pipe Fittings Supplier",
         leadTime: "2-3 weeks",
-        notes: "Flanged connections as per ASME B16.5"
+        notes: "Flanged connections as per ASME B16.5",
       },
       {
         id: `gaskets_${design.id}`,
@@ -421,7 +539,7 @@ export function HeatExchangers() {
         totalCost: 450,
         supplier: "Sealing Solutions",
         leadTime: "2-3 weeks",
-        notes: "Complete gasket set for all flanged joints"
+        notes: "Complete gasket set for all flanged joints",
       },
       {
         id: `insulation_${design.id}`,
@@ -430,13 +548,18 @@ export function HeatExchangers() {
         category: "Insulation",
         material: "Mineral Wool + Aluminum Cladding",
         specification: "100mm thick, weather protected",
-        quantity: Math.PI * (design.shellDiameter / 1000) * (design.shellLength / 1000),
+        quantity:
+          Math.PI * (design.shellDiameter / 1000) * (design.shellLength / 1000),
         unit: "m²",
         unitCost: 85,
-        totalCost: Math.PI * (design.shellDiameter / 1000) * (design.shellLength / 1000) * 85,
+        totalCost:
+          Math.PI *
+          (design.shellDiameter / 1000) *
+          (design.shellLength / 1000) *
+          85,
         supplier: "Insulation Contractor",
         leadTime: "1-2 weeks",
-        notes: "Fire-rated insulation system"
+        notes: "Fire-rated insulation system",
       },
       {
         id: `support_${design.id}`,
@@ -451,8 +574,8 @@ export function HeatExchangers() {
         totalCost: 2500,
         supplier: "Steel Fabricator",
         leadTime: "3-4 weeks",
-        notes: "Includes saddles, anchor bolts, and foundation interface"
-      }
+        notes: "Includes saddles, anchor bolts, and foundation interface",
+      },
     ];
   };
 
@@ -464,24 +587,42 @@ export function HeatExchangers() {
       setBomComponents(generateBOMComponents(newDesign));
     }
   }, [
-    heatDuty, shellFluid, tubeFluid, shellInletTemp, shellOutletTemp,
-    tubeInletTemp, tubeOutletTemp, shellFlowRate, tubeFlowRate,
-    selectedTema, shellMaterial, tubeMaterial, tubeSize, designPressure, designTemperature
+    heatDuty,
+    shellFluid,
+    tubeFluid,
+    shellInletTemp,
+    shellOutletTemp,
+    tubeInletTemp,
+    tubeOutletTemp,
+    shellFlowRate,
+    tubeFlowRate,
+    selectedTema,
+    shellMaterial,
+    tubeMaterial,
+    tubeSize,
+    designPressure,
+    designTemperature,
   ]);
 
   // Add to system BOM
   const addToSystemBOM = () => {
     if (design && bomComponents.length > 0) {
       // In a real application, this would integrate with the main BOM system
-      console.log("Adding heat exchanger components to system BOM:", bomComponents);
+      console.log(
+        "Adding heat exchanger components to system BOM:",
+        bomComponents,
+      );
       setAddToBOM(true);
-      
+
       // You would dispatch an action to add these components to the main system BOM
       // dispatch({ type: "ADD_TO_BOM", payload: bomComponents });
     }
   };
 
-  const totalBOMCost = bomComponents.reduce((sum, comp) => sum + comp.totalCost, 0);
+  const totalBOMCost = bomComponents.reduce(
+    (sum, comp) => sum + comp.totalCost,
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -491,9 +632,12 @@ export function HeatExchangers() {
             <ArrowsRightLeftIcon className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold text-gray-900">Shell & Tube Heat Exchanger Design</h1>
+            <h1 className="text-4xl font-bold text-gray-900">
+              Shell & Tube Heat Exchanger Design
+            </h1>
             <p className="text-lg text-gray-600 mt-2">
-              Professional TEMA standard heat exchanger design with BOM integration
+              Professional TEMA standard heat exchanger design with BOM
+              integration
             </p>
           </div>
         </div>
@@ -523,7 +667,7 @@ export function HeatExchangers() {
               { value: "air", label: "Air" },
               { value: "glycol_50", label: "50% Glycol Solution" },
               { value: "oil", label: "Thermal Oil" },
-              { value: "steam", label: "Steam" }
+              { value: "steam", label: "Steam" },
             ]}
           />
           <FormField
@@ -536,7 +680,7 @@ export function HeatExchangers() {
               { value: "air", label: "Air" },
               { value: "glycol_50", label: "50% Glycol Solution" },
               { value: "oil", label: "Thermal Oil" },
-              { value: "steam", label: "Steam" }
+              { value: "steam", label: "Steam" },
             ]}
           />
         </div>
@@ -624,10 +768,15 @@ export function HeatExchangers() {
                         Factor: {tema.complexityFactor}x
                       </div>
                     </div>
-                    <div className="text-sm text-gray-700 mb-2">{tema.description}</div>
+                    <div className="text-sm text-gray-700 mb-2">
+                      {tema.description}
+                    </div>
                     <div className="flex flex-wrap gap-1">
                       {tema.applications.slice(0, 3).map((app, idx) => (
-                        <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded">
+                        <span
+                          key={idx}
+                          className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded"
+                        >
                           {app}
                         </span>
                       ))}
@@ -640,15 +789,15 @@ export function HeatExchangers() {
 
           <div className="space-y-4">
             <h4 className="font-semibold text-lg">Material Selection</h4>
-            
+
             <FormField
               label="Shell Material"
               type="select"
               value={shellMaterial}
               onChange={setShellMaterial}
-              options={shellMaterials.map(mat => ({
+              options={shellMaterials.map((mat) => ({
                 value: mat.name,
-                label: `${mat.name} (Factor: ${mat.costFactor}x, Max: ${mat.maxTemp}°C)`
+                label: `${mat.name} (Factor: ${mat.costFactor}x, Max: ${mat.maxTemp}°C)`,
               }))}
             />
 
@@ -657,9 +806,11 @@ export function HeatExchangers() {
               type="select"
               value={tubeMaterial}
               onChange={setTubeMaterial}
-              options={[...new Set(standardTubeSizes.map(t => t.material))].map(mat => ({
+              options={[
+                ...new Set(standardTubeSizes.map((t) => t.material)),
+              ].map((mat) => ({
                 value: mat,
-                label: mat
+                label: mat,
               }))}
             />
 
@@ -669,10 +820,10 @@ export function HeatExchangers() {
               value={tubeSize}
               onChange={setTubeSize}
               options={standardTubeSizes
-                .filter(t => t.material === tubeMaterial)
-                .map(t => ({
+                .filter((t) => t.material === tubeMaterial)
+                .map((t) => ({
                   value: t.od.toString(),
-                  label: `${t.od}mm OD x ${t.thickness}mm WT`
+                  label: `${t.od}mm OD x ${t.thickness}mm WT`,
                 }))}
             />
           </div>
@@ -720,37 +871,39 @@ export function HeatExchangers() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div>
-                <h4 className="font-semibold text-lg mb-3">Tube Specifications</h4>
+                <h4 className="font-semibold text-lg mb-3">
+                  Tube Specifications
+                </h4>
                 <CalculationResults
                   results={[
                     {
                       label: "Tube OD",
                       value: design.tubeOD,
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Wall Thickness",
                       value: design.tubeWallThickness,
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Tube Length",
                       value: design.tubeLength,
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Tube Pitch",
                       value: design.tubePitch.toFixed(1),
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Shell Passes",
-                      value: design.passConfiguration.shellPasses.toString()
+                      value: design.passConfiguration.shellPasses.toString(),
                     },
                     {
                       label: "Tube Passes",
-                      value: design.passConfiguration.tubePasses.toString()
-                    }
+                      value: design.passConfiguration.tubePasses.toString(),
+                    },
                   ]}
                 />
               </div>
@@ -761,22 +914,22 @@ export function HeatExchangers() {
                   results={[
                     {
                       label: "Baffle Type",
-                      value: design.baffles.type.replace('_', ' ')
+                      value: design.baffles.type.replace("_", " "),
                     },
                     {
                       label: "Baffle Count",
-                      value: design.baffles.count.toString()
+                      value: design.baffles.count.toString(),
                     },
                     {
                       label: "Baffle Spacing",
                       value: design.baffles.spacing.toFixed(0),
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Baffle Cut",
                       value: design.baffles.cut.toString(),
-                      unit: "%"
-                    }
+                      unit: "%",
+                    },
                   ]}
                 />
               </div>
@@ -789,14 +942,23 @@ export function HeatExchangers() {
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <h4 className="font-semibold text-lg mb-3">Component Materials</h4>
+                <h4 className="font-semibold text-lg mb-3">
+                  Component Materials
+                </h4>
                 <div className="space-y-3">
-                  {Object.entries(design.materials).map(([component, material]) => (
-                    <div key={component} className="flex justify-between p-3 bg-white rounded-lg shadow-sm">
-                      <span className="font-medium capitalize">{component.replace('_', ' ')}:</span>
-                      <span className="text-gray-700">{material}</span>
-                    </div>
-                  ))}
+                  {Object.entries(design.materials).map(
+                    ([component, material]) => (
+                      <div
+                        key={component}
+                        className="flex justify-between p-3 bg-white rounded-lg shadow-sm"
+                      >
+                        <span className="font-medium capitalize">
+                          {component.replace("_", " ")}:
+                        </span>
+                        <span className="text-gray-700">{material}</span>
+                      </div>
+                    ),
+                  )}
                 </div>
               </div>
 
@@ -807,23 +969,23 @@ export function HeatExchangers() {
                     {
                       label: "Shell Inlet",
                       value: Math.round(design.nozzles.shellInlet),
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Shell Outlet",
                       value: Math.round(design.nozzles.shellOutlet),
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Tube Inlet",
                       value: Math.round(design.nozzles.tubeInlet),
-                      unit: "mm"
+                      unit: "mm",
                     },
                     {
                       label: "Tube Outlet",
                       value: Math.round(design.nozzles.tubeOutlet),
-                      unit: "mm"
-                    }
+                      unit: "mm",
+                    },
                   ]}
                 />
               </div>
@@ -838,8 +1000,12 @@ export function HeatExchangers() {
           >
             <div className="mb-6 flex items-center justify-between">
               <div>
-                <h4 className="font-semibold text-lg">Heat Exchanger Components</h4>
-                <p className="text-gray-600">Detailed material breakdown for procurement</p>
+                <h4 className="font-semibold text-lg">
+                  Heat Exchanger Components
+                </h4>
+                <p className="text-gray-600">
+                  Detailed material breakdown for procurement
+                </p>
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold text-green-600">
@@ -853,23 +1019,50 @@ export function HeatExchangers() {
               <table className="w-full border-collapse border border-gray-300">
                 <thead>
                   <tr className="bg-gray-50">
-                    <th className="border border-gray-300 p-3 text-left">Component</th>
-                    <th className="border border-gray-300 p-3 text-left">Arabic Name</th>
-                    <th className="border border-gray-300 p-3 text-left">Material</th>
-                    <th className="border border-gray-300 p-3 text-left">Specification</th>
-                    <th className="border border-gray-300 p-3 text-center">Qty</th>
-                    <th className="border border-gray-300 p-3 text-right">Unit Cost</th>
-                    <th className="border border-gray-300 p-3 text-right">Total Cost</th>
-                    <th className="border border-gray-300 p-3 text-left">Lead Time</th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Component
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Arabic Name
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Material
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Specification
+                    </th>
+                    <th className="border border-gray-300 p-3 text-center">
+                      Qty
+                    </th>
+                    <th className="border border-gray-300 p-3 text-right">
+                      Unit Cost
+                    </th>
+                    <th className="border border-gray-300 p-3 text-right">
+                      Total Cost
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Lead Time
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {bomComponents.map((component) => (
                     <tr key={component.id} className="hover:bg-gray-50">
-                      <td className="border border-gray-300 p-3 font-medium">{component.name}</td>
-                      <td className="border border-gray-300 p-3 text-right" dir="rtl">{component.nameArabic}</td>
-                      <td className="border border-gray-300 p-3">{component.material}</td>
-                      <td className="border border-gray-300 p-3 text-sm">{component.specification}</td>
+                      <td className="border border-gray-300 p-3 font-medium">
+                        {component.name}
+                      </td>
+                      <td
+                        className="border border-gray-300 p-3 text-right"
+                        dir="rtl"
+                      >
+                        {component.nameArabic}
+                      </td>
+                      <td className="border border-gray-300 p-3">
+                        {component.material}
+                      </td>
+                      <td className="border border-gray-300 p-3 text-sm">
+                        {component.specification}
+                      </td>
                       <td className="border border-gray-300 p-3 text-center">
                         {component.quantity} {component.unit}
                       </td>
@@ -879,7 +1072,9 @@ export function HeatExchangers() {
                       <td className="border border-gray-300 p-3 text-right font-medium">
                         ${component.totalCost.toLocaleString()}
                       </td>
-                      <td className="border border-gray-300 p-3">{component.leadTime}</td>
+                      <td className="border border-gray-300 p-3">
+                        {component.leadTime}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -917,7 +1112,9 @@ export function HeatExchangers() {
               </div>
 
               <div className="text-right">
-                <div className="text-sm text-gray-600">Installation & Testing</div>
+                <div className="text-sm text-gray-600">
+                  Installation & Testing
+                </div>
                 <div className="text-lg font-bold text-blue-600">
                   +${(totalBOMCost * 0.3).toLocaleString()}
                 </div>
@@ -954,7 +1151,9 @@ export function HeatExchangers() {
               </div>
 
               <div>
-                <h4 className="font-semibold text-lg mb-3">Design Verification</h4>
+                <h4 className="font-semibold text-lg mb-3">
+                  Design Verification
+                </h4>
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <CheckCircleIcon className="w-5 h-5 text-green-600" />

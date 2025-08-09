@@ -2,7 +2,13 @@ import React, { useState, useEffect } from "react";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
 import { MetricCard } from "../shared/MetricCard";
-import { CloudArrowDownIcon, CalculatorIcon, CubeIcon, BoltIcon, CurrencyDollarIcon } from "@heroicons/react/24/outline";
+import {
+  CloudArrowDownIcon,
+  CalculatorIcon,
+  CubeIcon,
+  BoltIcon,
+  CurrencyDollarIcon,
+} from "@heroicons/react/24/outline";
 
 interface DehumidifierInputs {
   airFlow: number; // m³/h
@@ -34,7 +40,7 @@ export function Dehumidifier() {
     inletTemperature: 30,
     outletTemperature: 25,
     operatingHours: 16,
-    electricityCost: 0.12
+    electricityCost: 0.12,
   });
 
   const [results, setResults] = useState<DehumidifierResults | null>(null);
@@ -71,15 +77,28 @@ export function Dehumidifier() {
     const massFlowRate = (inputs.airFlow * airDensity) / 3600; // kg/s
 
     // Humidity ratios
-    const inletHumidityRatio = calculateHumidityRatio(inputs.inletTemperature, inputs.inletHumidity);
-    const outletHumidityRatio = calculateHumidityRatio(inputs.outletTemperature, inputs.outletHumidity);
+    const inletHumidityRatio = calculateHumidityRatio(
+      inputs.inletTemperature,
+      inputs.inletHumidity,
+    );
+    const outletHumidityRatio = calculateHumidityRatio(
+      inputs.outletTemperature,
+      inputs.outletHumidity,
+    );
 
     // Moisture removal rate
-    const moistureRemovalRate = massFlowRate * (inletHumidityRatio - outletHumidityRatio) * 3600; // kg/h
+    const moistureRemovalRate =
+      massFlowRate * (inletHumidityRatio - outletHumidityRatio) * 3600; // kg/h
 
     // Enthalpy calculations
-    const inletEnthalpy = calculateEnthalpy(inputs.inletTemperature, inletHumidityRatio);
-    const outletEnthalpy = calculateEnthalpy(inputs.outletTemperature, outletHumidityRatio);
+    const inletEnthalpy = calculateEnthalpy(
+      inputs.inletTemperature,
+      inletHumidityRatio,
+    );
+    const outletEnthalpy = calculateEnthalpy(
+      inputs.outletTemperature,
+      outletHumidityRatio,
+    );
 
     // Cooling load (sensible + latent)
     const coolingLoad = massFlowRate * (inletEnthalpy - outletEnthalpy); // kW
@@ -102,7 +121,8 @@ export function Dehumidifier() {
     const totalEnergyConsumption = chillerPower + fanPower + pumpPower;
 
     // Operating costs
-    const dailyOperatingCost = totalEnergyConsumption * inputs.operatingHours * inputs.electricityCost;
+    const dailyOperatingCost =
+      totalEnergyConsumption * inputs.operatingHours * inputs.electricityCost;
     const annualOperatingCost = dailyOperatingCost * 365;
 
     // Condensate flow rate
@@ -123,7 +143,7 @@ export function Dehumidifier() {
       annualOperatingCost,
       condensateFlow,
       chillerCOP,
-      totalCapitalCost
+      totalCapitalCost,
     };
   };
 
@@ -134,9 +154,9 @@ export function Dehumidifier() {
   }, [inputs]);
 
   const updateInput = (field: keyof DehumidifierInputs, value: string) => {
-    setInputs(prev => ({
+    setInputs((prev) => ({
       ...prev,
-      [field]: parseFloat(value) || 0
+      [field]: parseFloat(value) || 0,
     }));
   };
 
@@ -148,9 +168,12 @@ export function Dehumidifier() {
             <CloudArrowDownIcon className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold text-gray-900">Advanced Dehumidifier</h1>
+            <h1 className="text-4xl font-bold text-gray-900">
+              Advanced Dehumidifier
+            </h1>
             <p className="text-lg text-gray-600 mt-2">
-              Professional dehumidification with chiller integration and energy analysis
+              Professional dehumidification with chiller integration and energy
+              analysis
             </p>
           </div>
         </div>
@@ -166,58 +189,55 @@ export function Dehumidifier() {
             label="Air Flow Rate (m³/h)"
             type="number"
             value={inputs.airFlow.toString()}
-            onChange={(value) => updateInput('airFlow', value)}
+            onChange={(value) => updateInput("airFlow", value)}
             placeholder="10000"
           />
           <FormField
             label="Inlet Temperature (°C)"
             type="number"
             value={inputs.inletTemperature.toString()}
-            onChange={(value) => updateInput('inletTemperature', value)}
+            onChange={(value) => updateInput("inletTemperature", value)}
             placeholder="30"
           />
           <FormField
             label="Outlet Temperature (°C)"
             type="number"
             value={inputs.outletTemperature.toString()}
-            onChange={(value) => updateInput('outletTemperature', value)}
+            onChange={(value) => updateInput("outletTemperature", value)}
             placeholder="25"
           />
           <FormField
             label="Inlet Humidity (%RH)"
             type="number"
             value={inputs.inletHumidity.toString()}
-            onChange={(value) => updateInput('inletHumidity', value)}
+            onChange={(value) => updateInput("inletHumidity", value)}
             placeholder="80"
           />
           <FormField
             label="Target Outlet Humidity (%RH)"
             type="number"
             value={inputs.outletHumidity.toString()}
-            onChange={(value) => updateInput('outletHumidity', value)}
+            onChange={(value) => updateInput("outletHumidity", value)}
             placeholder="50"
           />
           <FormField
             label="Operating Hours/Day"
             type="number"
             value={inputs.operatingHours.toString()}
-            onChange={(value) => updateInput('operatingHours', value)}
+            onChange={(value) => updateInput("operatingHours", value)}
             placeholder="16"
           />
         </div>
       </Block>
 
-      <Block
-        title="Economic Parameters"
-        gradient="from-green-50 to-emerald-50"
-      >
+      <Block title="Economic Parameters" gradient="from-green-50 to-emerald-50">
         <div className="grid md:grid-cols-2 gap-6">
           <FormField
             label="Electricity Cost ($/kWh)"
             type="number"
             step="0.01"
             value={inputs.electricityCost.toString()}
-            onChange={(value) => updateInput('electricityCost', value)}
+            onChange={(value) => updateInput("electricityCost", value)}
             placeholder="0.12"
           />
         </div>
@@ -298,11 +318,15 @@ export function Dehumidifier() {
             <div className="bg-white rounded-lg p-6 shadow-sm">
               <div className="grid md:grid-cols-2 gap-6 mb-6">
                 <div className="space-y-4">
-                  <h3 className="text-lg font-bold text-gray-900">Chiller Specifications</h3>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Chiller Specifications
+                  </h3>
                   <div className="space-y-2">
                     <div className="flex justify-between">
                       <span className="text-gray-600">Cooling Capacity:</span>
-                      <span className="font-medium">{results.chillerCapacity.toFixed(1)} kW</span>
+                      <span className="font-medium">
+                        {results.chillerCapacity.toFixed(1)} kW
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Size Category:</span>
@@ -310,37 +334,51 @@ export function Dehumidifier() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Efficiency (COP):</span>
-                      <span className="font-medium">{results.chillerCOP.toFixed(1)}</span>
+                      <span className="font-medium">
+                        {results.chillerCOP.toFixed(1)}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Power Consumption:</span>
-                      <span className="font-medium">{(results.chillerCapacity / results.chillerCOP).toFixed(1)} kW</span>
+                      <span className="font-medium">
+                        {(results.chillerCapacity / results.chillerCOP).toFixed(
+                          1,
+                        )}{" "}
+                        kW
+                      </span>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <h3 className="text-lg font-bold text-gray-900">Investment Analysis</h3>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Investment Analysis
+                  </h3>
                   <div className="space-y-2">
                     <div className="flex justify-between">
                       <span className="text-gray-600">Equipment Cost:</span>
-                      <span className="font-medium">${(results.totalCapitalCost * 0.77).toLocaleString()}</span>
+                      <span className="font-medium">
+                        ${(results.totalCapitalCost * 0.77).toLocaleString()}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Installation Cost:</span>
-                      <span className="font-medium">${(results.totalCapitalCost * 0.23).toLocaleString()}</span>
+                      <span className="font-medium">
+                        ${(results.totalCapitalCost * 0.23).toLocaleString()}
+                      </span>
                     </div>
                     <div className="flex justify-between text-lg font-bold">
                       <span className="text-gray-900">Total Capital Cost:</span>
-                      <span className="text-green-600">${results.totalCapitalCost.toLocaleString()}</span>
+                      <span className="text-green-600">
+                        ${results.totalCapitalCost.toLocaleString()}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">Simple Payback:</span>
                       <span className="font-medium">
                         {results.annualOperatingCost > 0
                           ? `${(results.totalCapitalCost / results.annualOperatingCost).toFixed(1)} years`
-                          : 'N/A'
-                        }
+                          : "N/A"}
                       </span>
                     </div>
                   </div>
@@ -348,35 +386,60 @@ export function Dehumidifier() {
               </div>
 
               <div className="border-t pt-4">
-                <h3 className="text-lg font-bold text-gray-900 mb-3">Performance Metrics</h3>
+                <h3 className="text-lg font-bold text-gray-900 mb-3">
+                  Performance Metrics
+                </h3>
                 <div className="grid md:grid-cols-4 gap-4">
                   <div className="text-center p-3 bg-blue-50 rounded-lg">
                     <div className="text-xl font-bold text-blue-600">
-                      {(results.moistureRemovalRate / results.energyConsumption).toFixed(2)}
+                      {(
+                        results.moistureRemovalRate / results.energyConsumption
+                      ).toFixed(2)}
                     </div>
                     <div className="text-sm text-blue-600">kg/kWh</div>
-                    <div className="text-xs text-gray-600">Specific Moisture Removal</div>
+                    <div className="text-xs text-gray-600">
+                      Specific Moisture Removal
+                    </div>
                   </div>
                   <div className="text-center p-3 bg-green-50 rounded-lg">
                     <div className="text-xl font-bold text-green-600">
-                      {(results.moistureRemovalRate * inputs.operatingHours * 365 / 1000).toFixed(1)}
+                      {(
+                        (results.moistureRemovalRate *
+                          inputs.operatingHours *
+                          365) /
+                        1000
+                      ).toFixed(1)}
                     </div>
                     <div className="text-sm text-green-600">tonnes/year</div>
-                    <div className="text-xs text-gray-600">Annual Water Removal</div>
+                    <div className="text-xs text-gray-600">
+                      Annual Water Removal
+                    </div>
                   </div>
                   <div className="text-center p-3 bg-purple-50 rounded-lg">
                     <div className="text-xl font-bold text-purple-600">
-                      {(results.energyConsumption * inputs.operatingHours * 365 / 1000).toFixed(0)}
+                      {(
+                        (results.energyConsumption *
+                          inputs.operatingHours *
+                          365) /
+                        1000
+                      ).toFixed(0)}
                     </div>
                     <div className="text-sm text-purple-600">MWh/year</div>
                     <div className="text-xs text-gray-600">Annual Energy</div>
                   </div>
                   <div className="text-center p-3 bg-orange-50 rounded-lg">
                     <div className="text-xl font-bold text-orange-600">
-                      {((inputs.inletHumidity - inputs.outletHumidity) / inputs.inletHumidity * 100).toFixed(0)}%
+                      {(
+                        ((inputs.inletHumidity - inputs.outletHumidity) /
+                          inputs.inletHumidity) *
+                        100
+                      ).toFixed(0)}
+                      %
                     </div>
                     <div className="text-sm text-orange-600">Humidity</div>
-                    <div className="text-xs text-gray-600">Reduction Efficiency</div>
+                    <div className="text-xs text-gray-600">
+                      Reduction Efficiency
+                    </div>
                   </div>
                 </div>
               </div>
@@ -388,36 +451,45 @@ export function Dehumidifier() {
             gradient="from-gray-50 to-slate-50"
           >
             <div className="bg-white rounded-lg p-6 shadow-sm">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">Engineering Notes</h3>
+              <h3 className="text-lg font-bold text-gray-900 mb-4">
+                Engineering Notes
+              </h3>
               <div className="space-y-3 text-sm text-gray-600">
                 <div className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
                   <span>
-                    <strong>Chiller Selection:</strong> {results.chillerSize} capacity chiller recommended with COP ≥ {results.chillerCOP.toFixed(1)}
+                    <strong>Chiller Selection:</strong> {results.chillerSize}{" "}
+                    capacity chiller recommended with COP ≥{" "}
+                    {results.chillerCOP.toFixed(1)}
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
                   <span>
-                    <strong>Condensate Management:</strong> Install drainage system for {results.condensateFlow.toFixed(1)} L/h condensate flow
+                    <strong>Condensate Management:</strong> Install drainage
+                    system for {results.condensateFlow.toFixed(1)} L/h
+                    condensate flow
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
                   <span>
-                    <strong>Control Strategy:</strong> Implement humidity control with ±2% accuracy for optimal performance
+                    <strong>Control Strategy:</strong> Implement humidity
+                    control with ±2% accuracy for optimal performance
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
                   <span>
-                    <strong>Energy Efficiency:</strong> Consider heat recovery from chiller condenser to improve overall system COP
+                    <strong>Energy Efficiency:</strong> Consider heat recovery
+                    from chiller condenser to improve overall system COP
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <div className="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
                   <span>
-                    <strong>Maintenance:</strong> Schedule regular coil cleaning and refrigerant level checks for optimal performance
+                    <strong>Maintenance:</strong> Schedule regular coil cleaning
+                    and refrigerant level checks for optimal performance
                   </span>
                 </div>
               </div>

@@ -678,14 +678,21 @@ export function Report() {
   return (
     <div className="space-y-6">
       {/* Modern Report Generator Integration */}
-      <Block title="Professional Report Generation" defaultExpanded gradient="from-indigo-50 to-purple-50">
+      <Block
+        title="Professional Report Generation"
+        defaultExpanded
+        gradient="from-indigo-50 to-purple-50"
+      >
         <div className="space-y-6">
           <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 rounded-xl text-white">
             <div className="flex items-center gap-4 mb-4">
               <DocumentTextIcon className="w-8 h-8" />
               <div>
                 <h3 className="text-xl font-bold">Modern Report Generator</h3>
-                <p className="text-indigo-100">Generate professional technical reports with advanced features and templates</p>
+                <p className="text-indigo-100">
+                  Generate professional technical reports with advanced features
+                  and templates
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -726,7 +733,9 @@ export function Report() {
               </ul>
             </div>
             <div className="space-y-2">
-              <h4 className="font-semibold text-gray-900">📊 Advanced Analytics:</h4>
+              <h4 className="font-semibold text-gray-900">
+                📊 Advanced Analytics:
+              </h4>
               <ul className="space-y-1 text-gray-600">
                 <li>• Psychrometric analysis</li>
                 <li>• Energy consumption calculations</li>

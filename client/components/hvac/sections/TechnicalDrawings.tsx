@@ -20,9 +20,13 @@ import {
   RectangleStackIcon,
   PencilSquareIcon,
   InformationCircleIcon,
-  MapIcon
+  MapIcon,
 } from "@heroicons/react/24/outline";
-import { technicalDrawings, drawingReferences, type TechnicalDrawing } from "@/data/technicalDrawings";
+import {
+  technicalDrawings,
+  drawingReferences,
+  type TechnicalDrawing,
+} from "@/data/technicalDrawings";
 
 interface DrawingViewerProps {
   drawing: TechnicalDrawing;
@@ -42,14 +46,16 @@ const DrawingViewer: React.FC<DrawingViewerProps> = ({ drawing }) => {
             <p className="text-gray-600">{drawing.description}</p>
           </div>
           <div className="text-right">
-            <Badge variant="outline" className="mb-2">{drawing.scale}</Badge>
+            <Badge variant="outline" className="mb-2">
+              {drawing.scale}
+            </Badge>
             <div className="text-sm text-gray-600">
               <div>Drawing: {drawing.dwgNumber}</div>
               <div>Sheet: {drawing.sheet}</div>
             </div>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-4">
           <Button variant="outline" size="sm">
             <MagnifyingGlassPlusIcon className="w-4 h-4 mr-2" />
@@ -81,8 +87,12 @@ const DrawingViewer: React.FC<DrawingViewerProps> = ({ drawing }) => {
               <div className="w-full h-full bg-gradient-to-br from-gray-50 to-slate-100 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center">
                 <div className="text-center">
                   <DocumentTextIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <h4 className="text-lg font-semibold text-gray-700 mb-2">{drawing.title}</h4>
-                  <p className="text-gray-500 mb-4">Interactive drawing viewer</p>
+                  <h4 className="text-lg font-semibold text-gray-700 mb-2">
+                    {drawing.title}
+                  </h4>
+                  <p className="text-gray-500 mb-4">
+                    Interactive drawing viewer
+                  </p>
                   <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
                     <div>Scale: {drawing.scale}</div>
                     <div>Sheet: {drawing.sheet}</div>
@@ -110,18 +120,29 @@ const DrawingViewer: React.FC<DrawingViewerProps> = ({ drawing }) => {
                   key={section.id}
                   className={`p-3 rounded-lg border cursor-pointer transition-all duration-200 ${
                     selectedSection === section.id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                      ? "border-blue-500 bg-blue-50"
+                      : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
                   }`}
-                  onClick={() => setSelectedSection(selectedSection === section.id ? null : section.id)}
+                  onClick={() =>
+                    setSelectedSection(
+                      selectedSection === section.id ? null : section.id,
+                    )
+                  }
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-semibold text-gray-900">{section.name}</h4>
-                    <Badge variant="outline" className="text-xs">{section.scale}</Badge>
+                    <h4 className="font-semibold text-gray-900">
+                      {section.name}
+                    </h4>
+                    <Badge variant="outline" className="text-xs">
+                      {section.scale}
+                    </Badge>
                   </div>
-                  <p className="text-sm text-gray-600 mb-2">{section.description}</p>
+                  <p className="text-sm text-gray-600 mb-2">
+                    {section.description}
+                  </p>
                   <div className="text-xs text-gray-500">
-                    Section: {section.sectionMarker} • {section.details.length} details
+                    Section: {section.sectionMarker} • {section.details.length}{" "}
+                    details
                   </div>
                 </div>
               ))}
@@ -136,16 +157,25 @@ const DrawingViewer: React.FC<DrawingViewerProps> = ({ drawing }) => {
               </CardHeader>
               <CardContent>
                 {drawing.sections
-                  .find(s => s.id === selectedSection)
+                  .find((s) => s.id === selectedSection)
                   ?.details.map((detail) => (
-                    <div key={detail.id} className="space-y-2 p-3 bg-gray-50 rounded-lg mb-3">
+                    <div
+                      key={detail.id}
+                      className="space-y-2 p-3 bg-gray-50 rounded-lg mb-3"
+                    >
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-xs">{detail.marker}</Badge>
-                        <span className="font-medium text-sm">{detail.description}</span>
+                        <Badge variant="outline" className="text-xs">
+                          {detail.marker}
+                        </Badge>
+                        <span className="font-medium text-sm">
+                          {detail.description}
+                        </span>
                       </div>
                       <div className="text-xs text-gray-600">
                         <div>Dimensions: {detail.dimensions}</div>
-                        {detail.material && <div>Material: {detail.material}</div>}
+                        {detail.material && (
+                          <div>Material: {detail.material}</div>
+                        )}
                         {detail.notes && <div>Notes: {detail.notes}</div>}
                       </div>
                     </div>
@@ -161,14 +191,19 @@ const DrawingViewer: React.FC<DrawingViewerProps> = ({ drawing }) => {
 
 export function TechnicalDrawings() {
   const [activeTab, setActiveTab] = useState("main-assembly");
-  const [selectedDrawing, setSelectedDrawing] = useState<TechnicalDrawing>(technicalDrawings[0]);
+  const [selectedDrawing, setSelectedDrawing] = useState<TechnicalDrawing>(
+    technicalDrawings[0],
+  );
 
   // System overview data
   const systemOverview = {
     totalDrawings: technicalDrawings.length,
-    totalSections: technicalDrawings.reduce((sum, drawing) => sum + drawing.sections.length, 0),
+    totalSections: technicalDrawings.reduce(
+      (sum, drawing) => sum + drawing.sections.length,
+      0,
+    ),
     acUnits: 4,
-    mainComponents: ['AC-01', 'AC-02', 'AC-03', 'AC-04', 'Fiber Store']
+    mainComponents: ["AC-01", "AC-02", "AC-03", "AC-04", "Fiber Store"],
   };
 
   return (
@@ -259,7 +294,9 @@ export function TechnicalDrawings() {
                 <CubeIcon className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-purple-600">Complete</div>
+                <div className="text-2xl font-bold text-purple-600">
+                  Complete
+                </div>
                 <div className="text-sm text-purple-500">System Design</div>
               </div>
             </div>
@@ -300,8 +337,9 @@ export function TechnicalDrawings() {
               <Alert>
                 <InformationCircleIcon className="w-4 h-4" />
                 <AlertDescription>
-                  Upper ductwork distribution system with typical arrangements for zones 1-16. 
-                  Features both circular and rectangular duct configurations for optimal air distribution.
+                  Upper ductwork distribution system with typical arrangements
+                  for zones 1-16. Features both circular and rectangular duct
+                  configurations for optimal air distribution.
                 </AlertDescription>
               </Alert>
 
@@ -359,11 +397,15 @@ export function TechnicalDrawings() {
                       <div className="space-y-2 text-sm">
                         <div className="p-2 bg-gray-50 rounded">
                           <div className="font-medium">Main Return:</div>
-                          <div className="text-gray-600">9750 × 15524 × 8500 mm</div>
+                          <div className="text-gray-600">
+                            9750 × 15524 × 8500 mm
+                          </div>
                         </div>
                         <div className="p-2 bg-gray-50 rounded">
                           <div className="font-medium">Branch Returns:</div>
-                          <div className="text-gray-600">Various sizes per zone</div>
+                          <div className="text-gray-600">
+                            Various sizes per zone
+                          </div>
                         </div>
                         <div className="p-2 bg-gray-50 rounded">
                           <div className="font-medium">Material:</div>
@@ -394,19 +436,19 @@ export function TechnicalDrawings() {
                     <div>
                       <span className="text-gray-600">Dimensions:</span>
                       <div className="font-semibold">
-                        {index < 2 ? '24000×10300×8485' : '22200×10300×8525'} mm
+                        {index < 2 ? "24000×10300×8485" : "22200×10300×8525"} mm
                       </div>
                     </div>
                     <div>
                       <span className="text-gray-600">Configuration:</span>
                       <div className="font-semibold">
-                        {index === 2 ? 'Mirrored' : 'Standard'}
+                        {index === 2 ? "Mirrored" : "Standard"}
                       </div>
                     </div>
                   </div>
-                  
+
                   <Separator />
-                  
+
                   <div className="space-y-2">
                     <h4 className="font-semibold">Key Components</h4>
                     <div className="grid grid-cols-1 gap-1 text-sm">
@@ -452,7 +494,9 @@ export function TechnicalDrawings() {
                     <div className="grid grid-cols-2 gap-2 text-sm">
                       <div>
                         <span className="text-gray-600">Drawing Number:</span>
-                        <div className="font-semibold">10368-AC System Building</div>
+                        <div className="font-semibold">
+                          10368-AC System Building
+                        </div>
                       </div>
                       <div>
                         <span className="text-gray-600">Sheet Count:</span>
@@ -467,9 +511,9 @@ export function TechnicalDrawings() {
                         <div className="font-semibold">Millimeters</div>
                       </div>
                     </div>
-                    
+
                     <Separator />
-                    
+
                     <div>
                       <h4 className="font-semibold mb-2">Design Team</h4>
                       <div className="space-y-1 text-sm">
@@ -490,25 +534,33 @@ export function TechnicalDrawings() {
                 <CardContent className="space-y-4">
                   <div className="space-y-3">
                     <div>
-                      <h4 className="font-semibold mb-2">Construction Materials</h4>
+                      <h4 className="font-semibold mb-2">
+                        Construction Materials
+                      </h4>
                       <div className="space-y-2 text-sm">
                         <div className="p-2 bg-gray-50 rounded">
                           <div className="font-medium">Ductwork:</div>
-                          <div className="text-gray-600">Galvanized steel, various gauges</div>
+                          <div className="text-gray-600">
+                            Galvanized steel, various gauges
+                          </div>
                         </div>
                         <div className="p-2 bg-gray-50 rounded">
                           <div className="font-medium">Structural:</div>
-                          <div className="text-gray-600">Steel frame construction</div>
+                          <div className="text-gray-600">
+                            Steel frame construction
+                          </div>
                         </div>
                         <div className="p-2 bg-gray-50 rounded">
                           <div className="font-medium">Insulation:</div>
-                          <div className="text-gray-600">Thermal insulation system</div>
+                          <div className="text-gray-600">
+                            Thermal insulation system
+                          </div>
                         </div>
                       </div>
                     </div>
-                    
+
                     <Separator />
-                    
+
                     <div>
                       <h4 className="font-semibold mb-2">Quality Standards</h4>
                       <div className="space-y-1 text-sm text-gray-600">
@@ -522,21 +574,30 @@ export function TechnicalDrawings() {
                 </CardContent>
               </Card>
             </div>
-            
+
             <Card>
               <CardHeader>
                 <CardTitle>Drawing Reference Index</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {Object.entries(drawingReferences).map(([ref, description]) => (
-                    <div key={ref} className="p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Badge variant="outline" className="text-xs font-mono">{ref}</Badge>
+                  {Object.entries(drawingReferences).map(
+                    ([ref, description]) => (
+                      <div key={ref} className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge
+                            variant="outline"
+                            className="text-xs font-mono"
+                          >
+                            {ref}
+                          </Badge>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          {description}
+                        </div>
                       </div>
-                      <div className="text-sm text-gray-700">{description}</div>
-                    </div>
-                  ))}
+                    ),
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -557,7 +618,8 @@ export function TechnicalDrawings() {
             <div className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full w-full transition-all duration-500"></div>
           </div>
           <div className="mt-3 text-xs text-slate-500 text-center">
-            Technical drawings integration complete • Ready for engineering and construction
+            Technical drawings integration complete • Ready for engineering and
+            construction
           </div>
         </CardContent>
       </Card>

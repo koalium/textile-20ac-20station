@@ -8,12 +8,12 @@ interface MetricCardProps {
   color?: string;
 }
 
-export function MetricCard({ 
-  title, 
-  value, 
-  description, 
-  icon: Icon, 
-  color = "text-blue-600" 
+export function MetricCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+  color = "text-blue-600",
 }: MetricCardProps) {
   return (
     <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 hover:shadow-xl transition-all duration-300">

@@ -5,7 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
   ListBulletIcon,
@@ -27,9 +33,15 @@ import {
   FireIcon,
   PowerIcon,
   HomeIcon,
-  BeakerIcon
+  BeakerIcon,
 } from "@heroicons/react/24/outline";
-import { hvacSystemBOM, bomSummary, categoryBreakdown, type BOMItem, type BOMCategory } from "@/data/technicalDrawings";
+import {
+  hvacSystemBOM,
+  bomSummary,
+  categoryBreakdown,
+  type BOMItem,
+  type BOMCategory,
+} from "@/data/technicalDrawings";
 
 const categoryIcons: Record<BOMCategory, any> = {
   ducts_collector: BuildingOffice2Icon,
@@ -44,23 +56,23 @@ const categoryIcons: Record<BOMCategory, any> = {
   doors: HomeIcon,
   eliminators: FunnelIcon,
   pipes_fittings: BoltIcon,
-  miscellaneous: WrenchScrewdriverIcon
+  miscellaneous: WrenchScrewdriverIcon,
 };
 
 const categoryNames: Record<BOMCategory, string> = {
-  ducts_collector: 'Ducts & Collectors',
-  fans_motors: 'Fans & Motors',
-  rotation_controls: 'Rotation Controls',
-  dampers: 'Dampers',
-  air_baffles: 'Air Baffles',
-  heating_controls: 'Heating Controls',
-  pumps: 'Pumps',
-  collectors: 'Collectors',
-  electrical_control: 'Electrical Control',
-  doors: 'Doors & Access',
-  eliminators: 'Eliminators',
-  pipes_fittings: 'Pipes & Fittings',
-  miscellaneous: 'Miscellaneous'
+  ducts_collector: "Ducts & Collectors",
+  fans_motors: "Fans & Motors",
+  rotation_controls: "Rotation Controls",
+  dampers: "Dampers",
+  air_baffles: "Air Baffles",
+  heating_controls: "Heating Controls",
+  pumps: "Pumps",
+  collectors: "Collectors",
+  electrical_control: "Electrical Control",
+  doors: "Doors & Access",
+  eliminators: "Eliminators",
+  pipes_fittings: "Pipes & Fittings",
+  miscellaneous: "Miscellaneous",
 };
 
 export function BOM() {
@@ -73,13 +85,18 @@ export function BOM() {
 
   // Filter and sort BOM items
   const filteredAndSortedItems = useMemo(() => {
-    let filtered = hvacSystemBOM.filter(item => {
-      const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (item.arabicDescription?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                          item.specification.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
-      const matchesLocation = selectedLocation === "all" || item.location === selectedLocation;
-      
+    let filtered = hvacSystemBOM.filter((item) => {
+      const matchesSearch =
+        item.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        item.arabicDescription
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        item.specification.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory =
+        selectedCategory === "all" || item.category === selectedCategory;
+      const matchesLocation =
+        selectedLocation === "all" || item.location === selectedLocation;
+
       return matchesSearch && matchesCategory && matchesLocation;
     });
 
@@ -87,10 +104,10 @@ export function BOM() {
     filtered.sort((a, b) => {
       let aValue = a[sortField];
       let bValue = b[sortField];
-      
-      if (typeof aValue === 'string') aValue = aValue.toLowerCase();
-      if (typeof bValue === 'string') bValue = bValue.toLowerCase();
-      
+
+      if (typeof aValue === "string") aValue = aValue.toLowerCase();
+      if (typeof bValue === "string") bValue = bValue.toLowerCase();
+
       if (sortDirection === "asc") {
         return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
       } else {
@@ -99,20 +116,32 @@ export function BOM() {
     });
 
     return filtered;
-  }, [searchTerm, selectedCategory, selectedLocation, sortField, sortDirection]);
+  }, [
+    searchTerm,
+    selectedCategory,
+    selectedLocation,
+    sortField,
+    sortDirection,
+  ]);
 
   // Calculate filtered totals
   const filteredSummary = useMemo(() => {
     return {
       totalItems: filteredAndSortedItems.length,
-      totalCost: filteredAndSortedItems.reduce((sum, item) => sum + (item.totalCost || 0), 0),
-      totalQuantity: filteredAndSortedItems.reduce((sum, item) => sum + item.quantity, 0)
+      totalCost: filteredAndSortedItems.reduce(
+        (sum, item) => sum + (item.totalCost || 0),
+        0,
+      ),
+      totalQuantity: filteredAndSortedItems.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      ),
     };
   }, [filteredAndSortedItems]);
 
   // Get unique locations for filter
   const locations = useMemo(() => {
-    return [...new Set(hvacSystemBOM.map(item => item.location))].sort();
+    return [...new Set(hvacSystemBOM.map((item) => item.location))].sort();
   }, []);
 
   const handleSort = (field: keyof BOMItem) => {
@@ -124,10 +153,17 @@ export function BOM() {
     }
   };
 
-  const CategoryCard = ({ category, data }: { category: string, data: any }) => {
-    const IconComponent = categoryIcons[category as BOMCategory] || WrenchScrewdriverIcon;
-    const percentage = ((data.totalCost / bomSummary.totalCost) * 100);
-    
+  const CategoryCard = ({
+    category,
+    data,
+  }: {
+    category: string;
+    data: any;
+  }) => {
+    const IconComponent =
+      categoryIcons[category as BOMCategory] || WrenchScrewdriverIcon;
+    const percentage = (data.totalCost / bomSummary.totalCost) * 100;
+
     return (
       <Card className="transition-all duration-200 hover:shadow-lg">
         <CardHeader className="pb-3">
@@ -136,7 +172,9 @@ export function BOM() {
               <IconComponent className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <CardTitle className="text-lg">{categoryNames[category as BOMCategory] || category}</CardTitle>
+              <CardTitle className="text-lg">
+                {categoryNames[category as BOMCategory] || category}
+              </CardTitle>
               <p className="text-sm text-gray-600">{data.items} items</p>
             </div>
           </div>
@@ -145,11 +183,15 @@ export function BOM() {
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span className="text-gray-600">Quantity:</span>
-              <div className="font-semibold">{data.quantity.toLocaleString()}</div>
+              <div className="font-semibold">
+                {data.quantity.toLocaleString()}
+              </div>
             </div>
             <div>
               <span className="text-gray-600">Cost:</span>
-              <div className="font-semibold text-green-600">${data.totalCost.toLocaleString()}</div>
+              <div className="font-semibold text-green-600">
+                ${data.totalCost.toLocaleString()}
+              </div>
             </div>
           </div>
           <div>
@@ -158,7 +200,7 @@ export function BOM() {
               <span className="font-semibold">{percentage.toFixed(1)}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
-              <div 
+              <div
                 className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-1000"
                 style={{ width: `${percentage}%` }}
               />
@@ -186,7 +228,8 @@ export function BOM() {
               Enhanced Bill of Materials
             </h1>
             <p className="text-xl text-indigo-100 font-medium">
-              Comprehensive HVAC system component list based on technical drawings
+              Comprehensive HVAC system component list based on technical
+              drawings
             </p>
             <div className="mt-4 flex items-center gap-4 text-sm text-indigo-100">
               <div className="flex items-center gap-1">
@@ -244,7 +287,9 @@ export function BOM() {
                 <div className="text-2xl font-bold text-orange-600">
                   {bomSummary.categories}
                 </div>
-                <div className="text-sm text-orange-500">Component Categories</div>
+                <div className="text-sm text-orange-500">
+                  Component Categories
+                </div>
               </div>
             </div>
           </CardContent>
@@ -257,8 +302,12 @@ export function BOM() {
                 <BuildingOffice2Icon className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-2xl font-bold text-purple-600">{bomSummary.locations}</div>
-                <div className="text-sm text-purple-500">Installation Locations</div>
+                <div className="text-2xl font-bold text-purple-600">
+                  {bomSummary.locations}
+                </div>
+                <div className="text-sm text-purple-500">
+                  Installation Locations
+                </div>
               </div>
             </div>
           </CardContent>
@@ -327,19 +376,24 @@ export function BOM() {
               <CardContent className="space-y-4">
                 <div className="space-y-3">
                   {Object.entries(categoryBreakdown)
-                    .sort(([,a], [,b]) => b.totalCost - a.totalCost)
+                    .sort(([, a], [, b]) => b.totalCost - a.totalCost)
                     .slice(0, 5)
                     .map(([category, data]) => {
-                      const percentage = (data.totalCost / bomSummary.totalCost * 100);
+                      const percentage =
+                        (data.totalCost / bomSummary.totalCost) * 100;
                       return (
                         <div key={category} className="space-y-1">
                           <div className="flex justify-between text-sm">
-                            <span>{categoryNames[category as BOMCategory]}</span>
-                            <span className="font-semibold">${data.totalCost.toLocaleString()}</span>
+                            <span>
+                              {categoryNames[category as BOMCategory]}
+                            </span>
+                            <span className="font-semibold">
+                              ${data.totalCost.toLocaleString()}
+                            </span>
                           </div>
                           <div className="w-full bg-gray-200 rounded-full h-1.5">
-                            <div 
-                              className="bg-blue-500 h-1.5 rounded-full" 
+                            <div
+                              className="bg-blue-500 h-1.5 rounded-full"
                               style={{ width: `${percentage}%` }}
                             />
                           </div>
@@ -376,27 +430,37 @@ export function BOM() {
                       />
                     </div>
                   </div>
-                  
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+
+                  <Select
+                    value={selectedCategory}
+                    onValueChange={setSelectedCategory}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Category" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Categories</SelectItem>
                       {Object.entries(categoryNames).map(([key, name]) => (
-                        <SelectItem key={key} value={key}>{name}</SelectItem>
+                        <SelectItem key={key} value={key}>
+                          {name}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
 
-                  <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                  <Select
+                    value={selectedLocation}
+                    onValueChange={setSelectedLocation}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Location" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Locations</SelectItem>
-                      {locations.map(location => (
-                        <SelectItem key={location} value={location}>{location}</SelectItem>
+                      {locations.map((location) => (
+                        <SelectItem key={location} value={location}>
+                          {location}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -412,11 +476,16 @@ export function BOM() {
                     </Button>
                   </div>
                 </div>
-                
+
                 <div className="mt-3 flex items-center gap-4 text-sm text-gray-600">
-                  <span>Showing {filteredSummary.totalItems} of {bomSummary.totalItems} items</span>
+                  <span>
+                    Showing {filteredSummary.totalItems} of{" "}
+                    {bomSummary.totalItems} items
+                  </span>
                   <span>•</span>
-                  <span>Total: ${filteredSummary.totalCost.toLocaleString()}</span>
+                  <span>
+                    Total: ${filteredSummary.totalCost.toLocaleString()}
+                  </span>
                 </div>
               </div>
 
@@ -426,52 +495,54 @@ export function BOM() {
                   <table className="w-full">
                     <thead className="bg-gradient-to-r from-slate-700 to-slate-600 text-white">
                       <tr>
-                        <th 
+                        <th
                           className="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('itemNumber')}
+                          onClick={() => handleSort("itemNumber")}
                         >
                           Item #
                         </th>
-                        <th 
+                        <th
                           className="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('description')}
+                          onClick={() => handleSort("description")}
                         >
                           Component Description
                         </th>
-                        <th 
+                        <th
                           className="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('specification')}
+                          onClick={() => handleSort("specification")}
                         >
                           Specification
                         </th>
-                        <th 
+                        <th
                           className="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('category')}
+                          onClick={() => handleSort("category")}
                         >
                           Category
                         </th>
-                        <th 
+                        <th
                           className="px-4 py-3 text-center font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('quantity')}
+                          onClick={() => handleSort("quantity")}
                         >
                           Qty
                         </th>
-                        <th className="px-4 py-3 text-center font-semibold">Unit</th>
-                        <th 
+                        <th className="px-4 py-3 text-center font-semibold">
+                          Unit
+                        </th>
+                        <th
                           className="px-4 py-3 text-right font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('unitCost')}
+                          onClick={() => handleSort("unitCost")}
                         >
                           Unit Cost
                         </th>
-                        <th 
+                        <th
                           className="px-4 py-3 text-right font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('totalCost')}
+                          onClick={() => handleSort("totalCost")}
                         >
                           Total Cost
                         </th>
-                        <th 
+                        <th
                           className="px-4 py-3 text-left font-semibold cursor-pointer hover:bg-slate-600"
-                          onClick={() => handleSort('location')}
+                          onClick={() => handleSort("location")}
                         >
                           Location
                         </th>
@@ -483,12 +554,18 @@ export function BOM() {
                           key={item.id}
                           className="hover:bg-slate-50 transition-colors"
                         >
-                          <td className="px-4 py-3 font-mono text-sm">{item.itemNumber}</td>
+                          <td className="px-4 py-3 font-mono text-sm">
+                            {item.itemNumber}
+                          </td>
                           <td className="px-4 py-3">
                             <div>
-                              <div className="font-medium text-slate-800">{item.description}</div>
+                              <div className="font-medium text-slate-800">
+                                {item.description}
+                              </div>
                               {item.arabicDescription && (
-                                <div className="text-sm text-slate-500 mt-1">{item.arabicDescription}</div>
+                                <div className="text-sm text-slate-500 mt-1">
+                                  {item.arabicDescription}
+                                </div>
                               )}
                             </div>
                           </td>
@@ -496,7 +573,9 @@ export function BOM() {
                             <div className="max-w-xs">
                               {item.specification}
                               {item.partNumber && (
-                                <div className="text-xs text-blue-600 mt-1">PN: {item.partNumber}</div>
+                                <div className="text-xs text-blue-600 mt-1">
+                                  PN: {item.partNumber}
+                                </div>
                               )}
                             </div>
                           </td>
@@ -505,24 +584,39 @@ export function BOM() {
                               {categoryNames[item.category] || item.category}
                             </Badge>
                             {item.subCategory && (
-                              <div className="text-xs text-slate-500 mt-1">{item.subCategory}</div>
+                              <div className="text-xs text-slate-500 mt-1">
+                                {item.subCategory}
+                              </div>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-center font-medium">{item.quantity}</td>
-                          <td className="px-4 py-3 text-center text-slate-600">{item.unit}</td>
+                          <td className="px-4 py-3 text-center font-medium">
+                            {item.quantity}
+                          </td>
+                          <td className="px-4 py-3 text-center text-slate-600">
+                            {item.unit}
+                          </td>
                           <td className="px-4 py-3 text-right font-medium">
-                            {item.unitCost ? `$${item.unitCost.toLocaleString()}` : 'TBD'}
+                            {item.unitCost
+                              ? `$${item.unitCost.toLocaleString()}`
+                              : "TBD"}
                           </td>
                           <td className="px-4 py-3 text-right font-bold text-green-600">
-                            {item.totalCost ? `$${item.totalCost.toLocaleString()}` : 'TBD'}
+                            {item.totalCost
+                              ? `$${item.totalCost.toLocaleString()}`
+                              : "TBD"}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-600">{item.location}</td>
+                          <td className="px-4 py-3 text-sm text-slate-600">
+                            {item.location}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot className="bg-gradient-to-r from-slate-100 to-gray-100">
                       <tr>
-                        <td colSpan={7} className="px-4 py-3 text-right font-bold text-slate-800">
+                        <td
+                          colSpan={7}
+                          className="px-4 py-3 text-right font-bold text-slate-800"
+                        >
                           Filtered Total:
                         </td>
                         <td className="px-4 py-3 text-right font-bold text-2xl text-green-600">
@@ -542,7 +636,7 @@ export function BOM() {
         <TabsContent value="categories" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {Object.entries(categoryBreakdown)
-              .sort(([,a], [,b]) => b.totalCost - a.totalCost)
+              .sort(([, a], [, b]) => b.totalCost - a.totalCost)
               .map(([category, data]) => (
                 <CategoryCard key={category} category={category} data={data} />
               ))}
@@ -552,11 +646,19 @@ export function BOM() {
         {/* Locations Tab */}
         <TabsContent value="locations" className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {locations.map(location => {
-              const locationItems = hvacSystemBOM.filter(item => item.location === location);
-              const locationCost = locationItems.reduce((sum, item) => sum + (item.totalCost || 0), 0);
-              const locationQuantity = locationItems.reduce((sum, item) => sum + item.quantity, 0);
-              
+            {locations.map((location) => {
+              const locationItems = hvacSystemBOM.filter(
+                (item) => item.location === location,
+              );
+              const locationCost = locationItems.reduce(
+                (sum, item) => sum + (item.totalCost || 0),
+                0,
+              );
+              const locationQuantity = locationItems.reduce(
+                (sum, item) => sum + item.quantity,
+                0,
+              );
+
               return (
                 <Card key={location}>
                   <CardHeader>
@@ -568,24 +670,37 @@ export function BOM() {
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-3 gap-4 text-center">
                       <div>
-                        <div className="text-2xl font-bold text-blue-600">{locationItems.length}</div>
+                        <div className="text-2xl font-bold text-blue-600">
+                          {locationItems.length}
+                        </div>
                         <div className="text-sm text-gray-500">Items</div>
                       </div>
                       <div>
-                        <div className="text-2xl font-bold text-purple-600">{locationQuantity}</div>
+                        <div className="text-2xl font-bold text-purple-600">
+                          {locationQuantity}
+                        </div>
                         <div className="text-sm text-gray-500">Quantity</div>
                       </div>
                       <div>
-                        <div className="text-2xl font-bold text-green-600">${locationCost.toLocaleString()}</div>
+                        <div className="text-2xl font-bold text-green-600">
+                          ${locationCost.toLocaleString()}
+                        </div>
                         <div className="text-sm text-gray-500">Cost</div>
                       </div>
                     </div>
                     <Separator />
                     <div className="space-y-2 max-h-32 overflow-y-auto">
-                      {locationItems.slice(0, 5).map(item => (
-                        <div key={item.id} className="flex justify-between text-sm">
-                          <span className="text-gray-600 truncate">{item.description}</span>
-                          <span className="font-medium">{item.quantity} {item.unit}</span>
+                      {locationItems.slice(0, 5).map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex justify-between text-sm"
+                        >
+                          <span className="text-gray-600 truncate">
+                            {item.description}
+                          </span>
+                          <span className="font-medium">
+                            {item.quantity} {item.unit}
+                          </span>
                         </div>
                       ))}
                       {locationItems.length > 5 && (
@@ -609,13 +724,16 @@ export function BOM() {
             <span className="text-sm font-medium text-slate-600">
               Technical Documentation Complete
             </span>
-            <span className="text-sm text-slate-500">Drawing Set: 10368-AC System Building (1-20)</span>
+            <span className="text-sm text-slate-500">
+              Drawing Set: 10368-AC System Building (1-20)
+            </span>
           </div>
           <div className="w-full bg-slate-200 rounded-full h-2">
             <div className="bg-gradient-to-r from-indigo-500 to-purple-500 h-2 rounded-full w-full transition-all duration-500"></div>
           </div>
           <div className="mt-3 text-xs text-slate-500 text-center">
-            Enhanced BOM with technical drawings integration • Ready for procurement and installation
+            Enhanced BOM with technical drawings integration • Ready for
+            procurement and installation
           </div>
         </CardContent>
       </Card>

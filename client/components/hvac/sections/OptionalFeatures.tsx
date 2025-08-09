@@ -1,6 +1,11 @@
 import React from "react";
 import { Block } from "../shared/Block";
-import { SparklesIcon, ArrowsRightLeftIcon, CloudIcon, CloudArrowDownIcon } from "@heroicons/react/24/outline";
+import {
+  SparklesIcon,
+  ArrowsRightLeftIcon,
+  CloudIcon,
+  CloudArrowDownIcon,
+} from "@heroicons/react/24/outline";
 import { useHVAC } from "../../../context/HVACContext";
 
 export function OptionalFeatures() {
@@ -13,7 +18,7 @@ export function OptionalFeatures() {
       description: "Energy recovery and heat transfer optimization systems",
       icon: ArrowsRightLeftIcon,
       color: "from-orange-500 to-red-500",
-      benefits: ["Energy Recovery", "Efficiency Improvement", "Cost Savings"]
+      benefits: ["Energy Recovery", "Efficiency Improvement", "Cost Savings"],
     },
     {
       id: "humidifier",
@@ -21,7 +26,7 @@ export function OptionalFeatures() {
       description: "Moisture control and air quality enhancement systems",
       icon: CloudIcon,
       color: "from-blue-500 to-cyan-500",
-      benefits: ["Comfort Enhancement", "Air Quality", "Health Benefits"]
+      benefits: ["Comfort Enhancement", "Air Quality", "Health Benefits"],
     },
     {
       id: "dehumidifier",
@@ -29,8 +34,8 @@ export function OptionalFeatures() {
       description: "Advanced moisture removal with chiller integration",
       icon: CloudArrowDownIcon,
       color: "from-pink-500 to-rose-500",
-      benefits: ["Humidity Control", "Mold Prevention", "Energy Efficient"]
-    }
+      benefits: ["Humidity Control", "Mold Prevention", "Energy Efficient"],
+    },
   ];
 
   const navigateToFeature = (featureId: string) => {
@@ -45,7 +50,9 @@ export function OptionalFeatures() {
             <SparklesIcon className="w-8 h-8 text-white" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold text-gray-900">Optional Features</h1>
+            <h1 className="text-4xl font-bold text-gray-900">
+              Optional Features
+            </h1>
             <p className="text-lg text-gray-600 mt-2">
               Advanced HVAC components for enhanced performance and efficiency
             </p>
@@ -67,28 +74,37 @@ export function OptionalFeatures() {
                 className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 hover:border-gray-300 cursor-pointer transform hover:scale-105"
                 onClick={() => navigateToFeature(feature.id)}
               >
-                <div className={`h-32 bg-gradient-to-r ${feature.color} flex items-center justify-center`}>
+                <div
+                  className={`h-32 bg-gradient-to-r ${feature.color} flex items-center justify-center`}
+                >
                   <Icon className="w-16 h-16 text-white" />
                 </div>
-                
+
                 <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.name}</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">
+                    {feature.name}
+                  </h3>
                   <p className="text-gray-600 mb-4 text-sm leading-relaxed">
                     {feature.description}
                   </p>
-                  
+
                   <div className="space-y-2">
-                    <h4 className="text-sm font-semibold text-gray-700">Key Benefits:</h4>
+                    <h4 className="text-sm font-semibold text-gray-700">
+                      Key Benefits:
+                    </h4>
                     <ul className="space-y-1">
                       {feature.benefits.map((benefit, index) => (
-                        <li key={index} className="text-xs text-gray-600 flex items-center gap-2">
+                        <li
+                          key={index}
+                          className="text-xs text-gray-600 flex items-center gap-2"
+                        >
                           <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
                           {benefit}
                         </li>
                       ))}
                     </ul>
                   </div>
-                  
+
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -105,13 +121,12 @@ export function OptionalFeatures() {
         </div>
       </Block>
 
-      <Block
-        title="Integration Benefits"
-        gradient="from-blue-50 to-cyan-50"
-      >
+      <Block title="Integration Benefits" gradient="from-blue-50 to-cyan-50">
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-white rounded-lg p-6 shadow-sm">
-            <h3 className="text-lg font-bold text-gray-900 mb-3">System Integration</h3>
+            <h3 className="text-lg font-bold text-gray-900 mb-3">
+              System Integration
+            </h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
                 <div className="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
@@ -127,9 +142,11 @@ export function OptionalFeatures() {
               </li>
             </ul>
           </div>
-          
+
           <div className="bg-white rounded-lg p-6 shadow-sm">
-            <h3 className="text-lg font-bold text-gray-900 mb-3">Cost Effectiveness</h3>
+            <h3 className="text-lg font-bold text-gray-900 mb-3">
+              Cost Effectiveness
+            </h3>
             <ul className="space-y-2 text-sm text-gray-600">
               <li className="flex items-start gap-2">
                 <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>

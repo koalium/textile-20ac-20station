@@ -32,7 +32,7 @@ import {
   CubeTransparentIcon,
   ClipboardDocumentListIcon,
   DocumentPlusIcon,
-  TableCellsIcon
+  TableCellsIcon,
 } from "@heroicons/react/24/outline";
 
 interface MenuItem {
@@ -74,8 +74,8 @@ const menuItems: MenuItem[] = [
         icon: BuildingOfficeIcon,
         label: "Building Dimension",
         color: "from-green-500 to-emerald-500",
-      }
-    ]
+      },
+    ],
   },
   {
     id: "airflow-calculation",
@@ -155,8 +155,8 @@ const menuItems: MenuItem[] = [
         icon: TableCellsIcon,
         label: "Additional Features",
         color: "from-violet-500 to-purple-500",
-      }
-    ]
+      },
+    ],
   },
   // Plan & Drawing (Parent Section)
   {
@@ -182,8 +182,8 @@ const menuItems: MenuItem[] = [
         icon: CubeTransparentIcon,
         label: "3D View",
         color: "from-purple-500 to-blue-500",
-      }
-    ]
+      },
+    ],
   },
   // Cost Estimation (Parent Section)
   {
@@ -221,8 +221,8 @@ const menuItems: MenuItem[] = [
         icon: DocumentPlusIcon,
         label: "MR Creator",
         color: "from-blue-500 to-indigo-500",
-      }
-    ]
+      },
+    ],
   },
   // Report (Parent Section) - Now includes Energy Analysis
   {
@@ -242,8 +242,8 @@ const menuItems: MenuItem[] = [
         icon: BoltIcon,
         label: "Energy Analysis",
         color: "from-yellow-500 to-orange-500",
-      }
-    ]
+      },
+    ],
   },
   {
     id: "file-database",
@@ -293,7 +293,7 @@ export function SidebarNew() {
         className={`
           w-full flex items-center p-3 rounded-xl transition-all duration-300 group
           relative overflow-hidden
-          ${isChild ? 'py-2 text-sm ml-6' : ''}
+          ${isChild ? "py-2 text-sm ml-6" : ""}
           ${
             isActive
               ? `bg-gradient-to-r ${item.color} text-white shadow-lg shadow-blue-500/25
@@ -316,7 +316,7 @@ export function SidebarNew() {
           className={`
           relative z-10 w-6 h-6 flex-shrink-0 transition-all duration-300
           ${isActive ? "text-white drop-shadow-lg" : "group-hover:scale-110"}
-          ${isChild ? 'w-5 h-5' : ''}
+          ${isChild ? "w-5 h-5" : ""}
         `}
         >
           <Icon className="w-full h-full" />
@@ -365,7 +365,8 @@ export function SidebarNew() {
       <div className="ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
         {state.savedDesigns.map((design, designIndex) => {
           const isActiveDesign = state.activeDesignId === design.id;
-          const designActive = state.activeSection === "ac-station" && isActiveDesign;
+          const designActive =
+            state.activeSection === "ac-station" && isActiveDesign;
 
           return (
             <div
@@ -434,7 +435,8 @@ export function SidebarNew() {
     const isACStation = item.id === "ac-station";
     const hasDesigns = isACStation && state.savedDesigns.length > 0;
     const hasChildren = item.children && item.children.length > 0;
-    const isChildExpanded = hasChildren && state.expandedSections.includes(item.id);
+    const isChildExpanded =
+      hasChildren && state.expandedSections.includes(item.id);
 
     return (
       <li

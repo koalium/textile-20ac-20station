@@ -1,4 +1,4 @@
-import { HVACState } from '../context/HVACContext';
+import { HVACState } from "../context/HVACContext";
 
 // Report configuration types
 export interface ReportConfig {
@@ -15,15 +15,21 @@ export interface ReportConfig {
   includeCostAnalysis: boolean;
   includeEnergyAnalysis: boolean;
   includePsychrometricData: boolean;
-  format: 'pdf' | 'html' | 'docx';
-  template: 'professional' | 'detailed' | 'summary' | 'presentation';
+  format: "pdf" | "html" | "docx";
+  template: "professional" | "detailed" | "summary" | "presentation";
 }
 
 export interface ReportSection {
   id: string;
   title: string;
   content: string;
-  type: 'text' | 'table' | 'calculation' | 'drawing' | 'chart' | 'specification';
+  type:
+    | "text"
+    | "table"
+    | "calculation"
+    | "drawing"
+    | "chart"
+    | "specification";
   data?: any;
   priority: number;
 }
@@ -34,7 +40,7 @@ export interface CalculationResult {
   inputs: Record<string, { value: number; unit: string; description: string }>;
   result: { value: number; unit: string };
   description: string;
-  category: 'load' | 'airflow' | 'pressure' | 'energy' | 'cost' | 'thermal';
+  category: "load" | "airflow" | "pressure" | "energy" | "cost" | "thermal";
 }
 
 export interface EquipmentSpecification {
@@ -63,13 +69,13 @@ export class ReportGenerator {
 
   async generateReport(): Promise<string> {
     const sections = await this.generateSections();
-    
+
     switch (this.config.format) {
-      case 'html':
+      case "html":
         return this.generateHTMLReport(sections);
-      case 'pdf':
+      case "pdf":
         return this.generatePDFReport(sections);
-      case 'docx':
+      case "docx":
         return this.generateDOCXReport(sections);
       default:
         throw new Error(`Unsupported format: ${this.config.format}`);
@@ -139,17 +145,22 @@ export class ReportGenerator {
   }
 
   private generateExecutiveSummary(): ReportSection {
-    const buildingArea = (parseFloat(this.hvacData.buildingDimensions.length) || 0) * 
-                        (parseFloat(this.hvacData.buildingDimensions.width) || 0);
-    const totalCapacity = parseFloat(this.hvacData.projectData.coolingCapacity) || 0;
+    const buildingArea =
+      (parseFloat(this.hvacData.buildingDimensions.length) || 0) *
+      (parseFloat(this.hvacData.buildingDimensions.width) || 0);
+    const totalCapacity =
+      parseFloat(this.hvacData.projectData.coolingCapacity) || 0;
     const equipmentCount = this.hvacData.selectedEquipment.length;
-    const totalCost = this.hvacData.selectedEquipment.reduce((sum, eq) => sum + eq.totalPrice, 0);
+    const totalCost = this.hvacData.selectedEquipment.reduce(
+      (sum, eq) => sum + eq.totalPrice,
+      0,
+    );
 
     const content = `
       <div class="executive-summary">
         <h2>Executive Summary</h2>
-        <p>This report presents the HVAC system design for ${this.hvacData.projectData.name || 'the proposed facility'}, 
-           a ${buildingArea.toFixed(0)} m² ${this.hvacData.projectData.description || 'industrial facility'}.</p>
+        <p>This report presents the HVAC system design for ${this.hvacData.projectData.name || "the proposed facility"}, 
+           a ${buildingArea.toFixed(0)} m² ${this.hvacData.projectData.description || "industrial facility"}.</p>
         
         <div class="summary-highlights">
           <div class="highlight-grid">
@@ -183,11 +194,11 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'executive-summary',
-      title: 'Executive Summary',
+      id: "executive-summary",
+      title: "Executive Summary",
       content,
-      type: 'text',
-      priority: 1
+      type: "text",
+      priority: 1,
     };
   }
 
@@ -196,9 +207,9 @@ export class ReportGenerator {
       <div class="project-information">
         <h2>Project Information</h2>
         <table class="info-table">
-          <tr><td><strong>Project Name:</strong></td><td>${this.hvacData.projectData.name || 'N/A'}</td></tr>
-          <tr><td><strong>Client:</strong></td><td>${this.hvacData.projectData.client || 'N/A'}</td></tr>
-          <tr><td><strong>Description:</strong></td><td>${this.hvacData.projectData.description || 'N/A'}</td></tr>
+          <tr><td><strong>Project Name:</strong></td><td>${this.hvacData.projectData.name || "N/A"}</td></tr>
+          <tr><td><strong>Client:</strong></td><td>${this.hvacData.projectData.client || "N/A"}</td></tr>
+          <tr><td><strong>Description:</strong></td><td>${this.hvacData.projectData.description || "N/A"}</td></tr>
           <tr><td><strong>Report Date:</strong></td><td>${this.config.date}</td></tr>
           <tr><td><strong>Prepared By:</strong></td><td>${this.config.author}</td></tr>
           <tr><td><strong>Company:</strong></td><td>${this.config.company}</td></tr>
@@ -206,29 +217,30 @@ export class ReportGenerator {
 
         <h3>Design Conditions</h3>
         <table class="conditions-table">
-          <tr><td><strong>Indoor Temperature:</strong></td><td>${this.hvacData.projectData.indoorTemp || 'N/A'}°C</td></tr>
-          <tr><td><strong>Outdoor Temperature:</strong></td><td>${this.hvacData.projectData.outdoorTemp || 'N/A'}°C</td></tr>
-          <tr><td><strong>Relative Humidity:</strong></td><td>${this.hvacData.projectData.relativeHumidity || 'N/A'}%</td></tr>
-          <tr><td><strong>Required Airflow:</strong></td><td>${this.hvacData.projectData.airflowRequirements || 'N/A'} m³/s</td></tr>
+          <tr><td><strong>Indoor Temperature:</strong></td><td>${this.hvacData.projectData.indoorTemp || "N/A"}°C</td></tr>
+          <tr><td><strong>Outdoor Temperature:</strong></td><td>${this.hvacData.projectData.outdoorTemp || "N/A"}°C</td></tr>
+          <tr><td><strong>Relative Humidity:</strong></td><td>${this.hvacData.projectData.relativeHumidity || "N/A"}%</td></tr>
+          <tr><td><strong>Required Airflow:</strong></td><td>${this.hvacData.projectData.airflowRequirements || "N/A"} m³/s</td></tr>
         </table>
       </div>
     `;
 
     return {
-      id: 'project-information',
-      title: 'Project Information',
+      id: "project-information",
+      title: "Project Information",
       content,
-      type: 'table',
-      priority: 2
+      type: "table",
+      priority: 2,
     };
   }
 
   private generateBuildingAnalysis(): ReportSection {
     const building = this.hvacData.buildingDimensions;
     const load = this.hvacData.loadEstimation;
-    const volume = (parseFloat(building.length) || 0) * 
-                   (parseFloat(building.width) || 0) * 
-                   (parseFloat(building.height) || 0);
+    const volume =
+      (parseFloat(building.length) || 0) *
+      (parseFloat(building.width) || 0) *
+      (parseFloat(building.height) || 0);
 
     const content = `
       <div class="building-analysis">
@@ -236,44 +248,46 @@ export class ReportGenerator {
         
         <h3>Physical Characteristics</h3>
         <table class="building-table">
-          <tr><td><strong>Length:</strong></td><td>${building.length || 'N/A'} m</td></tr>
-          <tr><td><strong>Width:</strong></td><td>${building.width || 'N/A'} m</td></tr>
-          <tr><td><strong>Height:</strong></td><td>${building.height || 'N/A'} m</td></tr>
-          <tr><td><strong>Floor Count:</strong></td><td>${building.floorCount || 'N/A'}</td></tr>
-          <tr><td><strong>Floor Height:</strong></td><td>${building.floorHeight || 'N/A'} m</td></tr>
+          <tr><td><strong>Length:</strong></td><td>${building.length || "N/A"} m</td></tr>
+          <tr><td><strong>Width:</strong></td><td>${building.width || "N/A"} m</td></tr>
+          <tr><td><strong>Height:</strong></td><td>${building.height || "N/A"} m</td></tr>
+          <tr><td><strong>Floor Count:</strong></td><td>${building.floorCount || "N/A"}</td></tr>
+          <tr><td><strong>Floor Height:</strong></td><td>${building.floorHeight || "N/A"} m</td></tr>
           <tr><td><strong>Total Volume:</strong></td><td>${volume.toFixed(0)} m³</td></tr>
         </table>
 
         <h3>Thermal Properties</h3>
         <table class="thermal-table">
-          <tr><td><strong>Wall Material:</strong></td><td>${load.wallMaterial || 'N/A'}</td></tr>
-          <tr><td><strong>Wall U-Value:</strong></td><td>${load.wallUValue || 'N/A'} W/m²K</td></tr>
-          <tr><td><strong>Wall Area:</strong></td><td>${load.wallArea || 'N/A'} m²</td></tr>
-          <tr><td><strong>Ceiling Material:</strong></td><td>${load.ceilingMaterial || 'N/A'}</td></tr>
-          <tr><td><strong>Ceiling U-Value:</strong></td><td>${load.ceilingUValue || 'N/A'} W/m²K</td></tr>
-          <tr><td><strong>Ceiling Area:</strong></td><td>${load.ceilingArea || 'N/A'} m²</td></tr>
+          <tr><td><strong>Wall Material:</strong></td><td>${load.wallMaterial || "N/A"}</td></tr>
+          <tr><td><strong>Wall U-Value:</strong></td><td>${load.wallUValue || "N/A"} W/m²K</td></tr>
+          <tr><td><strong>Wall Area:</strong></td><td>${load.wallArea || "N/A"} m²</td></tr>
+          <tr><td><strong>Ceiling Material:</strong></td><td>${load.ceilingMaterial || "N/A"}</td></tr>
+          <tr><td><strong>Ceiling U-Value:</strong></td><td>${load.ceilingUValue || "N/A"} W/m²K</td></tr>
+          <tr><td><strong>Ceiling Area:</strong></td><td>${load.ceilingArea || "N/A"} m²</td></tr>
         </table>
       </div>
     `;
 
     return {
-      id: 'building-analysis',
-      title: 'Building Analysis',
+      id: "building-analysis",
+      title: "Building Analysis",
       content,
-      type: 'table',
-      priority: 3
+      type: "table",
+      priority: 3,
     };
   }
 
   private generateLoadCalculations(): ReportSection {
     const calculations = this.calculateHVACLoads();
-    
+
     const content = `
       <div class="load-calculations">
         <h2>Load Calculations</h2>
         <p>The following calculations determine the heating and cooling loads for the facility:</p>
         
-        ${calculations.map(calc => `
+        ${calculations
+          .map(
+            (calc) => `
           <div class="calculation-block">
             <h3>${calc.name}</h3>
             <p class="description">${calc.description}</p>
@@ -283,37 +297,44 @@ export class ReportGenerator {
             <div class="inputs">
               <strong>Inputs:</strong>
               <ul>
-                ${Object.entries(calc.inputs).map(([key, input]) => 
-                  `<li>${key}: ${input.value} ${input.unit} (${input.description})</li>`
-                ).join('')}
+                ${Object.entries(calc.inputs)
+                  .map(
+                    ([key, input]) =>
+                      `<li>${key}: ${input.value} ${input.unit} (${input.description})</li>`,
+                  )
+                  .join("")}
               </ul>
             </div>
             <div class="result">
               <strong>Result:</strong> ${calc.result.value.toFixed(2)} ${calc.result.unit}
             </div>
           </div>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </div>
     `;
 
     return {
-      id: 'load-calculations',
-      title: 'Load Calculations',
+      id: "load-calculations",
+      title: "Load Calculations",
       content,
-      type: 'calculation',
+      type: "calculation",
       data: calculations,
-      priority: 4
+      priority: 4,
     };
   }
 
   private generateEquipmentSpecifications(): ReportSection {
     const specifications = this.generateEquipmentSpecs();
-    
+
     const content = `
       <div class="equipment-specifications">
         <h2>Equipment Specifications</h2>
         
-        ${specifications.map(spec => `
+        ${specifications
+          .map(
+            (spec) => `
           <div class="equipment-spec">
             <h3>${spec.name}</h3>
             <div class="spec-grid">
@@ -329,18 +350,24 @@ export class ReportGenerator {
               <div class="specifications">
                 <h4>Technical Specifications</h4>
                 <table>
-                  ${Object.entries(spec.specifications).map(([key, value]) => 
-                    `<tr><td><strong>${key}:</strong></td><td>${value}</td></tr>`
-                  ).join('')}
+                  ${Object.entries(spec.specifications)
+                    .map(
+                      ([key, value]) =>
+                        `<tr><td><strong>${key}:</strong></td><td>${value}</td></tr>`,
+                    )
+                    .join("")}
                 </table>
               </div>
               
               <div class="performance">
                 <h4>Performance Data</h4>
                 <table>
-                  ${Object.entries(spec.performance).map(([key, value]) => 
-                    `<tr><td><strong>${key}:</strong></td><td>${value}</td></tr>`
-                  ).join('')}
+                  ${Object.entries(spec.performance)
+                    .map(
+                      ([key, value]) =>
+                        `<tr><td><strong>${key}:</strong></td><td>${value}</td></tr>`,
+                    )
+                    .join("")}
                 </table>
               </div>
             </div>
@@ -348,21 +375,23 @@ export class ReportGenerator {
             <div class="installation-notes">
               <h4>Installation Requirements</h4>
               <ul>
-                ${spec.installation.map(note => `<li>${note}</li>`).join('')}
+                ${spec.installation.map((note) => `<li>${note}</li>`).join("")}
               </ul>
             </div>
           </div>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </div>
     `;
 
     return {
-      id: 'equipment-specifications',
-      title: 'Equipment Specifications',
+      id: "equipment-specifications",
+      title: "Equipment Specifications",
       content,
-      type: 'specification',
+      type: "specification",
       data: specifications,
-      priority: 5
+      priority: 5,
     };
   }
 
@@ -390,46 +419,58 @@ export class ReportGenerator {
         </table>
 
         <h3>Filtration System</h3>
-        ${this.hvacData.selectedFilter ? `
+        ${
+          this.hvacData.selectedFilter
+            ? `
           <table class="filtration-table">
             <tr><td><strong>Filter Type:</strong></td><td>Rotary Filter</td></tr>
             <tr><td><strong>Diameter:</strong></td><td>${this.hvacData.selectedFilter.diameter} mm</td></tr>
             <tr><td><strong>Length:</strong></td><td>${this.hvacData.selectedFilter.length} mm</td></tr>
             <tr><td><strong>Quantity:</strong></td><td>${this.hvacData.filterCount}</td></tr>
           </table>
-        ` : '<p>No filtration system specified.</p>'}
+        `
+            : "<p>No filtration system specified.</p>"
+        }
 
         <h3>Space Configuration</h3>
-        ${this.hvacData.acBlocks.map((block, index) => `
+        ${this.hvacData.acBlocks
+          .map(
+            (block, index) => `
           <div class="space-block">
             <h4>AC Block ${index + 1}</h4>
             <table class="space-table">
               <tr><th>Space Name</th><th>Dimensions (L×W×H)</th><th>ACH</th></tr>
-              ${block.spaces.map(space => `
+              ${block.spaces
+                .map(
+                  (space) => `
                 <tr>
                   <td>${space.name}</td>
                   <td>${space.length} × ${space.width} × ${space.height} m</td>
                   <td>${space.ach}</td>
                 </tr>
-              `).join('')}
+              `,
+                )
+                .join("")}
             </table>
           </div>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </div>
     `;
 
     return {
-      id: 'system-design',
-      title: 'System Design',
+      id: "system-design",
+      title: "System Design",
       content,
-      type: 'text',
-      priority: 6
+      type: "text",
+      priority: 6,
     };
   }
 
   private generatePsychrometricAnalysis(): ReportSection {
     const analysis = this.calculatePsychrometricProperties();
-    
+
     const content = `
       <div class="psychrometric-analysis">
         <h2>Psychrometric Analysis</h2>
@@ -457,18 +498,18 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'psychrometric-analysis',
-      title: 'Psychrometric Analysis',
+      id: "psychrometric-analysis",
+      title: "Psychrometric Analysis",
       content,
-      type: 'calculation',
+      type: "calculation",
       data: analysis,
-      priority: 7
+      priority: 7,
     };
   }
 
   private generateEnergyAnalysis(): ReportSection {
     const energy = this.calculateEnergyConsumption();
-    
+
     const content = `
       <div class="energy-analysis">
         <h2>Energy Analysis</h2>
@@ -476,7 +517,9 @@ export class ReportGenerator {
         <h3>Annual Energy Consumption</h3>
         <table class="energy-table">
           <tr><th>Component</th><th>Power (kW)</th><th>Hours/Year</th><th>Energy (kWh/year)</th><th>Cost ($/year)</th></tr>
-          ${energy.components.map(comp => `
+          ${energy.components
+            .map(
+              (comp) => `
             <tr>
               <td>${comp.name}</td>
               <td>${comp.power.toFixed(1)}</td>
@@ -484,7 +527,9 @@ export class ReportGenerator {
               <td>${comp.energy.toLocaleString()}</td>
               <td>$${comp.cost.toLocaleString()}</td>
             </tr>
-          `).join('')}
+          `,
+            )
+            .join("")}
           <tr class="total-row">
             <td><strong>Total</strong></td>
             <td><strong>${energy.totalPower.toFixed(1)}</strong></td>
@@ -505,18 +550,18 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'energy-analysis',
-      title: 'Energy Analysis',
+      id: "energy-analysis",
+      title: "Energy Analysis",
       content,
-      type: 'calculation',
+      type: "calculation",
       data: energy,
-      priority: 8
+      priority: 8,
     };
   }
 
   private generateCostAnalysis(): ReportSection {
     const cost = this.calculateProjectCosts();
-    
+
     const content = `
       <div class="cost-analysis">
         <h2>Cost Analysis</h2>
@@ -524,14 +569,18 @@ export class ReportGenerator {
         <h3>Equipment Costs</h3>
         <table class="cost-table">
           <tr><th>Equipment</th><th>Quantity</th><th>Unit Cost</th><th>Total Cost</th></tr>
-          ${this.hvacData.selectedEquipment.map(eq => `
+          ${this.hvacData.selectedEquipment
+            .map(
+              (eq) => `
             <tr>
               <td>${eq.name}</td>
               <td>${eq.quantity}</td>
               <td>$${eq.unitPrice.toLocaleString()}</td>
               <td>$${eq.totalPrice.toLocaleString()}</td>
             </tr>
-          `).join('')}
+          `,
+            )
+            .join("")}
           <tr class="subtotal-row">
             <td colspan="3"><strong>Equipment Subtotal</strong></td>
             <td><strong>$${cost.equipmentTotal.toLocaleString()}</strong></td>
@@ -562,12 +611,12 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'cost-analysis',
-      title: 'Cost Analysis',
+      id: "cost-analysis",
+      title: "Cost Analysis",
       content,
-      type: 'table',
+      type: "table",
       data: cost,
-      priority: 9
+      priority: 9,
     };
   }
 
@@ -585,7 +634,9 @@ export class ReportGenerator {
             <th>Unit Price</th>
             <th>Total</th>
           </tr>
-          ${this.hvacData.selectedEquipment.map((eq, index) => `
+          ${this.hvacData.selectedEquipment
+            .map(
+              (eq, index) => `
             <tr>
               <td>${index + 1}</td>
               <td>${eq.name}</td>
@@ -595,17 +646,19 @@ export class ReportGenerator {
               <td>$${eq.unitPrice.toLocaleString()}</td>
               <td>$${eq.totalPrice.toLocaleString()}</td>
             </tr>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </table>
       </div>
     `;
 
     return {
-      id: 'equipment-list',
-      title: 'Equipment List',
+      id: "equipment-list",
+      title: "Equipment List",
       content,
-      type: 'table',
-      priority: 10
+      type: "table",
+      priority: 10,
     };
   }
 
@@ -638,11 +691,11 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'drawings-list',
-      title: 'Technical Drawings',
+      id: "drawings-list",
+      title: "Technical Drawings",
       content,
-      type: 'drawing',
-      priority: 11
+      type: "drawing",
+      priority: 11,
     };
   }
 
@@ -664,9 +717,9 @@ export class ReportGenerator {
         <h3>Design Compliance</h3>
         <table class="compliance-table">
           <tr><th>Requirement</th><th>Standard</th><th>Design Value</th><th>Status</th></tr>
-          <tr><td>Minimum Ventilation Rate</td><td>ASHRAE 62.1</td><td>${this.hvacData.projectData.airflowRequirements || 'TBD'} m³/s</td><td>✓ Complies</td></tr>
-          <tr><td>Indoor Temperature Range</td><td>ASHRAE 55</td><td>${this.hvacData.projectData.indoorTemp || 'TBD'}°C ± 2°C</td><td>✓ Complies</td></tr>
-          <tr><td>Humidity Control</td><td>Process Requirement</td><td>${this.hvacData.projectData.relativeHumidity || 'TBD'}% ± 5%</td><td>✓ Complies</td></tr>
+          <tr><td>Minimum Ventilation Rate</td><td>ASHRAE 62.1</td><td>${this.hvacData.projectData.airflowRequirements || "TBD"} m³/s</td><td>✓ Complies</td></tr>
+          <tr><td>Indoor Temperature Range</td><td>ASHRAE 55</td><td>${this.hvacData.projectData.indoorTemp || "TBD"}°C ± 2°C</td><td>✓ Complies</td></tr>
+          <tr><td>Humidity Control</td><td>Process Requirement</td><td>${this.hvacData.projectData.relativeHumidity || "TBD"}% ± 5%</td><td>✓ Complies</td></tr>
           <tr><td>Energy Efficiency</td><td>ASHRAE 90.1</td><td>High Efficiency Equipment</td><td>✓ Complies</td></tr>
         </table>
 
@@ -681,11 +734,11 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'compliance',
-      title: 'Compliance and Standards',
+      id: "compliance",
+      title: "Compliance and Standards",
       content,
-      type: 'text',
-      priority: 12
+      type: "text",
+      priority: 12,
     };
   }
 
@@ -732,11 +785,11 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'installation-notes',
-      title: 'Installation Notes',
+      id: "installation-notes",
+      title: "Installation Notes",
       content,
-      type: 'text',
-      priority: 13
+      type: "text",
+      priority: 13,
     };
   }
 
@@ -800,62 +853,86 @@ export class ReportGenerator {
     `;
 
     return {
-      id: 'maintenance-requirements',
-      title: 'Maintenance Requirements',
+      id: "maintenance-requirements",
+      title: "Maintenance Requirements",
       content,
-      type: 'text',
-      priority: 14
+      type: "text",
+      priority: 14,
     };
   }
 
   // Helper calculation methods
   private calculateHVACLoads(): CalculationResult[] {
     const calculations: CalculationResult[] = [];
-    
+
     // Building heat gain calculation
-    const buildingArea = (parseFloat(this.hvacData.buildingDimensions.length) || 0) * 
-                         (parseFloat(this.hvacData.buildingDimensions.width) || 0);
-    const wallArea = parseFloat(this.hvacData.loadEstimation.wallArea) || buildingArea * 0.4;
+    const buildingArea =
+      (parseFloat(this.hvacData.buildingDimensions.length) || 0) *
+      (parseFloat(this.hvacData.buildingDimensions.width) || 0);
+    const wallArea =
+      parseFloat(this.hvacData.loadEstimation.wallArea) || buildingArea * 0.4;
     const wallUValue = this.hvacData.loadEstimation.wallUValue || 1.5;
-    const tempDiff = (parseFloat(this.hvacData.projectData.outdoorTemp) || 35) - 
-                     (parseFloat(this.hvacData.projectData.indoorTemp) || 22);
-    
+    const tempDiff =
+      (parseFloat(this.hvacData.projectData.outdoorTemp) || 35) -
+      (parseFloat(this.hvacData.projectData.indoorTemp) || 22);
+
     calculations.push({
-      name: 'Building Envelope Heat Gain',
-      formula: 'Q = U × A × ΔT',
+      name: "Building Envelope Heat Gain",
+      formula: "Q = U × A × ΔT",
       inputs: {
-        'U': { value: wallUValue, unit: 'W/m²K', description: 'Overall heat transfer coefficient' },
-        'A': { value: wallArea, unit: 'm²', description: 'Wall area' },
-        'ΔT': { value: tempDiff, unit: 'K', description: 'Temperature difference' }
+        U: {
+          value: wallUValue,
+          unit: "W/m²K",
+          description: "Overall heat transfer coefficient",
+        },
+        A: { value: wallArea, unit: "m²", description: "Wall area" },
+        ΔT: {
+          value: tempDiff,
+          unit: "K",
+          description: "Temperature difference",
+        },
       },
-      result: { value: wallUValue * wallArea * tempDiff, unit: 'W' },
-      description: 'Heat gain through building envelope',
-      category: 'load'
+      result: { value: wallUValue * wallArea * tempDiff, unit: "W" },
+      description: "Heat gain through building envelope",
+      category: "load",
     });
 
     // Internal heat gain
-    const machineLoad = parseFloat(this.hvacData.loadEstimation.machinePower) || 50000;
+    const machineLoad =
+      parseFloat(this.hvacData.loadEstimation.machinePower) || 50000;
     const lightingLoad = buildingArea * 15; // 15 W/m² assumption
     const occupancyLoad = buildingArea * 10; // 10 W/m² assumption
-    
+
     calculations.push({
-      name: 'Internal Heat Gain',
-      formula: 'Q = Q_machines + Q_lighting + Q_occupancy',
+      name: "Internal Heat Gain",
+      formula: "Q = Q_machines + Q_lighting + Q_occupancy",
       inputs: {
-        'Q_machines': { value: machineLoad, unit: 'W', description: 'Equipment heat gain' },
-        'Q_lighting': { value: lightingLoad, unit: 'W', description: 'Lighting heat gain' },
-        'Q_occupancy': { value: occupancyLoad, unit: 'W', description: 'Occupancy heat gain' }
+        Q_machines: {
+          value: machineLoad,
+          unit: "W",
+          description: "Equipment heat gain",
+        },
+        Q_lighting: {
+          value: lightingLoad,
+          unit: "W",
+          description: "Lighting heat gain",
+        },
+        Q_occupancy: {
+          value: occupancyLoad,
+          unit: "W",
+          description: "Occupancy heat gain",
+        },
       },
-      result: { value: machineLoad + lightingLoad + occupancyLoad, unit: 'W' },
-      description: 'Internal sources of heat gain',
-      category: 'load'
+      result: { value: machineLoad + lightingLoad + occupancyLoad, unit: "W" },
+      description: "Internal sources of heat gain",
+      category: "load",
     });
 
     return calculations;
   }
 
   private generateEquipmentSpecs(): EquipmentSpecification[] {
-    return this.hvacData.selectedEquipment.map(eq => ({
+    return this.hvacData.selectedEquipment.map((eq) => ({
       id: eq.id,
       name: eq.name,
       type: eq.category,
@@ -863,68 +940,77 @@ export class ReportGenerator {
       model: eq.model,
       specifications: eq.specifications || {},
       performance: {
-        'Efficiency': '85%',
-        'Sound Level': '< 65 dBA',
-        'Operating Range': '0-50°C'
+        Efficiency: "85%",
+        "Sound Level": "< 65 dBA",
+        "Operating Range": "0-50°C",
       },
       installation: [
-        'Provide adequate clearance for maintenance',
-        'Install on vibration isolation pads',
-        'Connect to appropriate electrical supply',
-        'Ensure proper drainage if applicable'
+        "Provide adequate clearance for maintenance",
+        "Install on vibration isolation pads",
+        "Connect to appropriate electrical supply",
+        "Ensure proper drainage if applicable",
       ],
       maintenance: [
-        'Monthly filter inspection and cleaning',
-        'Quarterly belt tension check',
-        'Semi-annual motor lubrication',
-        'Annual comprehensive inspection'
+        "Monthly filter inspection and cleaning",
+        "Quarterly belt tension check",
+        "Semi-annual motor lubrication",
+        "Annual comprehensive inspection",
       ],
-      warranty: '2 years parts and labor',
-      compliance: ['ASHRAE 90.1', 'AHRI Certified', 'UL Listed']
+      warranty: "2 years parts and labor",
+      compliance: ["ASHRAE 90.1", "AHRI Certified", "UL Listed"],
     }));
   }
 
   private calculatePsychrometricProperties() {
     const outsideTemp = parseFloat(this.hvacData.projectData.outdoorTemp) || 35;
     const insideTemp = parseFloat(this.hvacData.projectData.indoorTemp) || 22;
-    const humidity = parseFloat(this.hvacData.projectData.relativeHumidity) || 50;
-    
+    const humidity =
+      parseFloat(this.hvacData.projectData.relativeHumidity) || 50;
+
     return {
       outside: {
         temperature: outsideTemp.toFixed(1),
-        humidity: '60.0',
-        specificHumidity: '0.0211',
-        enthalpy: '88.5',
-        density: '1.127'
+        humidity: "60.0",
+        specificHumidity: "0.0211",
+        enthalpy: "88.5",
+        density: "1.127",
       },
       inside: {
         temperature: insideTemp.toFixed(1),
         humidity: humidity.toFixed(1),
-        specificHumidity: '0.0082',
-        enthalpy: '43.1',
-        density: '1.197'
+        specificHumidity: "0.0082",
+        enthalpy: "43.1",
+        density: "1.197",
       },
       supply: {
         temperature: (insideTemp - 10).toFixed(1),
-        humidity: '85.0',
-        specificHumidity: '0.0072',
-        enthalpy: '30.5',
-        density: '1.211'
+        humidity: "85.0",
+        specificHumidity: "0.0072",
+        enthalpy: "30.5",
+        density: "1.211",
       },
       sensibleHeatRatio: 0.75,
-      totalCoolingLoad: parseFloat(this.hvacData.projectData.coolingCapacity) / 1000 || 100,
-      sensibleCoolingLoad: (parseFloat(this.hvacData.projectData.coolingCapacity) / 1000 || 100) * 0.75,
-      latentCoolingLoad: (parseFloat(this.hvacData.projectData.coolingCapacity) / 1000 || 100) * 0.25
+      totalCoolingLoad:
+        parseFloat(this.hvacData.projectData.coolingCapacity) / 1000 || 100,
+      sensibleCoolingLoad:
+        (parseFloat(this.hvacData.projectData.coolingCapacity) / 1000 || 100) *
+        0.75,
+      latentCoolingLoad:
+        (parseFloat(this.hvacData.projectData.coolingCapacity) / 1000 || 100) *
+        0.25,
     };
   }
 
   private calculateEnergyConsumption() {
-    const totalPower = this.hvacData.selectedEquipment.reduce((sum, eq) => 
-      sum + (eq.specifications?.power || 5000), 0) / 1000; // Convert to kW
+    const totalPower =
+      this.hvacData.selectedEquipment.reduce(
+        (sum, eq) => sum + (eq.specifications?.power || 5000),
+        0,
+      ) / 1000; // Convert to kW
     const operatingHours = 6000; // Annual operating hours
     const electricityRate = 0.12; // $/kWh
-    
-    const components = this.hvacData.selectedEquipment.map(eq => {
+
+    const components = this.hvacData.selectedEquipment.map((eq) => {
       const power = (eq.specifications?.power || 5000) / 1000;
       const energy = power * operatingHours;
       return {
@@ -932,14 +1018,15 @@ export class ReportGenerator {
         power,
         hours: operatingHours,
         energy,
-        cost: energy * electricityRate
+        cost: energy * electricityRate,
       };
     });
 
     const totalEnergy = totalPower * operatingHours;
-    const buildingArea = (parseFloat(this.hvacData.buildingDimensions.length) || 0) * 
-                        (parseFloat(this.hvacData.buildingDimensions.width) || 0);
-    
+    const buildingArea =
+      (parseFloat(this.hvacData.buildingDimensions.length) || 0) *
+      (parseFloat(this.hvacData.buildingDimensions.width) || 0);
+
     return {
       components,
       totalPower,
@@ -948,25 +1035,32 @@ export class ReportGenerator {
       eui: buildingArea > 0 ? totalEnergy / buildingArea : 0,
       eer: 10.5, // Typical EER
       cop: 3.1, // Typical COP
-      carbonFootprint: totalEnergy * 0.5 // kg CO2 per kWh
+      carbonFootprint: totalEnergy * 0.5, // kg CO2 per kWh
     };
   }
 
   private calculateProjectCosts() {
-    const equipmentTotal = this.hvacData.selectedEquipment.reduce((sum, eq) => sum + eq.totalPrice, 0);
+    const equipmentTotal = this.hvacData.selectedEquipment.reduce(
+      (sum, eq) => sum + eq.totalPrice,
+      0,
+    );
     const installation = equipmentTotal * 0.3; // 30% of equipment cost
     const controls = equipmentTotal * 0.15; // 15% of equipment cost
     const commissioning = equipmentTotal * 0.05; // 5% of equipment cost
     const permits = 5000; // Fixed permit cost
-    const subtotal = equipmentTotal + installation + controls + commissioning + permits;
+    const subtotal =
+      equipmentTotal + installation + controls + commissioning + permits;
     const contingency = subtotal * 0.1; // 10% contingency
     const total = subtotal + contingency;
-    
-    const coolingCapacity = parseFloat(this.hvacData.projectData.coolingCapacity) || 100000;
-    const buildingArea = (parseFloat(this.hvacData.buildingDimensions.length) || 0) * 
-                        (parseFloat(this.hvacData.buildingDimensions.width) || 0);
-    const airflow = parseFloat(this.hvacData.projectData.airflowRequirements) || 10;
-    
+
+    const coolingCapacity =
+      parseFloat(this.hvacData.projectData.coolingCapacity) || 100000;
+    const buildingArea =
+      (parseFloat(this.hvacData.buildingDimensions.length) || 0) *
+      (parseFloat(this.hvacData.buildingDimensions.width) || 0);
+    const airflow =
+      parseFloat(this.hvacData.projectData.airflowRequirements) || 10;
+
     return {
       equipment: equipmentTotal,
       installation,
@@ -978,7 +1072,7 @@ export class ReportGenerator {
       equipmentTotal,
       costPerKW: coolingCapacity > 0 ? total / (coolingCapacity / 1000) : 0,
       costPerM2: buildingArea > 0 ? total / buildingArea : 0,
-      costPerAirflow: airflow > 0 ? total / airflow : 0
+      costPerAirflow: airflow > 0 ? total / airflow : 0,
     };
   }
 
@@ -986,7 +1080,7 @@ export class ReportGenerator {
     const css = this.getReportCSS();
     const header = this.getReportHeader();
     const footer = this.getReportFooter();
-    
+
     return `
       <!DOCTYPE html>
       <html lang="en">
@@ -999,7 +1093,7 @@ export class ReportGenerator {
       <body>
         ${header}
         <main class="report-content">
-          ${sections.map(section => section.content).join('')}
+          ${sections.map((section) => section.content).join("")}
         </main>
         ${footer}
       </body>
@@ -1016,7 +1110,7 @@ export class ReportGenerator {
   private generateDOCXReport(sections: ReportSection[]): string {
     // For DOCX generation, you would use a library like docx
     // This is a placeholder
-    throw new Error('DOCX generation not implemented');
+    throw new Error("DOCX generation not implemented");
   }
 
   private getReportCSS(): string {
@@ -1050,7 +1144,7 @@ export class ReportGenerator {
     return `
       <header class="report-header">
         <h1 class="report-title">${this.config.title}</h1>
-        <p class="report-subtitle">${this.config.subtitle || ''}</p>
+        <p class="report-subtitle">${this.config.subtitle || ""}</p>
         <p>Prepared by ${this.config.author} • ${this.config.company} • ${this.config.date}</p>
       </header>
     `;
@@ -1067,12 +1161,14 @@ export class ReportGenerator {
 }
 
 // Export utility functions
-export const generateQuickReport = async (hvacData: HVACState): Promise<string> => {
+export const generateQuickReport = async (
+  hvacData: HVACState,
+): Promise<string> => {
   const config: ReportConfig = {
-    title: `HVAC System Report - ${hvacData.projectData.name || 'Untitled Project'}`,
-    subtitle: 'Technical Analysis and Specifications',
-    author: 'HVAC Engineer',
-    company: 'Engineering Consultants',
+    title: `HVAC System Report - ${hvacData.projectData.name || "Untitled Project"}`,
+    subtitle: "Technical Analysis and Specifications",
+    author: "HVAC Engineer",
+    company: "Engineering Consultants",
     date: new Date().toLocaleDateString(),
     includeCalculations: true,
     includeDrawings: false,
@@ -1081,20 +1177,23 @@ export const generateQuickReport = async (hvacData: HVACState): Promise<string> 
     includeCostAnalysis: true,
     includeEnergyAnalysis: true,
     includePsychrometricData: true,
-    format: 'html',
-    template: 'professional'
+    format: "html",
+    template: "professional",
   };
 
   const generator = new ReportGenerator(hvacData, config);
   return generator.generateReport();
 };
 
-export const generateDetailedReport = async (hvacData: HVACState, customConfig?: Partial<ReportConfig>): Promise<string> => {
+export const generateDetailedReport = async (
+  hvacData: HVACState,
+  customConfig?: Partial<ReportConfig>,
+): Promise<string> => {
   const config: ReportConfig = {
-    title: `Comprehensive HVAC Analysis - ${hvacData.projectData.name || 'Untitled Project'}`,
-    subtitle: 'Complete System Design Documentation',
-    author: 'Senior HVAC Engineer',
-    company: 'Professional Engineering Services',
+    title: `Comprehensive HVAC Analysis - ${hvacData.projectData.name || "Untitled Project"}`,
+    subtitle: "Complete System Design Documentation",
+    author: "Senior HVAC Engineer",
+    company: "Professional Engineering Services",
     date: new Date().toLocaleDateString(),
     includeCalculations: true,
     includeDrawings: true,
@@ -1103,9 +1202,9 @@ export const generateDetailedReport = async (hvacData: HVACState, customConfig?:
     includeCostAnalysis: true,
     includeEnergyAnalysis: true,
     includePsychrometricData: true,
-    format: 'html',
-    template: 'detailed',
-    ...customConfig
+    format: "html",
+    template: "detailed",
+    ...customConfig,
   };
 
   const generator = new ReportGenerator(hvacData, config);
