@@ -93,22 +93,22 @@ export function EquipmentSelection() {
     }
 
     // Apply category filter
-    if (filters.category) {
+    if (filters.category && filters.category !== "all-categories") {
       equipment = equipment.filter(eq => eq.category === filters.category);
     }
 
     // Apply subcategory filter
-    if (filters.subcategory) {
+    if (filters.subcategory && filters.subcategory !== "all-subcategories") {
       equipment = equipment.filter(eq => eq.subcategory === filters.subcategory);
     }
 
     // Apply manufacturer filter
-    if (filters.manufacturer) {
+    if (filters.manufacturer && filters.manufacturer !== "all-manufacturers") {
       equipment = equipment.filter(eq => eq.manufacturer === filters.manufacturer);
     }
 
     // Apply energy rating filter
-    if (filters.energyRating) {
+    if (filters.energyRating && filters.energyRating !== "all-ratings") {
       equipment = equipment.filter(eq => eq.energyRating === filters.energyRating);
     }
 
