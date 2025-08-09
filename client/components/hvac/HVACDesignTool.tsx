@@ -5,6 +5,7 @@ import { MainContent } from "./MainContent";
 import { FloatingActions } from "./shared/FloatingActions";
 import { StatusIndicator } from "./shared/StatusIndicator";
 import { ProjectManagerToolbar } from "../shared/ProjectManager";
+import { ReportGeneratorToolbar } from "../shared/ReportGenerator";
 import ErrorBoundary from "../shared/ErrorBoundary";
 
 export function HVACDesignTool() {
