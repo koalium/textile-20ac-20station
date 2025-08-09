@@ -320,7 +320,7 @@ export function EquipmentSelection() {
                         <SelectValue placeholder="All Subcategories" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">All Subcategories</SelectItem>
+                        <SelectItem value="all-subcategories">All Subcategories</SelectItem>
                         {equipmentCategories[filters.category]?.map(subcat => (
                           <SelectItem key={subcat} value={subcat}>{subcat}</SelectItem>
                         ))}
