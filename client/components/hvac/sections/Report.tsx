@@ -677,6 +677,67 @@ export function Report() {
 
   return (
     <div className="space-y-6">
+      {/* Modern Report Generator Integration */}
+      <Block title="Professional Report Generation" defaultExpanded gradient="from-indigo-50 to-purple-50">
+        <div className="space-y-6">
+          <div className="bg-gradient-to-r from-indigo-600 to-purple-600 p-6 rounded-xl text-white">
+            <div className="flex items-center gap-4 mb-4">
+              <DocumentTextIcon className="w-8 h-8" />
+              <div>
+                <h3 className="text-xl font-bold">Modern Report Generator</h3>
+                <p className="text-indigo-100">Generate professional technical reports with advanced features and templates</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="bg-white/10 rounded-lg p-3 text-center">
+                <div className="text-2xl font-bold">6+</div>
+                <div className="text-sm text-indigo-200">Report Templates</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3 text-center">
+                <div className="text-2xl font-bold">15+</div>
+                <div className="text-sm text-indigo-200">Analysis Sections</div>
+              </div>
+              <div className="bg-white/10 rounded-lg p-3 text-center">
+                <div className="text-2xl font-bold">3</div>
+                <div className="text-sm text-indigo-200">Export Formats</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center">
+            <ReportGenerator
+              trigger={
+                <button className="bg-indigo-600 text-white px-8 py-4 rounded-xl hover:bg-indigo-700 transition-colors flex items-center gap-3 text-lg font-semibold shadow-lg">
+                  <DocumentTextIcon className="w-6 h-6" />
+                  Open Advanced Report Generator
+                </button>
+              }
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div className="space-y-2">
+              <h4 className="font-semibold text-gray-900">✨ New Features:</h4>
+              <ul className="space-y-1 text-gray-600">
+                <li>• Pre-built professional templates</li>
+                <li>• Real-time preview with iframe</li>
+                <li>• Custom branding and styling</li>
+                <li>• Interactive report configuration</li>
+              </ul>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-gray-900">📊 Advanced Analytics:</h4>
+              <ul className="space-y-1 text-gray-600">
+                <li>• Psychrometric analysis</li>
+                <li>• Energy consumption calculations</li>
+                <li>• Cost optimization recommendations</li>
+                <li>• Compliance verification</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </Block>
+
       {/* Enhanced Header with Analytics Dashboard */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 p-8 text-white shadow-2xl">
         <div className="absolute inset-0 bg-black/10"></div>
