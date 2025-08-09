@@ -10,10 +10,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
-import { 
-  Database, Upload, Download, FileText, FolderOpen, 
+import {
+  Database, Upload, Download, FileText, FolderOpen,
   Plus, Trash2, Edit, Save, RefreshCw, Search,
-  Table, FileSpreadsheet, FileImage, FilePdf, 
+  Table, FileSpreadsheet, FileImage,
   Server, Settings, Key, Users, Shield, AlertTriangle,
   CheckCircle, Copy, Eye, EyeOff
 } from "lucide-react";
