@@ -22,6 +22,7 @@ import { EquipmentSelection } from "./sections/EquipmentSelection";
 import { CostEstimation } from "./sections/CostEstimation";
 import { EnergyAnalysis } from "./sections/EnergyAnalysis";
 import { HVACView3D } from "./sections/HVACView3D";
+import { TechnicalDrawings } from "./sections/TechnicalDrawings";
 
 export function MainContent() {
   const { state } = useHVAC();
@@ -56,6 +57,8 @@ export function MainContent() {
         return <BOM />;
       case "plan-drawing":
         return <PlanDrawing />;
+      case "technical-drawings":
+        return <TechnicalDrawings />;
       case "heat-exchangers":
         return <HeatExchangers />;
       case "humidifier":
