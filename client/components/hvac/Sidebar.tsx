@@ -160,22 +160,10 @@ const menuItems = [
     color: "from-pink-500 to-rose-500",
   },
   {
-    id: "humidifier",
-    icon: CloudIcon,
-    label: "Humidifier",
-    color: "from-cyan-500 to-blue-500",
-  },
-  {
     id: "file-database",
     icon: CircleStackIcon,
     label: "File & Database",
     color: "from-slate-500 to-gray-500",
-  },
-  {
-    id: "file-database",
-    icon: CircleStackIcon,
-    label: "File & Database",
-    color: "from-gray-500 to-slate-500",
   },
 ];
 
