@@ -294,8 +294,8 @@ export function EquipmentSelection() {
                 {/* Category */}
                 <div>
                   <Label>Category</Label>
-                  <Select value={filters.category} onValueChange={(value) => 
-                    setFilters(prev => ({ ...prev, category: value, subcategory: "" }))
+                  <Select value={filters.category} onValueChange={(value) =>
+                    setFilters(prev => ({ ...prev, category: value, subcategory: "all-subcategories" }))
                   }>
                     <SelectTrigger>
                       <SelectValue placeholder="All Categories" />
