@@ -10,11 +10,11 @@ import { Slider } from "@/components/ui/slider";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Search, Filter, Star, Zap, Award, DollarSign, 
+import {
+  Search, Filter, Star, Zap, Award, DollarSign,
   TrendingUp, CheckCircle, AlertCircle, Info,
   Settings, Gauge, ThermometerSun, Wind,
-  ShoppingCart, Heart, Compare
+  ShoppingCart, Heart, ArrowLeftRight
 } from "lucide-react";
 import { 
   hvacEquipment, 
