@@ -11,8 +11,8 @@ import { Slider } from "../../ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs";
 import { ScrollArea } from "../../ui/scroll-area";
 import {
-  Move, ZoomIn, ZoomOut, Grid3X3, Ruler, Square, Circle, 
-  Minus, Type, Save, Download, Print, RefreshCw, Layers,
+  Move, ZoomIn, ZoomOut, Grid3X3, Ruler, Square, Circle,
+  Minus, Type, Save, Download, Printer, RefreshCw, Layers,
   Home, Wind, Zap, Droplets, Filter, Settings, MapPin,
   RotateCw, Copy, Trash2, Eye, EyeOff, Lock, Unlock
 } from "lucide-react";
