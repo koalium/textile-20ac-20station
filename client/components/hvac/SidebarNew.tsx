@@ -224,17 +224,26 @@ const menuItems: MenuItem[] = [
       }
     ]
   },
-  {
-    id: "energy-analysis",
-    icon: BoltIcon,
-    label: "Energy Analysis",
-    color: "from-yellow-500 to-orange-500",
-  },
+  // Report (Parent Section) - Now includes Energy Analysis
   {
     id: "report",
     icon: DocumentTextIcon,
     label: "Report",
     color: "from-red-500 to-orange-500",
+    children: [
+      {
+        id: "report-main",
+        icon: DocumentTextIcon,
+        label: "Report",
+        color: "from-red-500 to-orange-500",
+      },
+      {
+        id: "energy-analysis",
+        icon: BoltIcon,
+        label: "Energy Analysis",
+        color: "from-yellow-500 to-orange-500",
+      }
+    ]
   },
   {
     id: "file-database",
