@@ -21,6 +21,7 @@ import { FileDatabase } from "./sections/FileDatabase";
 import { EquipmentSelection } from "./sections/EquipmentSelection";
 import { CostEstimation } from "./sections/CostEstimation";
 import { EnergyAnalysis } from "./sections/EnergyAnalysis";
+import { HVACView3D } from "./sections/HVACView3D";
 
 export function MainContent() {
   const { state } = useHVAC();
@@ -69,6 +70,8 @@ export function MainContent() {
         return <CostEstimation />;
       case "energy-analysis":
         return <EnergyAnalysis />;
+      case "3d-view":
+        return <HVACView3D />;
       default:
         return <ProblemDefinition />;
     }

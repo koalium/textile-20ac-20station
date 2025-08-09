@@ -29,6 +29,7 @@ import {
   ShoppingCartIcon,
   CalculatorIcon,
   BoltIcon,
+  CubeTransparentIcon,
 } from "@heroicons/react/24/outline";
 
 const menuItems = [
@@ -115,6 +116,12 @@ const menuItems = [
     icon: BoltIcon,
     label: "Energy Analysis",
     color: "from-yellow-500 to-orange-500",
+  },
+  {
+    id: "3d-view",
+    icon: CubeTransparentIcon,
+    label: "3D View",
+    color: "from-purple-500 to-blue-500",
   },
   {
     id: "report",
