@@ -11,10 +11,34 @@ import { Slider } from "../../ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs";
 import { ScrollArea } from "../../ui/scroll-area";
 import {
-  Move, ZoomIn, ZoomOut, Grid3X3, Ruler, Square, Circle,
-  Minus, Type, Save, Download, Printer, RefreshCw, Layers,
-  Home, Wind, Zap, Droplets, Filter, Settings, MapPin,
-  RotateCw, Copy, Trash2, Eye, EyeOff, Lock, Unlock
+  Move,
+  ZoomIn,
+  ZoomOut,
+  Grid3X3,
+  Ruler,
+  Square,
+  Circle,
+  Minus,
+  Type,
+  Save,
+  Download,
+  Printer,
+  RefreshCw,
+  Layers,
+  Home,
+  Wind,
+  Zap,
+  Droplets,
+  Filter,
+  Settings,
+  MapPin,
+  RotateCw,
+  Copy,
+  Trash2,
+  Eye,
+  EyeOff,
+  Lock,
+  Unlock,
 } from "lucide-react";
 
 interface Point {
@@ -24,7 +48,20 @@ interface Point {
 
 interface DrawingElement {
   id: string;
-  type: 'duct' | 'fan' | 'airwasher' | 'filter' | 'damper' | 'coil' | 'building' | 'room' | 'line' | 'rectangle' | 'circle' | 'text' | 'dimension';
+  type:
+    | "duct"
+    | "fan"
+    | "airwasher"
+    | "filter"
+    | "damper"
+    | "coil"
+    | "building"
+    | "room"
+    | "line"
+    | "rectangle"
+    | "circle"
+    | "text"
+    | "dimension";
   points: Point[];
   properties: Record<string, any>;
   style: {
@@ -48,7 +85,7 @@ interface Layer {
 
 interface HVACComponent {
   id: string;
-  type: 'fan' | 'airwasher' | 'filter' | 'damper' | 'coil';
+  type: "fan" | "airwasher" | "filter" | "damper" | "coil";
   name: string;
   width: number;
   height: number;
@@ -61,7 +98,7 @@ export function PlanDrawing() {
   const { state } = useHVAC();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ctx, setCtx] = useState<CanvasRenderingContext2D | null>(null);
-  
+
   // Drawing state
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -69,33 +106,63 @@ export function PlanDrawing() {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [showGrid, setShowGrid] = useState(true);
   const [gridSize, setGridSize] = useState(20);
-  const [selectedTool, setSelectedTool] = useState<string>('select');
+  const [selectedTool, setSelectedTool] = useState<string>("select");
   const [elements, setElements] = useState<DrawingElement[]>([]);
   const [selectedElement, setSelectedElement] = useState<string | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentDrawing, setCurrentDrawing] = useState<Point[]>([]);
-  
+
   // Layers
   const [layers, setLayers] = useState<Layer[]>([
-    { id: 'building', name: 'Building', visible: true, locked: false, color: '#000000' },
-    { id: 'hvac', name: 'HVAC Equipment', visible: true, locked: false, color: '#0066cc' },
-    { id: 'ducts', name: 'Ducts & Ventilation', visible: true, locked: false, color: '#00aa00' },
-    { id: 'dimensions', name: 'Dimensions', visible: true, locked: false, color: '#ff0000' },
-    { id: 'annotations', name: 'Annotations', visible: true, locked: false, color: '#666666' }
+    {
+      id: "building",
+      name: "Building",
+      visible: true,
+      locked: false,
+      color: "#000000",
+    },
+    {
+      id: "hvac",
+      name: "HVAC Equipment",
+      visible: true,
+      locked: false,
+      color: "#0066cc",
+    },
+    {
+      id: "ducts",
+      name: "Ducts & Ventilation",
+      visible: true,
+      locked: false,
+      color: "#00aa00",
+    },
+    {
+      id: "dimensions",
+      name: "Dimensions",
+      visible: true,
+      locked: false,
+      color: "#ff0000",
+    },
+    {
+      id: "annotations",
+      name: "Annotations",
+      visible: true,
+      locked: false,
+      color: "#666666",
+    },
   ]);
-  const [activeLayer, setActiveLayer] = useState('building');
+  const [activeLayer, setActiveLayer] = useState("building");
 
   // Scale and units
   const [scale, setScale] = useState(50); // pixels per meter
-  const [units, setUnits] = useState<'metric' | 'imperial'>('metric');
+  const [units, setUnits] = useState<"metric" | "imperial">("metric");
 
   // Initialize canvas context
   useEffect(() => {
     const canvas = canvasRef.current;
     if (canvas) {
-      const context = canvas.getContext('2d');
+      const context = canvas.getContext("2d");
       setCtx(context);
-      
+
       // Set canvas size
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
@@ -105,66 +172,72 @@ export function PlanDrawing() {
   // Generate HVAC components from state data
   const generateHVACComponents = useCallback((): HVACComponent[] => {
     const components: HVACComponent[] = [];
-    
+
     // Add fans based on selected equipment
     state.selectedEquipment
-      .filter(eq => eq.category.toLowerCase().includes('fan'))
-      .forEach(fan => {
+      .filter((eq) => eq.category.toLowerCase().includes("fan"))
+      .forEach((fan) => {
         components.push({
           id: fan.id,
-          type: 'fan',
+          type: "fan",
           name: fan.name,
           width: fan.specifications?.width || 1.5,
           height: fan.specifications?.height || 1.5,
           depth: fan.specifications?.depth || 1.0,
           count: fan.quantity,
-          symbol: '⚙'
+          symbol: "⚙",
         });
       });
 
     // Add air washers
     state.selectedEquipment
-      .filter(eq => eq.category.toLowerCase().includes('washer'))
-      .forEach(washer => {
+      .filter((eq) => eq.category.toLowerCase().includes("washer"))
+      .forEach((washer) => {
         components.push({
           id: washer.id,
-          type: 'airwasher',
+          type: "airwasher",
           name: washer.name,
           width: washer.specifications?.width || 2.0,
           height: washer.specifications?.height || 1.5,
           depth: washer.specifications?.depth || 3.0,
           count: washer.quantity,
-          symbol: '💧'
+          symbol: "💧",
         });
       });
 
     // Add filters
     if (state.selectedFilter) {
       components.push({
-        id: 'rotary-filter',
-        type: 'filter',
-        name: 'Rotary Filter',
+        id: "rotary-filter",
+        type: "filter",
+        name: "Rotary Filter",
         width: state.selectedFilter.diameter / 1000, // Convert mm to m
         height: state.selectedFilter.diameter / 1000,
         depth: state.selectedFilter.length / 1000,
         count: parseInt(state.filterCount) || 1,
-        symbol: '🔄'
+        symbol: "🔄",
       });
     }
 
     // Add dampers and coils from selected equipment
     state.selectedEquipment
-      .filter(eq => eq.category.toLowerCase().includes('damper') || eq.category.toLowerCase().includes('coil'))
-      .forEach(item => {
+      .filter(
+        (eq) =>
+          eq.category.toLowerCase().includes("damper") ||
+          eq.category.toLowerCase().includes("coil"),
+      )
+      .forEach((item) => {
         components.push({
           id: item.id,
-          type: item.category.toLowerCase().includes('damper') ? 'damper' : 'coil',
+          type: item.category.toLowerCase().includes("damper")
+            ? "damper"
+            : "coil",
           name: item.name,
           width: item.specifications?.width || 1.0,
           height: item.specifications?.height || 0.3,
           depth: item.specifications?.depth || 0.5,
           count: item.quantity,
-          symbol: item.category.toLowerCase().includes('damper') ? '⚡' : '🔥'
+          symbol: item.category.toLowerCase().includes("damper") ? "⚡" : "🔥",
         });
       });
 
@@ -179,162 +252,181 @@ export function PlanDrawing() {
 
   const drawGrid = () => {
     if (!ctx || !canvasRef.current || !showGrid) return;
-    
+
     const { width, height } = canvasRef.current;
     const gridSpacing = gridSize * zoom;
-    
+
     ctx.save();
-    ctx.strokeStyle = '#e0e0e0';
+    ctx.strokeStyle = "#e0e0e0";
     ctx.lineWidth = 0.5;
     ctx.setLineDash([]);
-    
+
     // Vertical lines
-    for (let x = (pan.x % gridSpacing); x < width; x += gridSpacing) {
+    for (let x = pan.x % gridSpacing; x < width; x += gridSpacing) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, height);
       ctx.stroke();
     }
-    
+
     // Horizontal lines
-    for (let y = (pan.y % gridSpacing); y < height; y += gridSpacing) {
+    for (let y = pan.y % gridSpacing; y < height; y += gridSpacing) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(width, y);
       ctx.stroke();
     }
-    
+
     ctx.restore();
   };
 
   const drawBuilding = () => {
     if (!ctx || !state.buildingDimensions) return;
-    
+
     const building = state.buildingDimensions;
     const length = parseFloat(building.length) || 20;
     const width = parseFloat(building.width) || 15;
     const height = parseFloat(building.height) || 4;
-    
+
     const pixelLength = length * scale * zoom;
     const pixelWidth = width * scale * zoom;
-    
+
     ctx.save();
     ctx.translate(pan.x, pan.y);
-    ctx.strokeStyle = '#000000';
+    ctx.strokeStyle = "#000000";
     ctx.lineWidth = 2;
-    ctx.fillStyle = 'rgba(200, 200, 200, 0.1)';
-    
+    ctx.fillStyle = "rgba(200, 200, 200, 0.1)";
+
     // Draw building outline
     const buildingX = 100;
     const buildingY = 100;
     ctx.fillRect(buildingX, buildingY, pixelLength, pixelWidth);
     ctx.strokeRect(buildingX, buildingY, pixelLength, pixelWidth);
-    
+
     // Draw rooms if AC blocks exist
     if (state.acBlocks && state.acBlocks.length > 0) {
       let currentY = buildingY + 20;
-      
+
       state.acBlocks.forEach((block, blockIndex) => {
         block.spaces.forEach((space, spaceIndex) => {
           const spaceLength = parseFloat(space.length) || 5;
           const spaceWidth = parseFloat(space.width) || 5;
           const spacePixelLength = spaceLength * scale * zoom;
           const spacePixelWidth = spaceWidth * scale * zoom;
-          
-          const spaceX = buildingX + 20 + (spaceIndex * (spacePixelLength + 10));
-          
-          ctx.fillStyle = 'rgba(150, 200, 255, 0.2)';
+
+          const spaceX = buildingX + 20 + spaceIndex * (spacePixelLength + 10);
+
+          ctx.fillStyle = "rgba(150, 200, 255, 0.2)";
           ctx.fillRect(spaceX, currentY, spacePixelLength, spacePixelWidth);
           ctx.strokeRect(spaceX, currentY, spacePixelLength, spacePixelWidth);
-          
+
           // Draw space label
-          ctx.fillStyle = '#000000';
+          ctx.fillStyle = "#000000";
           ctx.font = `${12 * zoom}px Arial`;
           ctx.fillText(space.name, spaceX + 5, currentY + 20);
-          ctx.fillText(`${spaceLength}×${spaceWidth}m`, spaceX + 5, currentY + 35);
+          ctx.fillText(
+            `${spaceLength}×${spaceWidth}m`,
+            spaceX + 5,
+            currentY + 35,
+          );
         });
         currentY += 150;
       });
     }
-    
+
     // Draw building dimensions
-    ctx.strokeStyle = '#ff0000';
+    ctx.strokeStyle = "#ff0000";
     ctx.lineWidth = 1;
     ctx.setLineDash([5, 5]);
-    
+
     // Length dimension
     ctx.beginPath();
     ctx.moveTo(buildingX, buildingY - 30);
     ctx.lineTo(buildingX + pixelLength, buildingY - 30);
     ctx.stroke();
-    
+
     // Width dimension
     ctx.beginPath();
     ctx.moveTo(buildingX - 30, buildingY);
     ctx.lineTo(buildingX - 30, buildingY + pixelWidth);
     ctx.stroke();
-    
+
     // Dimension text
-    ctx.fillStyle = '#ff0000';
+    ctx.fillStyle = "#ff0000";
     ctx.font = `${14 * zoom}px Arial`;
-    ctx.fillText(`${length}m`, buildingX + pixelLength/2 - 20, buildingY - 35);
+    ctx.fillText(
+      `${length}m`,
+      buildingX + pixelLength / 2 - 20,
+      buildingY - 35,
+    );
     ctx.save();
-    ctx.translate(buildingX - 40, buildingY + pixelWidth/2);
-    ctx.rotate(-Math.PI/2);
+    ctx.translate(buildingX - 40, buildingY + pixelWidth / 2);
+    ctx.rotate(-Math.PI / 2);
     ctx.fillText(`${width}m`, -15, 5);
     ctx.restore();
-    
+
     ctx.restore();
   };
 
   const drawHVACComponents = () => {
     if (!ctx) return;
-    
+
     const components = generateHVACComponents();
     let xOffset = 150;
     let yOffset = 150;
-    
+
     ctx.save();
     ctx.translate(pan.x, pan.y);
-    
+
     components.forEach((component, index) => {
       const pixelWidth = component.width * scale * zoom;
       const pixelHeight = component.height * scale * zoom;
-      
+
       // Position components in a row
-      const x = xOffset + (index * (pixelWidth + 50));
+      const x = xOffset + index * (pixelWidth + 50);
       const y = yOffset;
-      
+
       // Draw component for each count
       for (let i = 0; i < component.count; i++) {
-        const compX = x + (i * (pixelWidth + 20));
-        
+        const compX = x + i * (pixelWidth + 20);
+
         // Draw component shape based on type
         ctx.fillStyle = getComponentColor(component.type);
-        ctx.strokeStyle = '#000000';
+        ctx.strokeStyle = "#000000";
         ctx.lineWidth = 2;
-        
+
         switch (component.type) {
-          case 'fan':
+          case "fan":
             // Draw fan as circle
             ctx.beginPath();
-            ctx.arc(compX + pixelWidth/2, y + pixelHeight/2, Math.min(pixelWidth, pixelHeight)/2, 0, 2 * Math.PI);
+            ctx.arc(
+              compX + pixelWidth / 2,
+              y + pixelHeight / 2,
+              Math.min(pixelWidth, pixelHeight) / 2,
+              0,
+              2 * Math.PI,
+            );
             ctx.fill();
             ctx.stroke();
             break;
-          case 'airwasher':
+          case "airwasher":
             // Draw air washer as rounded rectangle
             drawRoundedRect(ctx, compX, y, pixelWidth, pixelHeight, 10);
             ctx.fill();
             ctx.stroke();
             break;
-          case 'filter':
+          case "filter":
             // Draw filter as hexagon
-            drawHexagon(ctx, compX + pixelWidth/2, y + pixelHeight/2, Math.min(pixelWidth, pixelHeight)/2);
+            drawHexagon(
+              ctx,
+              compX + pixelWidth / 2,
+              y + pixelHeight / 2,
+              Math.min(pixelWidth, pixelHeight) / 2,
+            );
             ctx.fill();
             ctx.stroke();
             break;
-          case 'damper':
+          case "damper":
             // Draw damper as parallelogram
             ctx.beginPath();
             ctx.moveTo(compX, y + pixelHeight);
@@ -345,93 +437,113 @@ export function PlanDrawing() {
             ctx.fill();
             ctx.stroke();
             break;
-          case 'coil':
+          case "coil":
             // Draw coil as zigzag
             ctx.beginPath();
-            ctx.moveTo(compX, y + pixelHeight/2);
+            ctx.moveTo(compX, y + pixelHeight / 2);
             for (let j = 0; j < 5; j++) {
-              ctx.lineTo(compX + (j * pixelWidth/5), y + (j % 2 === 0 ? pixelHeight * 0.3 : pixelHeight * 0.7));
+              ctx.lineTo(
+                compX + (j * pixelWidth) / 5,
+                y + (j % 2 === 0 ? pixelHeight * 0.3 : pixelHeight * 0.7),
+              );
             }
-            ctx.lineTo(compX + pixelWidth, y + pixelHeight/2);
+            ctx.lineTo(compX + pixelWidth, y + pixelHeight / 2);
             ctx.stroke();
             break;
         }
-        
+
         // Draw component label
-        ctx.fillStyle = '#000000';
+        ctx.fillStyle = "#000000";
         ctx.font = `${10 * zoom}px Arial`;
         ctx.fillText(component.name, compX, y - 10);
-        ctx.fillText(`${component.width.toFixed(1)}×${component.height.toFixed(1)}m`, compX, y + pixelHeight + 15);
+        ctx.fillText(
+          `${component.width.toFixed(1)}×${component.height.toFixed(1)}m`,
+          compX,
+          y + pixelHeight + 15,
+        );
       }
     });
-    
+
     ctx.restore();
   };
 
   const drawDucts = () => {
     if (!ctx) return;
-    
+
     ctx.save();
     ctx.translate(pan.x, pan.y);
-    ctx.strokeStyle = '#00aa00';
+    ctx.strokeStyle = "#00aa00";
     ctx.lineWidth = 8 * zoom;
-    
+
     // Draw supply ducts
     if (state.supplyDuct) {
       const ductHeight = parseFloat(state.supplyDuct.height) || 0.5;
       const ductWidth = parseFloat(state.supplyDuct.width) || 0.5;
       const ductCount = parseInt(state.supplyDuct.count) || 1;
-      
+
       for (let i = 0; i < ductCount; i++) {
-        const y = 300 + (i * 60);
+        const y = 300 + i * 60;
         ctx.beginPath();
         ctx.moveTo(150, y);
         ctx.lineTo(600, y);
         ctx.stroke();
-        
+
         // Draw duct dimensions
-        ctx.fillStyle = '#00aa00';
+        ctx.fillStyle = "#00aa00";
         ctx.font = `${10 * zoom}px Arial`;
         ctx.fillText(`Supply ${ductHeight}×${ductWidth}m`, 150, y - 10);
       }
     }
-    
+
     // Draw return ducts
     if (state.returnDuct) {
       const ductHeight = parseFloat(state.returnDuct.height) || 0.5;
       const ductWidth = parseFloat(state.returnDuct.width) || 0.5;
       const ductCount = parseInt(state.returnDuct.count) || 1;
-      
-      ctx.strokeStyle = '#0066cc';
+
+      ctx.strokeStyle = "#0066cc";
       for (let i = 0; i < ductCount; i++) {
-        const y = 400 + (i * 60);
+        const y = 400 + i * 60;
         ctx.beginPath();
         ctx.moveTo(150, y);
         ctx.lineTo(600, y);
         ctx.stroke();
-        
+
         // Draw duct dimensions
-        ctx.fillStyle = '#0066cc';
+        ctx.fillStyle = "#0066cc";
         ctx.font = `${10 * zoom}px Arial`;
         ctx.fillText(`Return ${ductHeight}×${ductWidth}m`, 150, y - 10);
       }
     }
-    
+
     ctx.restore();
   };
 
   const getComponentColor = (type: string): string => {
     switch (type) {
-      case 'fan': return '#ffcc00';
-      case 'airwasher': return '#00ccff';
-      case 'filter': return '#cc00ff';
-      case 'damper': return '#ff6600';
-      case 'coil': return '#ff0000';
-      default: return '#cccccc';
+      case "fan":
+        return "#ffcc00";
+      case "airwasher":
+        return "#00ccff";
+      case "filter":
+        return "#cc00ff";
+      case "damper":
+        return "#ff6600";
+      case "coil":
+        return "#ff0000";
+      default:
+        return "#cccccc";
     }
   };
 
-  const drawRoundedRect = (ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) => {
+  const drawRoundedRect = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    radius: number,
+  ) => {
     ctx.beginPath();
     ctx.moveTo(x + radius, y);
     ctx.lineTo(x + width - radius, y);
@@ -445,7 +557,12 @@ export function PlanDrawing() {
     ctx.closePath();
   };
 
-  const drawHexagon = (ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) => {
+  const drawHexagon = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    radius: number,
+  ) => {
     ctx.beginPath();
     for (let i = 0; i < 6; i++) {
       const angle = (i * Math.PI) / 3;
@@ -463,7 +580,7 @@ export function PlanDrawing() {
   // Main render function
   const render = useCallback(() => {
     if (!ctx || !canvasRef.current) return;
-    
+
     clearCanvas();
     drawGrid();
     drawBuilding();
@@ -480,14 +597,18 @@ export function PlanDrawing() {
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
-    
+
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
-    if (selectedTool === 'pan') {
+
+    if (selectedTool === "pan") {
       setIsDragging(true);
       setDragStart({ x: x - pan.x, y: y - pan.y });
-    } else if (selectedTool === 'line' || selectedTool === 'rectangle' || selectedTool === 'circle') {
+    } else if (
+      selectedTool === "line" ||
+      selectedTool === "rectangle" ||
+      selectedTool === "circle"
+    ) {
       setIsDrawing(true);
       setCurrentDrawing([{ x, y }]);
     }
@@ -496,14 +617,14 @@ export function PlanDrawing() {
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
-    
+
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
-    if (isDragging && selectedTool === 'pan') {
+
+    if (isDragging && selectedTool === "pan") {
       setPan({
         x: x - dragStart.x,
-        y: y - dragStart.y
+        y: y - dragStart.y,
       });
     } else if (isDrawing) {
       setCurrentDrawing([currentDrawing[0], { x, y }]);
@@ -521,16 +642,16 @@ export function PlanDrawing() {
           points: currentDrawing,
           properties: {},
           style: {
-            strokeColor: '#000000',
-            fillColor: 'transparent',
+            strokeColor: "#000000",
+            fillColor: "transparent",
             strokeWidth: 2,
-            opacity: 1
+            opacity: 1,
           },
           layer: activeLayer,
           visible: true,
-          locked: false
+          locked: false,
         };
-        setElements(prev => [...prev, newElement]);
+        setElements((prev) => [...prev, newElement]);
       }
       setIsDrawing(false);
       setCurrentDrawing([]);
@@ -543,8 +664,8 @@ export function PlanDrawing() {
     setZoom(Math.max(0.1, Math.min(5, newZoom)));
   };
 
-  const handleZoomIn = () => setZoom(prev => Math.min(5, prev + 0.2));
-  const handleZoomOut = () => setZoom(prev => Math.max(0.1, prev - 0.2));
+  const handleZoomIn = () => setZoom((prev) => Math.min(5, prev + 0.2));
+  const handleZoomOut = () => setZoom((prev) => Math.max(0.1, prev - 0.2));
   const handleResetView = () => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -553,13 +674,13 @@ export function PlanDrawing() {
   const handlePrint = () => {
     if (!canvasRef.current) return;
     const dataUrl = canvasRef.current.toDataURL();
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open("", "_blank");
     if (printWindow) {
       printWindow.document.write(`
         <html>
           <head><title>HVAC Plan Drawing</title></head>
           <body style="margin:0;padding:20px;">
-            <h2>HVAC System Plan - ${state.projectData.name || 'Untitled Project'}</h2>
+            <h2>HVAC System Plan - ${state.projectData.name || "Untitled Project"}</h2>
             <img src="${dataUrl}" style="max-width:100%;height:auto;" />
           </body>
         </html>
@@ -571,20 +692,20 @@ export function PlanDrawing() {
 
   const handleExport = () => {
     if (!canvasRef.current) return;
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.download = `hvac-plan-${Date.now()}.png`;
     link.href = canvasRef.current.toDataURL();
     link.click();
   };
 
   const tools = [
-    { id: 'select', name: 'Select', icon: Move },
-    { id: 'pan', name: 'Pan', icon: Move },
-    { id: 'line', name: 'Line', icon: Minus },
-    { id: 'rectangle', name: 'Rectangle', icon: Square },
-    { id: 'circle', name: 'Circle', icon: Circle },
-    { id: 'text', name: 'Text', icon: Type },
-    { id: 'dimension', name: 'Dimension', icon: Ruler }
+    { id: "select", name: "Select", icon: Move },
+    { id: "pan", name: "Pan", icon: Move },
+    { id: "line", name: "Line", icon: Minus },
+    { id: "rectangle", name: "Rectangle", icon: Square },
+    { id: "circle", name: "Circle", icon: Circle },
+    { id: "text", name: "Text", icon: Type },
+    { id: "dimension", name: "Dimension", icon: Ruler },
   ];
 
   return (
@@ -616,7 +737,7 @@ export function PlanDrawing() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-2">
-                {tools.map(tool => {
+                {tools.map((tool) => {
                   const IconComponent = tool.icon;
                   return (
                     <Button
@@ -655,7 +776,7 @@ export function PlanDrawing() {
                   <RefreshCw className="w-4 h-4" />
                 </Button>
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="zoom">Zoom: {(zoom * 100).toFixed(0)}%</Label>
                 <Slider
@@ -716,15 +837,17 @@ export function PlanDrawing() {
             <CardContent>
               <ScrollArea className="h-40">
                 <div className="space-y-2">
-                  {layers.map(layer => (
+                  {layers.map((layer) => (
                     <div
                       key={layer.id}
                       className={`flex items-center gap-2 p-2 rounded cursor-pointer ${
-                        activeLayer === layer.id ? 'bg-blue-100' : 'hover:bg-gray-50'
+                        activeLayer === layer.id
+                          ? "bg-blue-100"
+                          : "hover:bg-gray-50"
                       }`}
                       onClick={() => setActiveLayer(layer.id)}
                     >
-                      <div 
+                      <div
                         className="w-4 h-4 rounded border-2"
                         style={{ backgroundColor: layer.color }}
                       />
@@ -734,24 +857,40 @@ export function PlanDrawing() {
                         variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setLayers(prev => prev.map(l => 
-                            l.id === layer.id ? { ...l, visible: !l.visible } : l
-                          ));
+                          setLayers((prev) =>
+                            prev.map((l) =>
+                              l.id === layer.id
+                                ? { ...l, visible: !l.visible }
+                                : l,
+                            ),
+                          );
                         }}
                       >
-                        {layer.visible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                        {layer.visible ? (
+                          <Eye className="w-3 h-3" />
+                        ) : (
+                          <EyeOff className="w-3 h-3" />
+                        )}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setLayers(prev => prev.map(l => 
-                            l.id === layer.id ? { ...l, locked: !l.locked } : l
-                          ));
+                          setLayers((prev) =>
+                            prev.map((l) =>
+                              l.id === layer.id
+                                ? { ...l, locked: !l.locked }
+                                : l,
+                            ),
+                          );
                         }}
                       >
-                        {layer.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                        {layer.locked ? (
+                          <Lock className="w-3 h-3" />
+                        ) : (
+                          <Unlock className="w-3 h-3" />
+                        )}
                       </Button>
                     </div>
                   ))}
@@ -770,11 +909,19 @@ export function PlanDrawing() {
                 <Printer className="w-4 h-4 mr-2" />
                 Print
               </Button>
-              <Button onClick={handleExport} variant="outline" className="w-full">
+              <Button
+                onClick={handleExport}
+                variant="outline"
+                className="w-full"
+              >
                 <Download className="w-4 h-4 mr-2" />
                 Export PNG
               </Button>
-              <Button onClick={() => setElements([])} variant="outline" className="w-full">
+              <Button
+                onClick={() => setElements([])}
+                variant="outline"
+                className="w-full"
+              >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Clear All
               </Button>
@@ -793,7 +940,9 @@ export function PlanDrawing() {
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onWheel={handleWheel}
-                style={{ cursor: selectedTool === 'pan' ? 'grab' : 'crosshair' }}
+                style={{
+                  cursor: selectedTool === "pan" ? "grab" : "crosshair",
+                }}
               />
             </CardContent>
           </Card>
@@ -801,21 +950,32 @@ export function PlanDrawing() {
       </div>
 
       {/* Component Info */}
-      <Block title="HVAC Components Summary" defaultExpanded gradient="from-blue-50 to-cyan-50">
+      <Block
+        title="HVAC Components Summary"
+        defaultExpanded
+        gradient="from-blue-50 to-cyan-50"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {generateHVACComponents().map(component => (
+          {generateHVACComponents().map((component) => (
             <Card key={component.id}>
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-2xl">{component.symbol}</span>
                   <div>
                     <h4 className="font-semibold">{component.name}</h4>
-                    <p className="text-sm text-gray-600">Qty: {component.count}</p>
+                    <p className="text-sm text-gray-600">
+                      Qty: {component.count}
+                    </p>
                   </div>
                 </div>
                 <div className="text-sm text-gray-600">
-                  <p>Size: {component.width.toFixed(1)} × {component.height.toFixed(1)}m</p>
-                  {component.depth && <p>Depth: {component.depth.toFixed(1)}m</p>}
+                  <p>
+                    Size: {component.width.toFixed(1)} ×{" "}
+                    {component.height.toFixed(1)}m
+                  </p>
+                  {component.depth && (
+                    <p>Depth: {component.depth.toFixed(1)}m</p>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -825,7 +985,11 @@ export function PlanDrawing() {
 
       {/* Building Information */}
       {state.buildingDimensions && (
-        <Block title="Building Information" defaultExpanded gradient="from-gray-50 to-slate-50">
+        <Block
+          title="Building Information"
+          defaultExpanded
+          gradient="from-gray-50 to-slate-50"
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card>
               <CardContent className="p-4">
@@ -841,7 +1005,7 @@ export function PlanDrawing() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
@@ -849,14 +1013,20 @@ export function PlanDrawing() {
                   <h4 className="font-semibold">Duct System</h4>
                 </div>
                 <div className="space-y-1 text-sm">
-                  <p>Supply: {state.supplyDuct?.height || 0} × {state.supplyDuct?.width || 0}m</p>
-                  <p>Return: {state.returnDuct?.height || 0} × {state.returnDuct?.width || 0}m</p>
+                  <p>
+                    Supply: {state.supplyDuct?.height || 0} ×{" "}
+                    {state.supplyDuct?.width || 0}m
+                  </p>
+                  <p>
+                    Return: {state.returnDuct?.height || 0} ×{" "}
+                    {state.returnDuct?.width || 0}m
+                  </p>
                   <p>Supply Count: {state.supplyDuct?.count || 0}</p>
                   <p>Return Count: {state.returnDuct?.count || 0}</p>
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
@@ -864,9 +1034,15 @@ export function PlanDrawing() {
                   <h4 className="font-semibold">Project Info</h4>
                 </div>
                 <div className="space-y-1 text-sm">
-                  <p>Name: {state.projectData.name || 'Untitled'}</p>
-                  <p>Client: {state.projectData.client || 'N/A'}</p>
-                  <p>Total Spaces: {state.acBlocks?.reduce((sum, block) => sum + block.spaces.length, 0) || 0}</p>
+                  <p>Name: {state.projectData.name || "Untitled"}</p>
+                  <p>Client: {state.projectData.client || "N/A"}</p>
+                  <p>
+                    Total Spaces:{" "}
+                    {state.acBlocks?.reduce(
+                      (sum, block) => sum + block.spaces.length,
+                      0,
+                    ) || 0}
+                  </p>
                   <p>Equipment Items: {state.selectedEquipment.length}</p>
                 </div>
               </CardContent>

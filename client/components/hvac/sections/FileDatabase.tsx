@@ -3,7 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,11 +17,31 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import {
-  Database, Upload, Download, FileText, FolderOpen,
-  Plus, Trash2, Edit, Save, RefreshCw, Search,
-  Table, FileSpreadsheet, FileImage, Play,
-  Server, Settings, Key, Users, Shield, AlertTriangle,
-  CheckCircle, Copy, Eye, EyeOff
+  Database,
+  Upload,
+  Download,
+  FileText,
+  FolderOpen,
+  Plus,
+  Trash2,
+  Edit,
+  Save,
+  RefreshCw,
+  Search,
+  Table,
+  FileSpreadsheet,
+  FileImage,
+  Play,
+  Server,
+  Settings,
+  Key,
+  Users,
+  Shield,
+  AlertTriangle,
+  CheckCircle,
+  Copy,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useHVAC } from "@/context/HVACContext";
 
@@ -28,7 +54,7 @@ interface DatabaseConnection {
   database: string;
   username: string;
   password?: string;
-  status: 'connected' | 'disconnected' | 'error';
+  status: "connected" | "disconnected" | "error";
   lastConnected?: string;
 }
 
@@ -67,18 +93,18 @@ const mockConnections: DatabaseConnection[] = [
     database: "hvac_projects",
     username: "hvac_user",
     status: "connected",
-    lastConnected: "2024-01-15 14:30:00"
+    lastConnected: "2024-01-15 14:30:00",
   },
   {
-    id: "2", 
+    id: "2",
     name: "Equipment Catalog",
     type: "MySQL",
     host: "db.equipment.com",
     port: 3306,
     database: "equipment_db",
     username: "catalog_user",
-    status: "disconnected"
-  }
+    status: "disconnected",
+  },
 ];
 
 const mockTables: TableSchema[] = [
@@ -88,35 +114,62 @@ const mockTables: TableSchema[] = [
       { name: "id", type: "SERIAL", nullable: false, primary: true },
       { name: "name", type: "VARCHAR(255)", nullable: false, primary: false },
       { name: "client", type: "VARCHAR(255)", nullable: true, primary: false },
-      { name: "created_at", type: "TIMESTAMP", nullable: false, primary: false },
-      { name: "status", type: "VARCHAR(50)", nullable: false, primary: false }
+      {
+        name: "created_at",
+        type: "TIMESTAMP",
+        nullable: false,
+        primary: false,
+      },
+      { name: "status", type: "VARCHAR(50)", nullable: false, primary: false },
     ],
-    rows: 47
+    rows: 47,
   },
   {
     name: "equipment",
     columns: [
       { name: "id", type: "SERIAL", nullable: false, primary: true },
       { name: "name", type: "VARCHAR(255)", nullable: false, primary: false },
-      { name: "manufacturer", type: "VARCHAR(255)", nullable: false, primary: false },
+      {
+        name: "manufacturer",
+        type: "VARCHAR(255)",
+        nullable: false,
+        primary: false,
+      },
       { name: "model", type: "VARCHAR(255)", nullable: false, primary: false },
       { name: "price", type: "DECIMAL(10,2)", nullable: true, primary: false },
-      { name: "project_id", type: "INTEGER", nullable: true, primary: false, foreign: "projects(id)" }
+      {
+        name: "project_id",
+        type: "INTEGER",
+        nullable: true,
+        primary: false,
+        foreign: "projects(id)",
+      },
     ],
-    rows: 324
+    rows: 324,
   },
   {
     name: "calculations",
     columns: [
       { name: "id", type: "SERIAL", nullable: false, primary: true },
-      { name: "project_id", type: "INTEGER", nullable: false, primary: false, foreign: "projects(id)" },
+      {
+        name: "project_id",
+        type: "INTEGER",
+        nullable: false,
+        primary: false,
+        foreign: "projects(id)",
+      },
       { name: "type", type: "VARCHAR(100)", nullable: false, primary: false },
       { name: "input_data", type: "JSON", nullable: false, primary: false },
       { name: "results", type: "JSON", nullable: false, primary: false },
-      { name: "created_at", type: "TIMESTAMP", nullable: false, primary: false }
+      {
+        name: "created_at",
+        type: "TIMESTAMP",
+        nullable: false,
+        primary: false,
+      },
     ],
-    rows: 128
-  }
+    rows: 128,
+  },
 ];
 
 const mockFiles: FileItem[] = [
@@ -129,7 +182,7 @@ const mockFiles: FileItem[] = [
     category: "Documentation",
     description: "HVAC system specifications and requirements",
     tags: ["specs", "2024", "requirements"],
-    url: "/files/hvac_specs_2024.pdf"
+    url: "/files/hvac_specs_2024.pdf",
   },
   {
     id: "2",
@@ -140,7 +193,7 @@ const mockFiles: FileItem[] = [
     category: "Data",
     description: "Complete equipment catalog with pricing",
     tags: ["equipment", "catalog", "pricing"],
-    url: "/files/equipment_catalog.xlsx"
+    url: "/files/equipment_catalog.xlsx",
   },
   {
     id: "3",
@@ -151,15 +204,18 @@ const mockFiles: FileItem[] = [
     category: "Drawings",
     description: "AutoCAD site layout drawing",
     tags: ["cad", "layout", "drawings"],
-    url: "/files/site_layout.dwg"
-  }
+    url: "/files/site_layout.dwg",
+  },
 ];
 
 export function FileDatabase() {
   const { state } = useHVAC();
   const [activeTab, setActiveTab] = useState("database");
-  const [connections, setConnections] = useState<DatabaseConnection[]>(mockConnections);
-  const [selectedConnection, setSelectedConnection] = useState<string | null>(null);
+  const [connections, setConnections] =
+    useState<DatabaseConnection[]>(mockConnections);
+  const [selectedConnection, setSelectedConnection] = useState<string | null>(
+    null,
+  );
   const [tables, setTables] = useState<TableSchema[]>(mockTables);
   const [selectedTable, setSelectedTable] = useState<string | null>(null);
   const [files, setFiles] = useState<FileItem[]>(mockFiles);
@@ -168,33 +224,46 @@ export function FileDatabase() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all-categories");
   const [showPassword, setShowPassword] = useState<Record<string, boolean>>({});
-  const [editingConnection, setEditingConnection] = useState<string | null>(null);
+  const [editingConnection, setEditingConnection] = useState<string | null>(
+    null,
+  );
   const [sqlQuery, setSqlQuery] = useState("");
   const [queryResults, setQueryResults] = useState<any[]>([]);
 
   // New connection form
-  const [newConnection, setNewConnection] = useState<Partial<DatabaseConnection>>({
+  const [newConnection, setNewConnection] = useState<
+    Partial<DatabaseConnection>
+  >({
     name: "",
     type: "PostgreSQL",
     host: "",
     port: 5432,
     database: "",
     username: "",
-    password: ""
+    password: "",
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleConnectionTest = useCallback(async (connectionId: string) => {
-    const connection = connections.find(c => c.id === connectionId);
-    if (!connection) return;
+  const handleConnectionTest = useCallback(
+    async (connectionId: string) => {
+      const connection = connections.find((c) => c.id === connectionId);
+      if (!connection) return;
 
-    setConnections(prev => prev.map(c => 
-      c.id === connectionId 
-        ? { ...c, status: 'connected', lastConnected: new Date().toISOString() }
-        : c
-    ));
-  }, [connections]);
+      setConnections((prev) =>
+        prev.map((c) =>
+          c.id === connectionId
+            ? {
+                ...c,
+                status: "connected",
+                lastConnected: new Date().toISOString(),
+              }
+            : c,
+        ),
+      );
+    },
+    [connections],
+  );
 
   const handleAddConnection = useCallback(() => {
     if (!newConnection.name || !newConnection.host || !newConnection.database) {
@@ -210,10 +279,10 @@ export function FileDatabase() {
       database: newConnection.database!,
       username: newConnection.username!,
       password: newConnection.password,
-      status: 'disconnected'
+      status: "disconnected",
     };
 
-    setConnections(prev => [...prev, connection]);
+    setConnections((prev) => [...prev, connection]);
     setNewConnection({
       name: "",
       type: "PostgreSQL",
@@ -221,94 +290,116 @@ export function FileDatabase() {
       port: 5432,
       database: "",
       username: "",
-      password: ""
+      password: "",
     });
   }, [newConnection]);
 
-  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const handleFileUpload = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
 
-    setIsUploading(true);
-    setUploadProgress(0);
+      setIsUploading(true);
+      setUploadProgress(0);
 
-    // Simulate upload progress
-    const interval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setIsUploading(false);
-          
-          // Add file to list
-          const newFile: FileItem = {
-            id: Date.now().toString(),
-            name: file.name,
-            type: file.type,
-            size: file.size,
-            uploadDate: new Date().toISOString().split('T')[0],
-            category: getFileCategory(file.type),
-            description: "",
-            tags: [],
-            url: URL.createObjectURL(file)
-          };
-          
-          setFiles(prev => [newFile, ...prev]);
-          return 100;
-        }
-        return prev + 10;
-      });
-    }, 200);
-  }, []);
+      // Simulate upload progress
+      const interval = setInterval(() => {
+        setUploadProgress((prev) => {
+          if (prev >= 100) {
+            clearInterval(interval);
+            setIsUploading(false);
+
+            // Add file to list
+            const newFile: FileItem = {
+              id: Date.now().toString(),
+              name: file.name,
+              type: file.type,
+              size: file.size,
+              uploadDate: new Date().toISOString().split("T")[0],
+              category: getFileCategory(file.type),
+              description: "",
+              tags: [],
+              url: URL.createObjectURL(file),
+            };
+
+            setFiles((prev) => [newFile, ...prev]);
+            return 100;
+          }
+          return prev + 10;
+        });
+      }, 200);
+    },
+    [],
+  );
 
   const getFileCategory = (mimeType: string): string => {
-    if (mimeType.startsWith('image/')) return 'Images';
-    if (mimeType.includes('pdf')) return 'Documentation';
-    if (mimeType.includes('spreadsheet') || mimeType.includes('excel')) return 'Data';
-    if (mimeType.includes('cad') || mimeType.includes('dwg')) return 'Drawings';
-    return 'Other';
+    if (mimeType.startsWith("image/")) return "Images";
+    if (mimeType.includes("pdf")) return "Documentation";
+    if (mimeType.includes("spreadsheet") || mimeType.includes("excel"))
+      return "Data";
+    if (mimeType.includes("cad") || mimeType.includes("dwg")) return "Drawings";
+    return "Other";
   };
 
   const getFileIcon = (mimeType: string) => {
-    if (mimeType.startsWith('image/')) return <FileImage className="w-4 h-4" />;
-    if (mimeType.includes('pdf')) return <FileText className="w-4 h-4" />;
-    if (mimeType.includes('spreadsheet') || mimeType.includes('excel')) return <FileSpreadsheet className="w-4 h-4" />;
+    if (mimeType.startsWith("image/")) return <FileImage className="w-4 h-4" />;
+    if (mimeType.includes("pdf")) return <FileText className="w-4 h-4" />;
+    if (mimeType.includes("spreadsheet") || mimeType.includes("excel"))
+      return <FileSpreadsheet className="w-4 h-4" />;
     return <FileText className="w-4 h-4" />;
   };
 
   const formatFileSize = (bytes: number): string => {
-    const units = ['B', 'KB', 'MB', 'GB'];
+    const units = ["B", "KB", "MB", "GB"];
     let size = bytes;
     let unitIndex = 0;
-    
+
     while (size >= 1024 && unitIndex < units.length - 1) {
       size /= 1024;
       unitIndex++;
     }
-    
+
     return `${size.toFixed(1)} ${units[unitIndex]}`;
   };
 
-  const filteredFiles = files.filter(file => {
-    const matchesSearch = file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         file.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         file.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    
-    const matchesCategory = selectedCategory === "all-categories" || file.category === selectedCategory;
-    
+  const filteredFiles = files.filter((file) => {
+    const matchesSearch =
+      file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      file.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      file.tags.some((tag) =>
+        tag.toLowerCase().includes(searchQuery.toLowerCase()),
+      );
+
+    const matchesCategory =
+      selectedCategory === "all-categories" ||
+      file.category === selectedCategory;
+
     return matchesSearch && matchesCategory;
   });
 
   const executeQuery = useCallback((query: string) => {
     // Mock query execution
-    if (query.toLowerCase().includes('select')) {
+    if (query.toLowerCase().includes("select")) {
       const mockData = [
         { id: 1, name: "Project Alpha", client: "ACME Corp", status: "Active" },
-        { id: 2, name: "Project Beta", client: "Tech Industries", status: "Completed" },
-        { id: 3, name: "Project Gamma", client: "Manufacturing Co", status: "In Progress" }
+        {
+          id: 2,
+          name: "Project Beta",
+          client: "Tech Industries",
+          status: "Completed",
+        },
+        {
+          id: 3,
+          name: "Project Gamma",
+          client: "Manufacturing Co",
+          status: "In Progress",
+        },
       ];
       setQueryResults(mockData);
     } else {
-      setQueryResults([{ message: "Query executed successfully", affected_rows: 3 }]);
+      setQueryResults([
+        { message: "Query executed successfully", affected_rows: 3 },
+      ]);
     }
   }, []);
 
@@ -317,13 +408,18 @@ export function FileDatabase() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">File & Database Management</h2>
-          <p className="text-gray-600">Manage project files, database connections, and data operations</p>
+          <h2 className="text-2xl font-bold text-gray-900">
+            File & Database Management
+          </h2>
+          <p className="text-gray-600">
+            Manage project files, database connections, and data operations
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-blue-50">
             <Database className="w-3 h-3 mr-1" />
-            {connections.filter(c => c.status === 'connected').length} Connected
+            {connections.filter((c) => c.status === "connected").length}{" "}
+            Connected
           </Badge>
           <Badge variant="outline" className="bg-green-50">
             <FileText className="w-3 h-3 mr-1" />
@@ -369,22 +465,28 @@ export function FileDatabase() {
                     <div
                       key={connection.id}
                       className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                        selectedConnection === connection.id 
-                          ? 'border-blue-500 bg-blue-50' 
-                          : 'border-gray-200 hover:border-gray-300'
+                        selectedConnection === connection.id
+                          ? "border-blue-500 bg-blue-50"
+                          : "border-gray-200 hover:border-gray-300"
                       }`}
                       onClick={() => setSelectedConnection(connection.id)}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className={`w-3 h-3 rounded-full ${
-                            connection.status === 'connected' ? 'bg-green-500' :
-                            connection.status === 'error' ? 'bg-red-500' : 'bg-gray-400'
-                          }`} />
+                          <div
+                            className={`w-3 h-3 rounded-full ${
+                              connection.status === "connected"
+                                ? "bg-green-500"
+                                : connection.status === "error"
+                                  ? "bg-red-500"
+                                  : "bg-gray-400"
+                            }`}
+                          />
                           <div>
                             <h4 className="font-semibold">{connection.name}</h4>
                             <p className="text-sm text-gray-600">
-                              {connection.type} - {connection.host}:{connection.port}
+                              {connection.type} - {connection.host}:
+                              {connection.port}
                             </p>
                           </div>
                         </div>
@@ -414,7 +516,8 @@ export function FileDatabase() {
                       </div>
                       {connection.lastConnected && (
                         <p className="text-xs text-gray-500 mt-2">
-                          Last connected: {new Date(connection.lastConnected).toLocaleString()}
+                          Last connected:{" "}
+                          {new Date(connection.lastConnected).toLocaleString()}
                         </p>
                       )}
                     </div>
@@ -437,16 +540,23 @@ export function FileDatabase() {
                   <Input
                     id="connectionName"
                     value={newConnection.name || ""}
-                    onChange={(e) => setNewConnection(prev => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) =>
+                      setNewConnection((prev) => ({
+                        ...prev,
+                        name: e.target.value,
+                      }))
+                    }
                     placeholder="My Database"
                   />
                 </div>
 
                 <div>
                   <Label htmlFor="connectionType">Database Type</Label>
-                  <Select 
-                    value={newConnection.type} 
-                    onValueChange={(value) => setNewConnection(prev => ({ ...prev, type: value }))}
+                  <Select
+                    value={newConnection.type}
+                    onValueChange={(value) =>
+                      setNewConnection((prev) => ({ ...prev, type: value }))
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -466,7 +576,12 @@ export function FileDatabase() {
                     <Input
                       id="connectionHost"
                       value={newConnection.host || ""}
-                      onChange={(e) => setNewConnection(prev => ({ ...prev, host: e.target.value }))}
+                      onChange={(e) =>
+                        setNewConnection((prev) => ({
+                          ...prev,
+                          host: e.target.value,
+                        }))
+                      }
                       placeholder="localhost"
                     />
                   </div>
@@ -476,7 +591,12 @@ export function FileDatabase() {
                       id="connectionPort"
                       type="number"
                       value={newConnection.port || ""}
-                      onChange={(e) => setNewConnection(prev => ({ ...prev, port: parseInt(e.target.value) || 5432 }))}
+                      onChange={(e) =>
+                        setNewConnection((prev) => ({
+                          ...prev,
+                          port: parseInt(e.target.value) || 5432,
+                        }))
+                      }
                       placeholder="5432"
                     />
                   </div>
@@ -487,7 +607,12 @@ export function FileDatabase() {
                   <Input
                     id="connectionDatabase"
                     value={newConnection.database || ""}
-                    onChange={(e) => setNewConnection(prev => ({ ...prev, database: e.target.value }))}
+                    onChange={(e) =>
+                      setNewConnection((prev) => ({
+                        ...prev,
+                        database: e.target.value,
+                      }))
+                    }
                     placeholder="database_name"
                   />
                 </div>
@@ -497,7 +622,12 @@ export function FileDatabase() {
                   <Input
                     id="connectionUsername"
                     value={newConnection.username || ""}
-                    onChange={(e) => setNewConnection(prev => ({ ...prev, username: e.target.value }))}
+                    onChange={(e) =>
+                      setNewConnection((prev) => ({
+                        ...prev,
+                        username: e.target.value,
+                      }))
+                    }
                     placeholder="username"
                   />
                 </div>
@@ -509,7 +639,12 @@ export function FileDatabase() {
                       id="connectionPassword"
                       type={showPassword.new ? "text" : "password"}
                       value={newConnection.password || ""}
-                      onChange={(e) => setNewConnection(prev => ({ ...prev, password: e.target.value }))}
+                      onChange={(e) =>
+                        setNewConnection((prev) => ({
+                          ...prev,
+                          password: e.target.value,
+                        }))
+                      }
                       placeholder="password"
                     />
                     <Button
@@ -517,9 +652,15 @@ export function FileDatabase() {
                       variant="ghost"
                       size="sm"
                       className="absolute right-1 top-1 h-6 w-6 p-0"
-                      onClick={() => setShowPassword(prev => ({ ...prev, new: !prev.new }))}
+                      onClick={() =>
+                        setShowPassword((prev) => ({ ...prev, new: !prev.new }))
+                      }
                     >
-                      {showPassword.new ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                      {showPassword.new ? (
+                        <EyeOff className="w-3 h-3" />
+                      ) : (
+                        <Eye className="w-3 h-3" />
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -546,7 +687,9 @@ export function FileDatabase() {
                     <Card
                       key={table.name}
                       className={`cursor-pointer transition-all ${
-                        selectedTable === table.name ? 'ring-2 ring-blue-500' : ''
+                        selectedTable === table.name
+                          ? "ring-2 ring-blue-500"
+                          : ""
                       }`}
                       onClick={() => setSelectedTable(table.name)}
                     >
@@ -557,11 +700,22 @@ export function FileDatabase() {
                         </div>
                         <div className="space-y-1">
                           {table.columns.slice(0, 3).map((column) => (
-                            <div key={column.name} className="flex items-center gap-2 text-sm">
-                              {column.primary && <Key className="w-3 h-3 text-yellow-500" />}
-                              {column.foreign && <Users className="w-3 h-3 text-blue-500" />}
-                              <span className="text-gray-600">{column.name}</span>
-                              <span className="text-xs text-gray-400">({column.type})</span>
+                            <div
+                              key={column.name}
+                              className="flex items-center gap-2 text-sm"
+                            >
+                              {column.primary && (
+                                <Key className="w-3 h-3 text-yellow-500" />
+                              )}
+                              {column.foreign && (
+                                <Users className="w-3 h-3 text-blue-500" />
+                              )}
+                              <span className="text-gray-600">
+                                {column.name}
+                              </span>
+                              <span className="text-xs text-gray-400">
+                                ({column.type})
+                              </span>
                             </div>
                           ))}
                           {table.columns.length > 3 && (
@@ -597,7 +751,7 @@ export function FileDatabase() {
                   disabled={isUploading}
                 >
                   <Upload className="w-4 h-4 mr-2" />
-                  {isUploading ? 'Uploading...' : 'Choose Files'}
+                  {isUploading ? "Uploading..." : "Choose Files"}
                 </Button>
 
                 <input
@@ -629,13 +783,20 @@ export function FileDatabase() {
 
                 <div>
                   <Label>Category Filter</Label>
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <Select
+                    value={selectedCategory}
+                    onValueChange={setSelectedCategory}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all-categories">All Categories</SelectItem>
-                      <SelectItem value="Documentation">Documentation</SelectItem>
+                      <SelectItem value="all-categories">
+                        All Categories
+                      </SelectItem>
+                      <SelectItem value="Documentation">
+                        Documentation
+                      </SelectItem>
                       <SelectItem value="Data">Data</SelectItem>
                       <SelectItem value="Drawings">Drawings</SelectItem>
                       <SelectItem value="Images">Images</SelectItem>
@@ -666,11 +827,13 @@ export function FileDatabase() {
                           <div className="flex-shrink-0">
                             {getFileIcon(file.type)}
                           </div>
-                          
+
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-medium truncate">{file.name}</h4>
+                            <h4 className="font-medium truncate">
+                              {file.name}
+                            </h4>
                             <p className="text-sm text-gray-600 truncate">
-                              {file.description || 'No description'}
+                              {file.description || "No description"}
                             </p>
                             <div className="flex items-center gap-2 mt-1">
                               <Badge variant="outline" className="text-xs">
@@ -707,17 +870,23 @@ export function FileDatabase() {
                             <Button variant="ghost" size="sm">
                               <Copy className="w-3 h-3" />
                             </Button>
-                            <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-red-600 hover:text-red-700"
+                            >
                               <Trash2 className="w-3 h-3" />
                             </Button>
                           </div>
                         </div>
                       ))}
-                      
+
                       {filteredFiles.length === 0 && (
                         <div className="text-center py-8 text-gray-500">
                           <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                          <h3 className="text-lg font-semibold mb-2">No files found</h3>
+                          <h3 className="text-lg font-semibold mb-2">
+                            No files found
+                          </h3>
                           <p>Upload files or adjust your search criteria</p>
                         </div>
                       )}
@@ -748,11 +917,13 @@ export function FileDatabase() {
                       <SelectValue placeholder="Choose a database connection" />
                     </SelectTrigger>
                     <SelectContent>
-                      {connections.filter(c => c.status === 'connected').map((connection) => (
-                        <SelectItem key={connection.id} value={connection.id}>
-                          {connection.name} ({connection.database})
-                        </SelectItem>
-                      ))}
+                      {connections
+                        .filter((c) => c.status === "connected")
+                        .map((connection) => (
+                          <SelectItem key={connection.id} value={connection.id}>
+                            {connection.name} ({connection.database})
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -770,7 +941,7 @@ export function FileDatabase() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button 
+                  <Button
                     onClick={() => executeQuery(sqlQuery)}
                     disabled={!sqlQuery.trim()}
                   >
@@ -789,7 +960,9 @@ export function FileDatabase() {
                       variant="ghost"
                       size="sm"
                       className="text-left justify-start w-full"
-                      onClick={() => setSqlQuery("SELECT * FROM projects LIMIT 10;")}
+                      onClick={() =>
+                        setSqlQuery("SELECT * FROM projects LIMIT 10;")
+                      }
                     >
                       Select all projects
                     </Button>
@@ -797,7 +970,11 @@ export function FileDatabase() {
                       variant="ghost"
                       size="sm"
                       className="text-left justify-start w-full"
-                      onClick={() => setSqlQuery("SELECT name, manufacturer, price FROM equipment WHERE price > 1000;")}
+                      onClick={() =>
+                        setSqlQuery(
+                          "SELECT name, manufacturer, price FROM equipment WHERE price > 1000;",
+                        )
+                      }
                     >
                       Select expensive equipment
                     </Button>
@@ -805,7 +982,11 @@ export function FileDatabase() {
                       variant="ghost"
                       size="sm"
                       className="text-left justify-start w-full"
-                      onClick={() => setSqlQuery("INSERT INTO projects (name, client, status) VALUES ('New Project', 'Client Name', 'Active');")}
+                      onClick={() =>
+                        setSqlQuery(
+                          "INSERT INTO projects (name, client, status) VALUES ('New Project', 'Client Name', 'Active');",
+                        )
+                      }
                     >
                       Insert new project
                     </Button>
@@ -827,7 +1008,10 @@ export function FileDatabase() {
                   <ScrollArea className="h-[400px]">
                     <div className="space-y-3">
                       {queryResults.map((row, index) => (
-                        <div key={index} className="p-2 bg-gray-50 rounded text-sm">
+                        <div
+                          key={index}
+                          className="p-2 bg-gray-50 rounded text-sm"
+                        >
                           <pre className="whitespace-pre-wrap">
                             {JSON.stringify(row, null, 2)}
                           </pre>
@@ -838,7 +1022,9 @@ export function FileDatabase() {
                 ) : (
                   <div className="text-center py-8 text-gray-500">
                     <Table className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                    <h3 className="text-lg font-semibold mb-2">No query results</h3>
+                    <h3 className="text-lg font-semibold mb-2">
+                      No query results
+                    </h3>
                     <p>Execute a SQL query to see results here</p>
                   </div>
                 )}
@@ -862,7 +1048,8 @@ export function FileDatabase() {
                 <Alert>
                   <AlertTriangle className="h-4 w-4" />
                   <AlertDescription>
-                    Database credentials are encrypted and stored securely. Access is logged for security purposes.
+                    Database credentials are encrypted and stored securely.
+                    Access is logged for security purposes.
                   </AlertDescription>
                 </Alert>
 
@@ -924,12 +1111,12 @@ export function FileDatabase() {
                     <Download className="w-4 h-4 mr-2" />
                     Export Project Data
                   </Button>
-                  
+
                   <Button className="w-full" variant="outline">
                     <Save className="w-4 h-4 mr-2" />
                     Backup Database
                   </Button>
-                  
+
                   <Button className="w-full" variant="outline">
                     <Upload className="w-4 h-4 mr-2" />
                     Import Data

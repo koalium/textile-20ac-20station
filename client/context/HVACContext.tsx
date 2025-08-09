@@ -155,7 +155,10 @@ type HVACAction =
   | { type: "UPDATE_RETURN_DUCT"; payload: Partial<DuctConfig> }
   | { type: "ADD_SELECTED_EQUIPMENT"; payload: SelectedEquipment }
   | { type: "REMOVE_SELECTED_EQUIPMENT"; payload: string }
-  | { type: "UPDATE_SELECTED_EQUIPMENT"; payload: { id: string; updates: Partial<SelectedEquipment> } }
+  | {
+      type: "UPDATE_SELECTED_EQUIPMENT";
+      payload: { id: string; updates: Partial<SelectedEquipment> };
+    }
   | { type: "CLEAR_SELECTED_EQUIPMENT" }
   | { type: "SAVE_DESIGN"; payload: { name: string } }
   | { type: "LOAD_DESIGN"; payload: string }
@@ -164,8 +167,14 @@ type HVACAction =
       type: "UPDATE_DESIGN";
       payload: { designId: string; updates: Partial<SavedDesign> };
     }
-  | { type: "SET_VALIDATION_STATE"; payload: { section: keyof HVACState['validation']; state: ValidationState } }
-  | { type: "CLEAR_VALIDATION_ERRORS"; payload?: keyof HVACState['validation'] }
+  | {
+      type: "SET_VALIDATION_STATE";
+      payload: {
+        section: keyof HVACState["validation"];
+        state: ValidationState;
+      };
+    }
+  | { type: "CLEAR_VALIDATION_ERRORS"; payload?: keyof HVACState["validation"] }
   | { type: "SET_AUTO_SAVING"; payload: boolean }
   | { type: "SET_LAST_SAVED"; payload: string }
   | { type: "SET_UNSAVED_CHANGES"; payload: boolean }
@@ -421,9 +430,9 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
 
     case "ADD_SELECTED_EQUIPMENT":
       const existingIndex = state.selectedEquipment.findIndex(
-        eq => eq.id === action.payload.id
+        (eq) => eq.id === action.payload.id,
       );
-      
+
       if (existingIndex >= 0) {
         // Update existing equipment quantity
         return {
@@ -433,16 +442,17 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
               ? {
                   ...eq,
                   quantity: eq.quantity + action.payload.quantity,
-                  totalPrice: eq.unitPrice * (eq.quantity + action.payload.quantity)
+                  totalPrice:
+                    eq.unitPrice * (eq.quantity + action.payload.quantity),
                 }
-              : eq
-          )
+              : eq,
+          ),
         };
       } else {
         // Add new equipment
         return {
           ...state,
-          selectedEquipment: [...state.selectedEquipment, action.payload]
+          selectedEquipment: [...state.selectedEquipment, action.payload],
         };
       }
 
@@ -450,24 +460,24 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
       return {
         ...state,
         selectedEquipment: state.selectedEquipment.filter(
-          eq => eq.id !== action.payload
-        )
+          (eq) => eq.id !== action.payload,
+        ),
       };
 
     case "UPDATE_SELECTED_EQUIPMENT":
       return {
         ...state,
-        selectedEquipment: state.selectedEquipment.map(eq =>
+        selectedEquipment: state.selectedEquipment.map((eq) =>
           eq.id === action.payload.id
             ? { ...eq, ...action.payload.updates }
-            : eq
-        )
+            : eq,
+        ),
       };
 
     case "CLEAR_SELECTED_EQUIPMENT":
       return {
         ...state,
-        selectedEquipment: []
+        selectedEquipment: [],
       };
 
     case "SAVE_DESIGN":
@@ -491,9 +501,14 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
           totalArea:
             (parseFloat(state.buildingDimensions.length) || 0) *
             (parseFloat(state.buildingDimensions.width) || 0),
-          equipmentCount: state.acBlocks.length + state.selectedEquipment.length,
-          estimatedCost: state.selectedEquipment.reduce((sum, eq) => sum + eq.totalPrice, 0) +
-                        (state.acBlocks.length * 25000)
+          equipmentCount:
+            state.acBlocks.length + state.selectedEquipment.length,
+          estimatedCost:
+            state.selectedEquipment.reduce(
+              (sum, eq) => sum + eq.totalPrice,
+              0,
+            ) +
+            state.acBlocks.length * 25000,
         },
       };
       return {
@@ -580,9 +595,21 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         return {
           ...state,
           validation: {
-            projectData: { ...state.validation.projectData, errors: {}, warnings: {} },
-            buildingDimensions: { ...state.validation.buildingDimensions, errors: {}, warnings: {} },
-            loadEstimation: { ...state.validation.loadEstimation, errors: {}, warnings: {} },
+            projectData: {
+              ...state.validation.projectData,
+              errors: {},
+              warnings: {},
+            },
+            buildingDimensions: {
+              ...state.validation.buildingDimensions,
+              errors: {},
+              warnings: {},
+            },
+            loadEstimation: {
+              ...state.validation.loadEstimation,
+              errors: {},
+              warnings: {},
+            },
             overall: { ...state.validation.overall, errors: {}, warnings: {} },
           },
         };

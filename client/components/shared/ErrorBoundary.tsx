@@ -1,8 +1,8 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { Button } from '../ui/button';
-import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { AlertTriangle, RefreshCw, Bug, Home } from 'lucide-react';
+import React, { Component, ErrorInfo, ReactNode } from "react";
+import { Button } from "../ui/button";
+import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
+import { AlertTriangle, RefreshCw, Bug, Home } from "lucide-react";
 
 interface Props {
   children: ReactNode;
@@ -27,23 +27,23 @@ class ErrorBoundary extends Component<Props, State> {
       hasError: false,
       error: null,
       errorInfo: null,
-      errorId: this.errorId
+      errorId: this.errorId,
     };
   }
 
   static getDerivedStateFromError(error: Error): Partial<State> {
     return {
       hasError: true,
-      error
+      error,
     };
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ErrorBoundary caught an error:', error, errorInfo);
-    
+    console.error("ErrorBoundary caught an error:", error, errorInfo);
+
     this.setState({
       error,
-      errorInfo
+      errorInfo,
     });
 
     // Call optional error handler
@@ -52,7 +52,7 @@ class ErrorBoundary extends Component<Props, State> {
     }
 
     // Log error to external service in production
-    if (process.env.NODE_ENV === 'production') {
+    if (process.env.NODE_ENV === "production") {
       this.logErrorToService(error, errorInfo);
     }
   }
@@ -67,11 +67,11 @@ class ErrorBoundary extends Component<Props, State> {
       errorId: this.state.errorId,
       timestamp: new Date().toISOString(),
       url: window.location.href,
-      userAgent: navigator.userAgent
+      userAgent: navigator.userAgent,
     };
 
-    console.log('Error report:', errorReport);
-    
+    console.log("Error report:", errorReport);
+
     // Example: Send to error reporting service
     // fetch('/api/errors', {
     //   method: 'POST',
@@ -85,7 +85,7 @@ class ErrorBoundary extends Component<Props, State> {
       hasError: false,
       error: null,
       errorInfo: null,
-      errorId: Math.random().toString(36).substr(2, 9)
+      errorId: Math.random().toString(36).substr(2, 9),
     });
   };
 
@@ -94,7 +94,7 @@ class ErrorBoundary extends Component<Props, State> {
   };
 
   private handleGoHome = () => {
-    window.location.href = '/';
+    window.location.href = "/";
   };
 
   render() {
@@ -119,28 +119,40 @@ class ErrorBoundary extends Component<Props, State> {
                 <Bug className="w-4 h-4" />
                 <AlertTitle>Application Error</AlertTitle>
                 <AlertDescription>
-                  An unexpected error occurred in the HVAC Design Tool. 
-                  Don't worry, your work may still be saved. Please try the solutions below.
+                  An unexpected error occurred in the HVAC Design Tool. Don't
+                  worry, your work may still be saved. Please try the solutions
+                  below.
                 </AlertDescription>
               </Alert>
 
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-3">
-                  <Button onClick={this.handleRetry} className="flex items-center gap-2">
+                  <Button
+                    onClick={this.handleRetry}
+                    className="flex items-center gap-2"
+                  >
                     <RefreshCw className="w-4 h-4" />
                     Try Again
                   </Button>
-                  <Button onClick={this.handleReload} variant="outline" className="flex items-center gap-2">
+                  <Button
+                    onClick={this.handleReload}
+                    variant="outline"
+                    className="flex items-center gap-2"
+                  >
                     <RefreshCw className="w-4 h-4" />
                     Reload Page
                   </Button>
-                  <Button onClick={this.handleGoHome} variant="outline" className="flex items-center gap-2">
+                  <Button
+                    onClick={this.handleGoHome}
+                    variant="outline"
+                    className="flex items-center gap-2"
+                  >
                     <Home className="w-4 h-4" />
                     Go Home
                   </Button>
                 </div>
 
-                {process.env.NODE_ENV === 'development' && this.state.error && (
+                {process.env.NODE_ENV === "development" && this.state.error && (
                   <details className="mt-6">
                     <summary className="cursor-pointer text-sm font-medium text-gray-700 hover:text-gray-900">
                       Show technical details (Development Mode)
@@ -151,7 +163,9 @@ class ErrorBoundary extends Component<Props, State> {
                       </div>
                       <div className="mb-3">
                         <strong>Error Message:</strong>
-                        <pre className="mt-1 text-red-600">{this.state.error.message}</pre>
+                        <pre className="mt-1 text-red-600">
+                          {this.state.error.message}
+                        </pre>
                       </div>
                       {this.state.error.stack && (
                         <div className="mb-3">
@@ -174,7 +188,9 @@ class ErrorBoundary extends Component<Props, State> {
                 )}
 
                 <div className="text-sm text-gray-600 bg-blue-50 p-4 rounded-lg">
-                  <h4 className="font-medium text-blue-800 mb-2">What you can do:</h4>
+                  <h4 className="font-medium text-blue-800 mb-2">
+                    What you can do:
+                  </h4>
                   <ul className="space-y-1 text-blue-700">
                     <li>• Try refreshing the page to reload the application</li>
                     <li>• Check if any recent inputs caused the error</li>
@@ -184,7 +200,8 @@ class ErrorBoundary extends Component<Props, State> {
                 </div>
 
                 <div className="text-xs text-gray-500 pt-4 border-t">
-                  Error ID: {this.state.errorId} | Time: {new Date().toLocaleString()}
+                  Error ID: {this.state.errorId} | Time:{" "}
+                  {new Date().toLocaleString()}
                 </div>
               </div>
             </CardContent>
@@ -203,7 +220,7 @@ export default ErrorBoundary;
 export function withErrorBoundary<T extends object>(
   Component: React.ComponentType<T>,
   errorFallback?: ReactNode,
-  onError?: (error: Error, errorInfo: ErrorInfo) => void
+  onError?: (error: Error, errorInfo: ErrorInfo) => void,
 ) {
   const WrappedComponent = (props: T) => (
     <ErrorBoundary fallback={errorFallback} onError={onError}>
@@ -218,9 +235,9 @@ export function withErrorBoundary<T extends object>(
 // Hook for error reporting
 export function useErrorHandler() {
   const reportError = (error: Error, context?: string) => {
-    console.error('Manual error report:', error, context);
-    
-    if (process.env.NODE_ENV === 'production') {
+    console.error("Manual error report:", error, context);
+
+    if (process.env.NODE_ENV === "production") {
       // Send to error reporting service
       const errorReport = {
         message: error.message,
@@ -228,11 +245,11 @@ export function useErrorHandler() {
         context,
         timestamp: new Date().toISOString(),
         url: window.location.href,
-        userAgent: navigator.userAgent
+        userAgent: navigator.userAgent,
       };
-      
+
       // Example: Send to service
-      console.log('Error report:', errorReport);
+      console.log("Error report:", errorReport);
     }
   };
 

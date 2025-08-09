@@ -1,19 +1,19 @@
 // Storage utilities for HVAC design projects
-import { HVACState, SavedDesign } from '../context/HVACContext';
+import { HVACState, SavedDesign } from "../context/HVACContext";
 
 // Storage keys
 const STORAGE_KEYS = {
-  CURRENT_PROJECT: 'hvac_current_project',
-  SAVED_PROJECTS: 'hvac_saved_projects',
-  USER_PREFERENCES: 'hvac_user_preferences',
-  AUTO_SAVE_DATA: 'hvac_auto_save',
-  PROJECT_HISTORY: 'hvac_project_history',
-  EQUIPMENT_CACHE: 'hvac_equipment_cache',
-  RECENT_FILES: 'hvac_recent_files'
+  CURRENT_PROJECT: "hvac_current_project",
+  SAVED_PROJECTS: "hvac_saved_projects",
+  USER_PREFERENCES: "hvac_user_preferences",
+  AUTO_SAVE_DATA: "hvac_auto_save",
+  PROJECT_HISTORY: "hvac_project_history",
+  EQUIPMENT_CACHE: "hvac_equipment_cache",
+  RECENT_FILES: "hvac_recent_files",
 } as const;
 
 // Database name for IndexedDB
-const DB_NAME = 'HVACDesignDB';
+const DB_NAME = "HVACDesignDB";
 const DB_VERSION = 1;
 
 // Storage interfaces
@@ -43,11 +43,11 @@ export interface ProjectMetadata {
 }
 
 export interface UserPreferences {
-  theme: 'light' | 'dark' | 'auto';
+  theme: "light" | "dark" | "auto";
   autoSave: boolean;
   autoSaveInterval: number; // minutes
   maxHistoryEntries: number;
-  defaultUnits: 'metric' | 'imperial';
+  defaultUnits: "metric" | "imperial";
   language: string;
   notifications: boolean;
   backupEnabled: boolean;
@@ -58,23 +58,23 @@ export interface UserPreferences {
 export interface ProjectHistory {
   projectId: string;
   timestamp: string;
-  action: 'created' | 'modified' | 'saved' | 'loaded' | 'exported' | 'imported';
+  action: "created" | "modified" | "saved" | "loaded" | "exported" | "imported";
   description: string;
   data?: Partial<HVACState>;
 }
 
 // Default user preferences
 const DEFAULT_PREFERENCES: UserPreferences = {
-  theme: 'auto',
+  theme: "auto",
   autoSave: true,
   autoSaveInterval: 5,
   maxHistoryEntries: 50,
-  defaultUnits: 'metric',
-  language: 'en',
+  defaultUnits: "metric",
+  language: "en",
   notifications: true,
   backupEnabled: true,
   compressionEnabled: true,
-  recentProjectsLimit: 10
+  recentProjectsLimit: 10,
 };
 
 // Storage manager class
@@ -89,7 +89,10 @@ export class StorageManager {
       await this.initIndexedDB();
       this.isInitialized = true;
     } catch (error) {
-      console.warn('IndexedDB initialization failed, falling back to localStorage:', error);
+      console.warn(
+        "IndexedDB initialization failed, falling back to localStorage:",
+        error,
+      );
       this.isInitialized = true;
     }
   }
@@ -108,29 +111,39 @@ export class StorageManager {
         const db = (event.target as IDBOpenDBRequest).result;
 
         // Projects store
-        if (!db.objectStoreNames.contains('projects')) {
-          const projectStore = db.createObjectStore('projects', { keyPath: 'id' });
-          projectStore.createIndex('name', 'name', { unique: false });
-          projectStore.createIndex('lastModified', 'lastModified', { unique: false });
-          projectStore.createIndex('tags', 'tags', { unique: false, multiEntry: true });
+        if (!db.objectStoreNames.contains("projects")) {
+          const projectStore = db.createObjectStore("projects", {
+            keyPath: "id",
+          });
+          projectStore.createIndex("name", "name", { unique: false });
+          projectStore.createIndex("lastModified", "lastModified", {
+            unique: false,
+          });
+          projectStore.createIndex("tags", "tags", {
+            unique: false,
+            multiEntry: true,
+          });
         }
 
         // History store
-        if (!db.objectStoreNames.contains('history')) {
-          const historyStore = db.createObjectStore('history', { keyPath: 'id', autoIncrement: true });
-          historyStore.createIndex('projectId', 'projectId', { unique: false });
-          historyStore.createIndex('timestamp', 'timestamp', { unique: false });
-          historyStore.createIndex('action', 'action', { unique: false });
+        if (!db.objectStoreNames.contains("history")) {
+          const historyStore = db.createObjectStore("history", {
+            keyPath: "id",
+            autoIncrement: true,
+          });
+          historyStore.createIndex("projectId", "projectId", { unique: false });
+          historyStore.createIndex("timestamp", "timestamp", { unique: false });
+          historyStore.createIndex("action", "action", { unique: false });
         }
 
         // Equipment cache store
-        if (!db.objectStoreNames.contains('equipmentCache')) {
-          db.createObjectStore('equipmentCache', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains("equipmentCache")) {
+          db.createObjectStore("equipmentCache", { keyPath: "id" });
         }
 
         // User preferences store
-        if (!db.objectStoreNames.contains('preferences')) {
-          db.createObjectStore('preferences', { keyPath: 'key' });
+        if (!db.objectStoreNames.contains("preferences")) {
+          db.createObjectStore("preferences", { keyPath: "key" });
         }
       };
     });
@@ -141,7 +154,7 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      return this.saveToIndexedDB('projects', project);
+      return this.saveToIndexedDB("projects", project);
     } else {
       return this.saveToLocalStorage(STORAGE_KEYS.SAVED_PROJECTS, project);
     }
@@ -151,10 +164,13 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      return this.loadFromIndexedDB('projects', projectId);
+      return this.loadFromIndexedDB("projects", projectId);
     } else {
-      const projects = this.loadFromLocalStorage<StoredProject[]>(STORAGE_KEYS.SAVED_PROJECTS) || [];
-      return projects.find(p => p.id === projectId) || null;
+      const projects =
+        this.loadFromLocalStorage<StoredProject[]>(
+          STORAGE_KEYS.SAVED_PROJECTS,
+        ) || [];
+      return projects.find((p) => p.id === projectId) || null;
     }
   }
 
@@ -162,10 +178,14 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      const projects = await this.getAllFromIndexedDB<StoredProject>('projects');
+      const projects =
+        await this.getAllFromIndexedDB<StoredProject>("projects");
       return projects.map(this.projectToMetadata);
     } else {
-      const projects = this.loadFromLocalStorage<StoredProject[]>(STORAGE_KEYS.SAVED_PROJECTS) || [];
+      const projects =
+        this.loadFromLocalStorage<StoredProject[]>(
+          STORAGE_KEYS.SAVED_PROJECTS,
+        ) || [];
       return projects.map(this.projectToMetadata);
     }
   }
@@ -174,18 +194,24 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      return this.deleteFromIndexedDB('projects', projectId);
+      return this.deleteFromIndexedDB("projects", projectId);
     } else {
-      const projects = this.loadFromLocalStorage<StoredProject[]>(STORAGE_KEYS.SAVED_PROJECTS) || [];
-      const filtered = projects.filter(p => p.id !== projectId);
+      const projects =
+        this.loadFromLocalStorage<StoredProject[]>(
+          STORAGE_KEYS.SAVED_PROJECTS,
+        ) || [];
+      const filtered = projects.filter((p) => p.id !== projectId);
       this.saveToLocalStorage(STORAGE_KEYS.SAVED_PROJECTS, filtered);
     }
   }
 
-  async duplicateProject(projectId: string, newName: string): Promise<StoredProject> {
+  async duplicateProject(
+    projectId: string,
+    newName: string,
+  ): Promise<StoredProject> {
     const original = await this.loadProject(projectId);
     if (!original) {
-      throw new Error('Project not found');
+      throw new Error("Project not found");
     }
 
     const duplicate: StoredProject = {
@@ -194,7 +220,7 @@ export class StorageManager {
       name: newName,
       created: new Date().toISOString(),
       lastModified: new Date().toISOString(),
-      autoSave: false
+      autoSave: false,
     };
 
     await this.saveProject(duplicate);
@@ -206,21 +232,21 @@ export class StorageManager {
     const autoSaveData = {
       timestamp: new Date().toISOString(),
       data,
-      id: 'auto_save'
+      id: "auto_save",
     };
 
     if (this.db) {
-      await this.saveToIndexedDB('projects', {
+      await this.saveToIndexedDB("projects", {
         ...autoSaveData,
-        name: 'Auto Save',
-        description: 'Automatically saved project data',
-        version: '1.0.0',
-        thumbnail: '',
-        tags: ['auto-save'],
+        name: "Auto Save",
+        description: "Automatically saved project data",
+        version: "1.0.0",
+        thumbnail: "",
+        tags: ["auto-save"],
         fileSize: this.estimateSize(data),
         autoSave: true,
         created: autoSaveData.timestamp,
-        lastModified: autoSaveData.timestamp
+        lastModified: autoSaveData.timestamp,
       });
     } else {
       this.saveToLocalStorage(STORAGE_KEYS.AUTO_SAVE_DATA, autoSaveData);
@@ -231,43 +257,48 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      const autoSave = await this.loadFromIndexedDB('projects', 'auto_save');
+      const autoSave = await this.loadFromIndexedDB("projects", "auto_save");
       return autoSave?.data || null;
     } else {
-      const autoSave = this.loadFromLocalStorage<{ data: HVACState }>(STORAGE_KEYS.AUTO_SAVE_DATA);
+      const autoSave = this.loadFromLocalStorage<{ data: HVACState }>(
+        STORAGE_KEYS.AUTO_SAVE_DATA,
+      );
       return autoSave?.data || null;
     }
   }
 
   async clearAutoSave(): Promise<void> {
     if (this.db) {
-      await this.deleteFromIndexedDB('projects', 'auto_save');
+      await this.deleteFromIndexedDB("projects", "auto_save");
     } else {
       localStorage.removeItem(STORAGE_KEYS.AUTO_SAVE_DATA);
     }
   }
 
   // Project history
-  async addToHistory(entry: Omit<ProjectHistory, 'id'>): Promise<void> {
+  async addToHistory(entry: Omit<ProjectHistory, "id">): Promise<void> {
     await this.initialize();
 
     const historyEntry = {
       ...entry,
-      id: this.generateId()
+      id: this.generateId(),
     };
 
     if (this.db) {
-      await this.saveToIndexedDB('history', historyEntry);
+      await this.saveToIndexedDB("history", historyEntry);
     } else {
-      const history = this.loadFromLocalStorage<ProjectHistory[]>(STORAGE_KEYS.PROJECT_HISTORY) || [];
+      const history =
+        this.loadFromLocalStorage<ProjectHistory[]>(
+          STORAGE_KEYS.PROJECT_HISTORY,
+        ) || [];
       history.unshift(historyEntry);
-      
+
       // Limit history size
       const preferences = await this.getPreferences();
       if (history.length > preferences.maxHistoryEntries) {
         history.splice(preferences.maxHistoryEntries);
       }
-      
+
       this.saveToLocalStorage(STORAGE_KEYS.PROJECT_HISTORY, history);
     }
   }
@@ -276,14 +307,18 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      const allHistory = await this.getAllFromIndexedDB<ProjectHistory>('history');
-      return projectId 
-        ? allHistory.filter(h => h.projectId === projectId)
+      const allHistory =
+        await this.getAllFromIndexedDB<ProjectHistory>("history");
+      return projectId
+        ? allHistory.filter((h) => h.projectId === projectId)
         : allHistory;
     } else {
-      const history = this.loadFromLocalStorage<ProjectHistory[]>(STORAGE_KEYS.PROJECT_HISTORY) || [];
-      return projectId 
-        ? history.filter(h => h.projectId === projectId)
+      const history =
+        this.loadFromLocalStorage<ProjectHistory[]>(
+          STORAGE_KEYS.PROJECT_HISTORY,
+        ) || [];
+      return projectId
+        ? history.filter((h) => h.projectId === projectId)
         : history;
     }
   }
@@ -296,7 +331,7 @@ export class StorageManager {
     const updated = { ...current, ...preferences };
 
     if (this.db) {
-      await this.saveToIndexedDB('preferences', { key: 'user', ...updated });
+      await this.saveToIndexedDB("preferences", { key: "user", ...updated });
     } else {
       this.saveToLocalStorage(STORAGE_KEYS.USER_PREFERENCES, updated);
     }
@@ -306,10 +341,12 @@ export class StorageManager {
     await this.initialize();
 
     if (this.db) {
-      const stored = await this.loadFromIndexedDB('preferences', 'user');
+      const stored = await this.loadFromIndexedDB("preferences", "user");
       return { ...DEFAULT_PREFERENCES, ...stored };
     } else {
-      const stored = this.loadFromLocalStorage<UserPreferences>(STORAGE_KEYS.USER_PREFERENCES);
+      const stored = this.loadFromLocalStorage<UserPreferences>(
+        STORAGE_KEYS.USER_PREFERENCES,
+      );
       return { ...DEFAULT_PREFERENCES, ...stored };
     }
   }
@@ -318,42 +355,42 @@ export class StorageManager {
   async exportProject(projectId: string): Promise<Blob> {
     const project = await this.loadProject(projectId);
     if (!project) {
-      throw new Error('Project not found');
+      throw new Error("Project not found");
     }
 
     const exportData = {
-      version: '1.0.0',
+      version: "1.0.0",
       exportDate: new Date().toISOString(),
       project,
       metadata: {
-        application: 'HVAC Designer',
-        version: '1.0.0'
-      }
+        application: "HVAC Designer",
+        version: "1.0.0",
+      },
     };
 
     const jsonString = JSON.stringify(exportData, null, 2);
-    return new Blob([jsonString], { type: 'application/json' });
+    return new Blob([jsonString], { type: "application/json" });
   }
 
   async exportAllProjects(): Promise<Blob> {
     const projects = await this.getAllProjects();
     const fullProjects = await Promise.all(
-      projects.map(p => this.loadProject(p.id))
+      projects.map((p) => this.loadProject(p.id)),
     );
 
     const exportData = {
-      version: '1.0.0',
+      version: "1.0.0",
       exportDate: new Date().toISOString(),
       projects: fullProjects.filter(Boolean),
       metadata: {
-        application: 'HVAC Designer',
-        version: '1.0.0',
-        totalProjects: fullProjects.length
-      }
+        application: "HVAC Designer",
+        version: "1.0.0",
+        totalProjects: fullProjects.length,
+      },
     };
 
     const jsonString = JSON.stringify(exportData, null, 2);
-    return new Blob([jsonString], { type: 'application/json' });
+    return new Blob([jsonString], { type: "application/json" });
   }
 
   async importProject(file: File): Promise<StoredProject> {
@@ -362,7 +399,7 @@ export class StorageManager {
 
     // Validate import format
     if (!data.project || !data.version) {
-      throw new Error('Invalid project file format');
+      throw new Error("Invalid project file format");
     }
 
     const project: StoredProject = {
@@ -370,15 +407,15 @@ export class StorageManager {
       id: this.generateId(),
       created: new Date().toISOString(),
       lastModified: new Date().toISOString(),
-      autoSave: false
+      autoSave: false,
     };
 
     await this.saveProject(project);
     await this.addToHistory({
       projectId: project.id,
       timestamp: new Date().toISOString(),
-      action: 'imported',
-      description: `Imported project from file: ${file.name}`
+      action: "imported",
+      description: `Imported project from file: ${file.name}`,
     });
 
     return project;
@@ -389,7 +426,7 @@ export class StorageManager {
     const data = JSON.parse(text);
 
     if (!data.projects || !Array.isArray(data.projects)) {
-      throw new Error('Invalid projects file format');
+      throw new Error("Invalid projects file format");
     }
 
     const importedProjects: StoredProject[] = [];
@@ -400,7 +437,7 @@ export class StorageManager {
         id: this.generateId(),
         created: new Date().toISOString(),
         lastModified: new Date().toISOString(),
-        autoSave: false
+        autoSave: false,
       };
 
       await this.saveProject(project);
@@ -408,10 +445,10 @@ export class StorageManager {
     }
 
     await this.addToHistory({
-      projectId: 'bulk_import',
+      projectId: "bulk_import",
       timestamp: new Date().toISOString(),
-      action: 'imported',
-      description: `Imported ${importedProjects.length} projects from file: ${file.name}`
+      action: "imported",
+      description: `Imported ${importedProjects.length} projects from file: ${file.name}`,
     });
 
     return importedProjects;
@@ -422,32 +459,31 @@ export class StorageManager {
     const allProjects = await this.getAllProjects();
     const searchTerm = query.toLowerCase();
 
-    return allProjects.filter(project =>
-      project.name.toLowerCase().includes(searchTerm) ||
-      project.description?.toLowerCase().includes(searchTerm) ||
-      project.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+    return allProjects.filter(
+      (project) =>
+        project.name.toLowerCase().includes(searchTerm) ||
+        project.description?.toLowerCase().includes(searchTerm) ||
+        project.tags.some((tag) => tag.toLowerCase().includes(searchTerm)),
     );
   }
 
   async getProjectsByTag(tag: string): Promise<ProjectMetadata[]> {
     const allProjects = await this.getAllProjects();
-    return allProjects.filter(project =>
-      project.tags.includes(tag)
-    );
+    return allProjects.filter((project) => project.tags.includes(tag));
   }
 
   // Storage cleanup
   async cleanupStorage(): Promise<void> {
     const preferences = await this.getPreferences();
-    
+
     // Clean up old history entries
     const history = await this.getProjectHistory();
     if (history.length > preferences.maxHistoryEntries) {
       const toKeep = history.slice(0, preferences.maxHistoryEntries);
       if (this.db) {
         // Clear all history and re-add the ones to keep
-        const transaction = this.db.transaction(['history'], 'readwrite');
-        const store = transaction.objectStore('history');
+        const transaction = this.db.transaction(["history"], "readwrite");
+        const store = transaction.objectStore("history");
         await store.clear();
         for (const entry of toKeep) {
           await store.add(entry);
@@ -475,23 +511,26 @@ export class StorageManager {
       totalSize: projects.reduce((sum, p) => sum + p.fileSize, 0),
       historyEntries: history.length,
       autoSaveSize: autoSave ? this.estimateSize(autoSave) : 0,
-      lastCleanup: null // Could be stored in preferences
+      lastCleanup: null, // Could be stored in preferences
     };
   }
 
   // Helper methods
   private async saveToIndexedDB(storeName: string, data: any): Promise<void> {
-    if (!this.db) throw new Error('Database not initialized');
+    if (!this.db) throw new Error("Database not initialized");
 
-    const transaction = this.db.transaction([storeName], 'readwrite');
+    const transaction = this.db.transaction([storeName], "readwrite");
     const store = transaction.objectStore(storeName);
     await store.put(data);
   }
 
-  private async loadFromIndexedDB(storeName: string, key: string): Promise<any> {
-    if (!this.db) throw new Error('Database not initialized');
+  private async loadFromIndexedDB(
+    storeName: string,
+    key: string,
+  ): Promise<any> {
+    if (!this.db) throw new Error("Database not initialized");
 
-    const transaction = this.db.transaction([storeName], 'readonly');
+    const transaction = this.db.transaction([storeName], "readonly");
     const store = transaction.objectStore(storeName);
     const request = store.get(key);
 
@@ -502,9 +541,9 @@ export class StorageManager {
   }
 
   private async getAllFromIndexedDB<T>(storeName: string): Promise<T[]> {
-    if (!this.db) throw new Error('Database not initialized');
+    if (!this.db) throw new Error("Database not initialized");
 
-    const transaction = this.db.transaction([storeName], 'readonly');
+    const transaction = this.db.transaction([storeName], "readonly");
     const store = transaction.objectStore(storeName);
     const request = store.getAll();
 
@@ -514,10 +553,13 @@ export class StorageManager {
     });
   }
 
-  private async deleteFromIndexedDB(storeName: string, key: string): Promise<void> {
-    if (!this.db) throw new Error('Database not initialized');
+  private async deleteFromIndexedDB(
+    storeName: string,
+    key: string,
+  ): Promise<void> {
+    if (!this.db) throw new Error("Database not initialized");
 
-    const transaction = this.db.transaction([storeName], 'readwrite');
+    const transaction = this.db.transaction([storeName], "readwrite");
     const store = transaction.objectStore(storeName);
     await store.delete(key);
   }
@@ -526,8 +568,8 @@ export class StorageManager {
     try {
       localStorage.setItem(key, JSON.stringify(data));
     } catch (error) {
-      console.error('Failed to save to localStorage:', error);
-      throw new Error('Storage quota exceeded');
+      console.error("Failed to save to localStorage:", error);
+      throw new Error("Storage quota exceeded");
     }
   }
 
@@ -536,7 +578,7 @@ export class StorageManager {
       const item = localStorage.getItem(key);
       return item ? JSON.parse(item) : null;
     } catch (error) {
-      console.error('Failed to load from localStorage:', error);
+      console.error("Failed to load from localStorage:", error);
       return null;
     }
   }
@@ -550,7 +592,7 @@ export class StorageManager {
       created: project.created,
       thumbnail: project.thumbnail,
       tags: project.tags,
-      fileSize: project.fileSize
+      fileSize: project.fileSize,
     };
   }
 
@@ -574,21 +616,24 @@ export class AutoSaveManager {
 
   start(getData: () => HVACState, intervalMinutes: number = 5): void {
     this.stop();
-    
+
     if (!this.isEnabled) return;
 
-    this.intervalId = setInterval(async () => {
-      try {
-        const data = getData();
-        if (data && this.hasChanges(data)) {
-          await storageManager.autoSave(data);
-          this.pendingData = { ...data };
-          console.log('Auto-save completed');
+    this.intervalId = setInterval(
+      async () => {
+        try {
+          const data = getData();
+          if (data && this.hasChanges(data)) {
+            await storageManager.autoSave(data);
+            this.pendingData = { ...data };
+            console.log("Auto-save completed");
+          }
+        } catch (error) {
+          console.error("Auto-save failed:", error);
         }
-      } catch (error) {
-        console.error('Auto-save failed:', error);
-      }
-    }, intervalMinutes * 60 * 1000);
+      },
+      intervalMinutes * 60 * 1000,
+    );
   }
 
   stop(): void {
@@ -609,7 +654,7 @@ export class AutoSaveManager {
 
   private hasChanges(data: HVACState): boolean {
     if (!this.pendingData) return true;
-    
+
     // Simple comparison - in production, you might want a more sophisticated diff
     return JSON.stringify(data) !== JSON.stringify(this.pendingData);
   }
@@ -618,7 +663,7 @@ export class AutoSaveManager {
 // Export/Import utilities
 export const downloadFile = (blob: Blob, filename: string): void => {
   const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
+  const link = document.createElement("a");
   link.href = url;
   link.download = filename;
   document.body.appendChild(link);
@@ -628,7 +673,7 @@ export const downloadFile = (blob: Blob, filename: string): void => {
 };
 
 export const formatFileSize = (bytes: number): string => {
-  const units = ['B', 'KB', 'MB', 'GB'];
+  const units = ["B", "KB", "MB", "GB"];
   let size = bytes;
   let unitIndex = 0;
 
@@ -641,5 +686,5 @@ export const formatFileSize = (bytes: number): string => {
 };
 
 export const validateProjectFile = (file: File): boolean => {
-  return file.type === 'application/json' && file.size < 50 * 1024 * 1024; // 50MB limit
+  return file.type === "application/json" && file.size < 50 * 1024 * 1024; // 50MB limit
 };
