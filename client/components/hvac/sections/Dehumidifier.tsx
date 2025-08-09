@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
-import { CalculationResults } from "../shared/CalculationResults";
+import { MetricCard } from "../shared/MetricCard";
 import { CloudArrowDownIcon, CalculatorIcon, CubeIcon, BoltIcon, CurrencyDollarIcon } from "@heroicons/react/24/outline";
 
 interface DehumidifierInputs {
@@ -231,28 +231,28 @@ export function Dehumidifier() {
             gradient="from-pink-50 to-rose-50"
           >
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <CalculationResults
+              <MetricCard
                 title="Moisture Removal"
                 value={`${results.moistureRemovalRate.toFixed(2)} kg/h`}
                 description="Water vapor removed from air"
                 icon={CloudArrowDownIcon}
                 color="text-blue-600"
               />
-              <CalculationResults
+              <MetricCard
                 title="Condensate Flow"
                 value={`${results.condensateFlow.toFixed(2)} L/h`}
                 description="Liquid water production rate"
                 icon={CloudArrowDownIcon}
                 color="text-cyan-600"
               />
-              <CalculationResults
+              <MetricCard
                 title="Chiller Capacity"
                 value={`${results.chillerCapacity.toFixed(1)} kW`}
                 description={`Required cooling capacity (${results.chillerSize})`}
                 icon={CubeIcon}
                 color="text-purple-600"
               />
-              <CalculationResults
+              <MetricCard
                 title="Chiller COP"
                 value={results.chillerCOP.toFixed(1)}
                 description="Coefficient of performance"
@@ -267,21 +267,21 @@ export function Dehumidifier() {
             gradient="from-yellow-50 to-orange-50"
           >
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <CalculationResults
+              <MetricCard
                 title="Total Power"
                 value={`${results.energyConsumption.toFixed(1)} kW`}
                 description="Chiller + fans + pumps"
                 icon={BoltIcon}
                 color="text-yellow-600"
               />
-              <CalculationResults
+              <MetricCard
                 title="Daily Operating Cost"
                 value={`$${results.dailyOperatingCost.toFixed(2)}/day`}
                 description={`Based on ${inputs.operatingHours}h operation`}
                 icon={CurrencyDollarIcon}
                 color="text-green-600"
               />
-              <CalculationResults
+              <MetricCard
                 title="Annual Operating Cost"
                 value={`$${results.annualOperatingCost.toLocaleString()}/year`}
                 description="Annual electricity costs"
