@@ -554,6 +554,60 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
           : [...state.expandedSections, sectionId],
       };
 
+    case "SET_VALIDATION_STATE":
+      return {
+        ...state,
+        validation: {
+          ...state.validation,
+          [action.payload.section]: action.payload.state,
+        },
+        hasUnsavedChanges: true,
+      };
+
+    case "CLEAR_VALIDATION_ERRORS":
+      if (action.payload) {
+        return {
+          ...state,
+          validation: {
+            ...state.validation,
+            [action.payload]: {
+              ...state.validation[action.payload],
+              errors: {},
+              warnings: {},
+            },
+          },
+        };
+      } else {
+        return {
+          ...state,
+          validation: {
+            projectData: { ...state.validation.projectData, errors: {}, warnings: {} },
+            buildingDimensions: { ...state.validation.buildingDimensions, errors: {}, warnings: {} },
+            loadEstimation: { ...state.validation.loadEstimation, errors: {}, warnings: {} },
+            overall: { ...state.validation.overall, errors: {}, warnings: {} },
+          },
+        };
+      }
+
+    case "SET_AUTO_SAVING":
+      return {
+        ...state,
+        isAutoSaving: action.payload,
+      };
+
+    case "SET_LAST_SAVED":
+      return {
+        ...state,
+        lastSaved: action.payload,
+        hasUnsavedChanges: false,
+      };
+
+    case "SET_UNSAVED_CHANGES":
+      return {
+        ...state,
+        hasUnsavedChanges: action.payload,
+      };
+
     default:
       return state;
   }
