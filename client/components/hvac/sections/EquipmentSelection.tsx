@@ -477,7 +477,7 @@ export function EquipmentSelection() {
         {/* Other tabs would continue here... */}
         <TabsContent value="compare">
           <div className="text-center p-8">
-            <Compare className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <ArrowLeftRight className="w-12 h-12 text-gray-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">Equipment Comparison</h3>
             <p className="text-gray-600">Select up to 4 items to compare side by side</p>
           </div>
