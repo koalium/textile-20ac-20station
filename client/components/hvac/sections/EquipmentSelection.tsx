@@ -339,7 +339,7 @@ export function EquipmentSelection() {
                       <SelectValue placeholder="All Manufacturers" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">All Manufacturers</SelectItem>
+                      <SelectItem value="all-manufacturers">All Manufacturers</SelectItem>
                       {manufacturers.map(mfg => (
                         <SelectItem key={mfg} value={mfg}>{mfg}</SelectItem>
                       ))}
