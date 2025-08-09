@@ -247,6 +247,35 @@ const initialState: HVACState = {
   savedDesigns: [],
   activeDesignId: null,
   expandedSections: ["ac-station"],
+  validation: {
+    projectData: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+    buildingDimensions: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+    loadEstimation: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+    overall: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+  },
+  isAutoSaving: false,
+  lastSaved: null,
+  hasUnsavedChanges: false,
 };
 
 // Reducer
