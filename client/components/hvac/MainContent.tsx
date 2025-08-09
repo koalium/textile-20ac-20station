@@ -22,6 +22,8 @@ import { EquipmentSelection } from "./sections/EquipmentSelection";
 import { CostEstimation } from "./sections/CostEstimation";
 import { EnergyAnalysis } from "./sections/EnergyAnalysis";
 import { HVACView3D } from "./sections/HVACView3D";
+import { Humidifier } from "./sections/Humidifier";
+import { FileDatabase } from "./sections/FileDatabase";
 
 export function MainContent() {
   const { state } = useHVAC();
@@ -64,6 +66,8 @@ export function MainContent() {
         return <Dehumidifier />;
       case "file-database":
         return <FileDatabase />;
+      case "humidifier":
+        return <Humidifier />;
       case "equipment-selection":
         return <EquipmentSelection />;
       case "cost-estimation":

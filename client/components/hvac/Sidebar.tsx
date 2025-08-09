@@ -30,6 +30,7 @@ import {
   CalculatorIcon,
   BoltIcon,
   CubeTransparentIcon,
+  CircleStackIcon,
 } from "@heroicons/react/24/outline";
 
 const menuItems = [
@@ -158,6 +159,18 @@ const menuItems = [
     icon: CloudArrowDownIcon,
     label: "Dehumidifier",
     color: "from-pink-500 to-rose-500",
+  },
+  {
+    id: "humidifier",
+    icon: CloudIcon,
+    label: "Humidifier",
+    color: "from-cyan-500 to-blue-500",
+  },
+  {
+    id: "file-database",
+    icon: CircleStackIcon,
+    label: "File & Database",
+    color: "from-slate-500 to-gray-500",
   },
   {
     id: "file-database",
