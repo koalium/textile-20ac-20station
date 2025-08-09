@@ -22,8 +22,6 @@ import { EquipmentSelection } from "./sections/EquipmentSelection";
 import { CostEstimation } from "./sections/CostEstimation";
 import { EnergyAnalysis } from "./sections/EnergyAnalysis";
 import { HVACView3D } from "./sections/HVACView3D";
-import { Humidifier } from "./sections/Humidifier";
-import { FileDatabase } from "./sections/FileDatabase";
 
 export function MainContent() {
   const { state } = useHVAC();
