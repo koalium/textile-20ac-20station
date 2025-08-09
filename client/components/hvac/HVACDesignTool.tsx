@@ -1,6 +1,6 @@
 import React from "react";
 import { useHVAC } from "../../context/HVACContext";
-import { Sidebar } from "./Sidebar";
+import { SidebarNew as Sidebar } from "./SidebarNew";
 import { MainContent } from "./MainContent";
 import { FloatingActions } from "./shared/FloatingActions";
 import { StatusIndicator } from "./shared/StatusIndicator";
