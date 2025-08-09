@@ -711,9 +711,14 @@ export function PlanDrawing() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold text-gray-900 border-b-2 border-cyan-500 pb-2">
-          Plan & Drawing
-        </h2>
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900 border-b-2 border-cyan-500 pb-2">
+            Plan & Drawing
+          </h2>
+          <div className="mt-2 text-sm text-gray-500">
+            📐 Related sections: Technical Drawings • 3D View
+          </div>
+        </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-blue-50">
             Scale: 1:{Math.round(scale)} px/m
