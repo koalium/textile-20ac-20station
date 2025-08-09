@@ -237,11 +237,162 @@ export function SidebarNew() {
     dispatch({ type: "DELETE_DESIGN", payload: designId });
   };
 
-  const renderMenuItem = (item: MenuItem, index: number, isChild = false) => {
+  const renderMenuButton = (item: MenuItem, isChild = false) => {
     const Icon = item.icon;
     const isActive = state.activeSection === item.id;
+    const hasChildren = item.children && item.children.length > 0;
+
+    return (
+      <button
+        onClick={() => {
+          if (hasChildren) {
+            toggleSectionExpanded(item.id);
+          } else {
+            setActiveSection(item.id);
+          }
+        }}
+        className={`
+          w-full flex items-center p-3 rounded-xl transition-all duration-300 group
+          relative overflow-hidden
+          ${isChild ? 'py-2 text-sm ml-6' : ''}
+          ${
+            isActive
+              ? `bg-gradient-to-r ${item.color} text-white shadow-lg shadow-blue-500/25
+               transform scale-105 border border-white/20`
+              : "hover:bg-slate-700/50 text-slate-300 hover:text-white hover:scale-105"
+          }
+        `}
+        title={state.sidebarCollapsed ? item.label : undefined}
+      >
+        {/* Background glow effect */}
+        <div
+          className={`
+          absolute inset-0 bg-gradient-to-r ${item.color} opacity-0
+          group-hover:opacity-10 transition-opacity duration-300 rounded-xl
+        `}
+        ></div>
+
+        {/* Icon container with enhanced styling */}
+        <div
+          className={`
+          relative z-10 w-6 h-6 flex-shrink-0 transition-all duration-300
+          ${isActive ? "text-white drop-shadow-lg" : "group-hover:scale-110"}
+          ${isChild ? 'w-5 h-5' : ''}
+        `}
+        >
+          <Icon className="w-full h-full" />
+        </div>
+
+        {/* Text with smooth transitions */}
+        <span
+          className={`
+          relative z-10 ml-4 transition-all duration-500 font-medium flex-1
+          ${state.sidebarCollapsed ? "opacity-0 w-0 ml-0" : "opacity-100"}
+          ${isActive ? "text-white font-semibold" : ""}
+        `}
+        >
+          {item.label}
+        </span>
+
+        {/* Expand/Collapse indicator for parent sections */}
+        {hasChildren && !state.sidebarCollapsed && (
+          <div className="relative z-10 p-1">
+            {state.expandedSections.includes(item.id) ? (
+              <ChevronUpIcon className="w-4 h-4" />
+            ) : (
+              <ChevronDownIcon className="w-4 h-4" />
+            )}
+          </div>
+        )}
+
+        {/* Active indicator */}
+        {isActive && (
+          <div className="absolute right-2 w-2 h-2 bg-white rounded-full shadow-lg animate-pulse"></div>
+        )}
+      </button>
+    );
+  };
+
+  const renderACStationDesigns = (item: MenuItem) => {
     const isACStation = item.id === "ac-station";
     const isExpanded = state.expandedSections.includes(item.id);
+    const hasDesigns = isACStation && state.savedDesigns.length > 0;
+
+    if (!isACStation || !isExpanded || !hasDesigns || state.sidebarCollapsed) {
+      return null;
+    }
+
+    return (
+      <div className="ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
+        {state.savedDesigns.map((design, designIndex) => {
+          const isActiveDesign = state.activeDesignId === design.id;
+          const designActive = state.activeSection === "ac-station" && isActiveDesign;
+
+          return (
+            <div
+              key={design.id}
+              style={{
+                animationDelay: `${designIndex * 50}ms`,
+              }}
+              className="animate-fade-in"
+            >
+              <div
+                className={`
+                group/design flex items-center p-2 rounded-lg transition-all duration-200
+                ${
+                  designActive
+                    ? "bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-400/30"
+                    : "hover:bg-slate-700/30"
+                }
+              `}
+              >
+                <button
+                  onClick={() => loadDesign(design.id)}
+                  className="flex-1 flex items-center gap-3 text-left"
+                >
+                  <DocumentDuplicateIcon
+                    className={`w-4 h-4 ${designActive ? "text-blue-400" : "text-slate-400"}`}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div
+                      className={`text-sm font-medium truncate ${designActive ? "text-blue-300" : "text-slate-300"}`}
+                    >
+                      {design.name}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate">
+                      {design.summary.totalArea.toFixed(0)} m² •{" "}
+                      {design.summary.equipmentCount} units
+                    </div>
+                  </div>
+                </button>
+
+                {/* Design Actions */}
+                <div className="opacity-0 group-hover/design:opacity-100 transition-opacity flex gap-1">
+                  <button
+                    onClick={() => loadDesign(design.id)}
+                    className="p-1 hover:bg-blue-500/20 rounded text-blue-400 hover:text-blue-300"
+                    title="Load Design"
+                  >
+                    <EyeIcon className="w-3 h-3" />
+                  </button>
+                  <button
+                    onClick={() => deleteDesign(design.id)}
+                    className="p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300"
+                    title="Delete Design"
+                  >
+                    <TrashIcon className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderMenuItem = (item: MenuItem, index: number) => {
+    const isACStation = item.id === "ac-station";
     const hasDesigns = isACStation && state.savedDesigns.length > 0;
     const hasChildren = item.children && item.children.length > 0;
     const isChildExpanded = hasChildren && state.expandedSections.includes(item.id);
@@ -250,184 +401,45 @@ export function SidebarNew() {
       <li
         key={item.id}
         style={{ animationDelay: `${index * 50}ms` }}
-        className={`animate-fade-in ${isChild ? 'ml-6' : ''}`}
+        className="animate-fade-in"
       >
-        {/* Main Menu Item */}
+        {/* Main Menu Button */}
         <div className="relative">
-          <button
-            onClick={() => {
-              if (hasChildren) {
-                toggleSectionExpanded(item.id);
-              } else {
-                setActiveSection(item.id);
-              }
-            }}
-            className={`
-              w-full flex items-center p-3 rounded-xl transition-all duration-300 group
-              relative overflow-hidden
-              ${isChild ? 'py-2 text-sm' : ''}
-              ${
-                isActive
-                  ? `bg-gradient-to-r ${item.color} text-white shadow-lg shadow-blue-500/25
-                   transform scale-105 border border-white/20`
-                  : "hover:bg-slate-700/50 text-slate-300 hover:text-white hover:scale-105"
-              }
-            `}
-            title={state.sidebarCollapsed ? item.label : undefined}
-          >
-            {/* Background glow effect */}
-            <div
-              className={`
-              absolute inset-0 bg-gradient-to-r ${item.color} opacity-0
-              group-hover:opacity-10 transition-opacity duration-300 rounded-xl
-            `}
-            ></div>
+          {renderMenuButton(item)}
 
-            {/* Icon container with enhanced styling */}
-            <div
-              className={`
-              relative z-10 w-6 h-6 flex-shrink-0 transition-all duration-300
-              ${isActive ? "text-white drop-shadow-lg" : "group-hover:scale-110"}
-              ${isChild ? 'w-5 h-5' : ''}
-            `}
+          {/* Special handling for AC Station saved designs count */}
+          {isACStation && hasDesigns && !state.sidebarCollapsed && (
+            <button
+              onClick={() => toggleSectionExpanded(item.id)}
+              className="absolute right-2 top-3 flex items-center gap-2 z-20"
             >
-              <Icon className="w-full h-full" />
-            </div>
-
-            {/* Text with smooth transitions */}
-            <span
-              className={`
-              relative z-10 ml-4 transition-all duration-500 font-medium flex-1
-              ${state.sidebarCollapsed ? "opacity-0 w-0 ml-0" : "opacity-100"}
-              ${isActive ? "text-white font-semibold" : ""}
-            `}
-            >
-              {item.label}
-            </span>
-
-            {/* Expand/Collapse indicator for parent sections */}
-            {hasChildren && !state.sidebarCollapsed && (
-              <div className="relative z-10 p-1">
-                {isChildExpanded ? (
+              <span className="bg-white/20 text-xs px-2 py-1 rounded-full font-bold">
+                {state.savedDesigns.length}
+              </span>
+              <div className="p-1 hover:bg-white/20 rounded">
+                {state.expandedSections.includes(item.id) ? (
                   <ChevronUpIcon className="w-4 h-4" />
                 ) : (
                   <ChevronDownIcon className="w-4 h-4" />
                 )}
               </div>
-            )}
-
-            {/* Saved designs count and expand button for AC Station */}
-            {isACStation && hasDesigns && !state.sidebarCollapsed && (
-              <div className="relative z-10 flex items-center gap-2">
-                <span className="bg-white/20 text-xs px-2 py-1 rounded-full font-bold">
-                  {state.savedDesigns.length}
-                </span>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleSectionExpanded(item.id);
-                  }}
-                  className="p-1 hover:bg-white/20 rounded"
-                >
-                  {isExpanded ? (
-                    <ChevronUpIcon className="w-4 h-4" />
-                  ) : (
-                    <ChevronDownIcon className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            )}
-
-            {/* Active indicator */}
-            {isActive && (
-              <div className="absolute right-2 w-2 h-2 bg-white rounded-full shadow-lg animate-pulse"></div>
-            )}
-          </button>
-
-          {/* Child Menu Items */}
-          {hasChildren && isChildExpanded && !state.sidebarCollapsed && (
-            <div className="mt-2 ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
-              {item.children!.map((child, childIndex) => 
-                renderMenuItem(child, childIndex, true)
-              )}
-            </div>
+            </button>
           )}
-
-          {/* Saved Designs Child Items */}
-          {isACStation &&
-            isExpanded &&
-            hasDesigns &&
-            !state.sidebarCollapsed && (
-              <div className="mt-2 ml-6 space-y-1 border-l-2 border-slate-600/30 pl-4">
-                {state.savedDesigns.map((design, designIndex) => {
-                  const isActiveDesign =
-                    state.activeDesignId === design.id;
-                  const designActive =
-                    state.activeSection === "ac-station" &&
-                    isActiveDesign;
-
-                  return (
-                    <div
-                      key={design.id}
-                      style={{
-                        animationDelay: `${(index + designIndex + 1) * 50}ms`,
-                      }}
-                      className="animate-fade-in"
-                    >
-                      <div
-                        className={`
-                        group/design flex items-center p-2 rounded-lg transition-all duration-200
-                        ${
-                          designActive
-                            ? "bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-400/30"
-                            : "hover:bg-slate-700/30"
-                        }
-                      `}
-                      >
-                        <button
-                          onClick={() => loadDesign(design.id)}
-                          className="flex-1 flex items-center gap-3 text-left"
-                        >
-                          <DocumentDuplicateIcon
-                            className={`w-4 h-4 ${designActive ? "text-blue-400" : "text-slate-400"}`}
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div
-                              className={`text-sm font-medium truncate ${designActive ? "text-blue-300" : "text-slate-300"}`}
-                            >
-                              {design.name}
-                            </div>
-                            <div className="text-xs text-slate-500 truncate">
-                              {design.summary.totalArea.toFixed(0)} m² •{" "}
-                              {design.summary.equipmentCount} units
-                            </div>
-                          </div>
-                        </button>
-
-                        {/* Design Actions */}
-                        <div className="opacity-0 group-hover/design:opacity-100 transition-opacity flex gap-1">
-                          <button
-                            onClick={() => loadDesign(design.id)}
-                            className="p-1 hover:bg-blue-500/20 rounded text-blue-400 hover:text-blue-300"
-                            title="Load Design"
-                          >
-                            <EyeIcon className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={() => deleteDesign(design.id)}
-                            className="p-1 hover:bg-red-500/20 rounded text-red-400 hover:text-red-300"
-                            title="Delete Design"
-                          >
-                            <TrashIcon className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
         </div>
+
+        {/* Child Menu Items - No nested <li> elements */}
+        {hasChildren && isChildExpanded && !state.sidebarCollapsed && (
+          <div className="mt-2 space-y-1">
+            {item.children!.map((child, childIndex) => (
+              <div key={child.id} className="animate-fade-in">
+                {renderMenuButton(child, true)}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* AC Station Saved Designs - No nested <li> elements */}
+        {renderACStationDesigns(item)}
       </li>
     );
   };
