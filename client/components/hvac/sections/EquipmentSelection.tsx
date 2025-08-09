@@ -56,10 +56,10 @@ export function EquipmentSelection() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [comparison, setComparison] = useState<string[]>([]);
   const [filters, setFilters] = useState<EquipmentFilters>({
-    category: "",
-    subcategory: "",
-    manufacturer: "",
-    energyRating: "",
+    category: "all-categories",
+    subcategory: "all-subcategories",
+    manufacturer: "all-manufacturers",
+    energyRating: "all-ratings",
     minEfficiency: 70,
     maxPrice: 200000,
     minCapacity: 0,
