@@ -505,9 +505,9 @@ export function SidebarNew() {
             </div>
             <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                HVAC Designer
+                AC Station Designer
               </h1>
-              <p className="text-xs text-slate-400">Professional Tools</p>
+              <p className="text-xs text-slate-400">for Textile Industry</p>
             </div>
           </div>
           <button
@@ -531,20 +531,25 @@ export function SidebarNew() {
           {menuItems.map((item, index) => renderMenuItem(item, index))}
         </ul>
 
-        {/* Enhanced footer */}
+        {/* Enhanced footer with copyright */}
         {!state.sidebarCollapsed && (
           <div className="mt-8 p-4 bg-gradient-to-r from-slate-800 to-slate-700 rounded-xl border border-slate-600/30">
             <div className="text-center">
               <div className="text-xs text-slate-400 mb-2">
-                Advanced HVAC Design
+                AC Station Designer for Textile
               </div>
               <div className="flex items-center justify-center gap-1 text-xs text-slate-500">
                 <SparklesIcon className="w-3 h-3" />
                 Professional Edition
                 <SparklesIcon className="w-3 h-3" />
               </div>
-              <div className="mt-2 text-xs text-slate-400">
-                Enhanced Navigation
+              <div className="mt-3 pt-3 border-t border-slate-600/30">
+                <div className="text-xs text-slate-400 mb-1">
+                  © 2024 CIINC & Gerami
+                </div>
+                <div className="text-xs text-slate-500">
+                  All Rights Reserved
+                </div>
               </div>
             </div>
           </div>
