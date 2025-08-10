@@ -38,7 +38,10 @@ interface SystemIntegrationDashboardProps {
   compact?: boolean;
 }
 
-export function SystemIntegrationDashboard({ className = "", compact = false }: SystemIntegrationDashboardProps) {
+export function SystemIntegrationDashboard({
+  className = "",
+  compact = false,
+}: SystemIntegrationDashboardProps) {
   const [systemState, systemActions] = useSystemIntegration();
   const dataFlowMonitoring = useDataFlowMonitoring();
   const recommendations = useSystemRecommendations();
@@ -51,7 +54,9 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
     return "text-red-600";
   };
 
-  const getHealthBadgeVariant = (health: number): "default" | "secondary" | "destructive" | "outline" => {
+  const getHealthBadgeVariant = (
+    health: number,
+  ): "default" | "secondary" | "destructive" | "outline" => {
     if (health >= 90) return "default";
     if (health >= 70) return "secondary";
     return "destructive";
@@ -59,17 +64,22 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
 
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
-      case "high": return <AlertTriangle className="w-4 h-4 text-red-500" />;
-      case "medium": return <AlertCircle className="w-4 h-4 text-yellow-500" />;
-      case "low": return <Info className="w-4 h-4 text-blue-500" />;
-      default: return <Info className="w-4 h-4 text-gray-500" />;
+      case "high":
+        return <AlertTriangle className="w-4 h-4 text-red-500" />;
+      case "medium":
+        return <AlertCircle className="w-4 h-4 text-yellow-500" />;
+      case "low":
+        return <Info className="w-4 h-4 text-blue-500" />;
+      default:
+        return <Info className="w-4 h-4 text-gray-500" />;
     }
   };
 
-  const filteredEvents = systemState.events.filter(event => 
-    filterComponent === "all" || 
-    event.sourceComponent === filterComponent || 
-    event.affectedComponents.includes(filterComponent)
+  const filteredEvents = systemState.events.filter(
+    (event) =>
+      filterComponent === "all" ||
+      event.sourceComponent === filterComponent ||
+      event.affectedComponents.includes(filterComponent),
   );
 
   if (compact) {
@@ -84,30 +94,42 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-sm text-gray-600">System Health</span>
-            <Badge variant={getHealthBadgeVariant(systemState.health.overallHealth)}>
+            <Badge
+              variant={getHealthBadgeVariant(systemState.health.overallHealth)}
+            >
               {systemState.health.overallHealth}%
             </Badge>
           </div>
-          
+
           <div className="flex items-center justify-between">
             <span className="text-sm text-gray-600">Completeness</span>
-            <span className="text-sm font-medium">{systemState.completeness}%</span>
+            <span className="text-sm font-medium">
+              {systemState.completeness}%
+            </span>
           </div>
-          
+
           <Progress value={systemState.completeness} className="h-2" />
-          
+
           {recommendations.hasHighPriorityIssues && (
             <Alert>
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription className="text-xs">
-                {recommendations.recommendations.filter(r => r.severity === "high").length} high priority issues
+                {
+                  recommendations.recommendations.filter(
+                    (r) => r.severity === "high",
+                  ).length
+                }{" "}
+                high priority issues
               </AlertDescription>
             </Alert>
           )}
-          
+
           {systemState.nextRecommendedComponent && (
             <div className="text-xs text-gray-600">
-              Next: <span className="font-medium">{systemState.nextRecommendedComponent}</span>
+              Next:{" "}
+              <span className="font-medium">
+                {systemState.nextRecommendedComponent}
+              </span>
             </div>
           )}
         </CardContent>
@@ -123,10 +145,14 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <Activity className={`w-5 h-5 ${getHealthColor(systemState.health.overallHealth)}`} />
+                <Activity
+                  className={`w-5 h-5 ${getHealthColor(systemState.health.overallHealth)}`}
+                />
               </div>
               <div>
-                <div className="text-2xl font-bold">{systemState.health.overallHealth}%</div>
+                <div className="text-2xl font-bold">
+                  {systemState.health.overallHealth}%
+                </div>
                 <div className="text-sm text-gray-600">System Health</div>
               </div>
             </div>
@@ -140,7 +166,9 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                 <TrendingUp className="w-5 h-5 text-blue-600" />
               </div>
               <div>
-                <div className="text-2xl font-bold">{systemState.completeness}%</div>
+                <div className="text-2xl font-bold">
+                  {systemState.completeness}%
+                </div>
                 <div className="text-sm text-gray-600">Completeness</div>
               </div>
             </div>
@@ -154,7 +182,9 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                 <Workflow className="w-5 h-5 text-purple-600" />
               </div>
               <div>
-                <div className="text-2xl font-bold">{dataFlowMonitoring.totalFlows}</div>
+                <div className="text-2xl font-bold">
+                  {dataFlowMonitoring.totalFlows}
+                </div>
                 <div className="text-sm text-gray-600">Active Flows</div>
               </div>
             </div>
@@ -168,7 +198,9 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                 <AlertTriangle className="w-5 h-5 text-orange-600" />
               </div>
               <div>
-                <div className="text-2xl font-bold">{systemState.health.validationErrors}</div>
+                <div className="text-2xl font-bold">
+                  {systemState.health.validationErrors}
+                </div>
                 <div className="text-sm text-gray-600">Validation Errors</div>
               </div>
             </div>
@@ -235,9 +267,13 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
 
                 {systemState.nextRecommendedComponent && (
                   <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                    <div className="text-sm font-medium text-blue-800">Next Recommended Step</div>
+                    <div className="text-sm font-medium text-blue-800">
+                      Next Recommended Step
+                    </div>
                     <div className="text-sm text-blue-600 mt-1">
-                      {systemState.nextRecommendedComponent.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                      {systemState.nextRecommendedComponent
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (l) => l.toUpperCase())}
                     </div>
                   </div>
                 )}
@@ -255,7 +291,8 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                 <div className="grid grid-cols-2 gap-4 text-center">
                   <div>
                     <div className="text-2xl font-bold text-green-600">
-                      {dataFlowMonitoring.totalFlows - dataFlowMonitoring.blockedFlows}
+                      {dataFlowMonitoring.totalFlows -
+                        dataFlowMonitoring.blockedFlows}
                     </div>
                     <div className="text-sm text-gray-600">Active Flows</div>
                   </div>
@@ -268,11 +305,14 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                 </div>
 
                 <div className="pt-4 border-t">
-                  <div className="text-sm text-gray-600 mb-2">Recent Activity</div>
+                  <div className="text-sm text-gray-600 mb-2">
+                    Recent Activity
+                  </div>
                   <div className="space-y-1">
                     {systemState.events.slice(0, 3).map((event, index) => (
                       <div key={event.id} className="text-xs text-gray-500">
-                        {event.sourceComponent} → {event.eventType} → {event.affectedComponents.join(", ")}
+                        {event.sourceComponent} → {event.eventType} →{" "}
+                        {event.affectedComponents.join(", ")}
                       </div>
                     ))}
                   </div>
@@ -280,7 +320,8 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
 
                 {systemState.health.lastSync && (
                   <div className="text-xs text-gray-500">
-                    Last sync: {systemState.health.lastSync.toLocaleTimeString()}
+                    Last sync:{" "}
+                    {systemState.health.lastSync.toLocaleTimeString()}
                   </div>
                 )}
               </CardContent>
@@ -307,8 +348,10 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                         {flow.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">{flow.description}</p>
-                    
+                    <p className="text-sm text-gray-600 mb-3">
+                      {flow.description}
+                    </p>
+
                     <div className="flex items-center gap-2 text-xs text-gray-500">
                       <span>Order: {flow.executionOrder}</span>
                       <span>•</span>
@@ -347,49 +390,57 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Object.entries(systemState.health.componentHealth).map(([component, health]) => {
-                  const dependencies = systemState.dependencies[component];
-                  const hasErrors = Object.keys(systemState.validationErrors).some(key => 
-                    key.includes(component)
-                  );
+                {Object.entries(systemState.health.componentHealth).map(
+                  ([component, health]) => {
+                    const dependencies = systemState.dependencies[component];
+                    const hasErrors = Object.keys(
+                      systemState.validationErrors,
+                    ).some((key) => key.includes(component));
 
-                  return (
-                    <div key={component} className="border rounded-lg p-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-sm font-medium">
-                          {component.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
-                        </h4>
-                        <Badge variant={getHealthBadgeVariant(health)}>
-                          {health}%
-                        </Badge>
-                      </div>
-
-                      <div className="space-y-1 text-xs">
-                        <div className="flex items-center gap-2">
-                          {dependencies?.satisfied ? (
-                            <CheckCircle className="w-3 h-3 text-green-500" />
-                          ) : (
-                            <AlertTriangle className="w-3 h-3 text-red-500" />
-                          )}
-                          <span>Dependencies {dependencies?.satisfied ? "Met" : "Missing"}</span>
+                    return (
+                      <div key={component} className="border rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="text-sm font-medium">
+                            {component
+                              .replace(/_/g, " ")
+                              .replace(/\b\w/g, (l) => l.toUpperCase())}
+                          </h4>
+                          <Badge variant={getHealthBadgeVariant(health)}>
+                            {health}%
+                          </Badge>
                         </div>
 
-                        {hasErrors && (
+                        <div className="space-y-1 text-xs">
                           <div className="flex items-center gap-2">
-                            <AlertTriangle className="w-3 h-3 text-orange-500" />
-                            <span>Has Validation Errors</span>
+                            {dependencies?.satisfied ? (
+                              <CheckCircle className="w-3 h-3 text-green-500" />
+                            ) : (
+                              <AlertTriangle className="w-3 h-3 text-red-500" />
+                            )}
+                            <span>
+                              Dependencies{" "}
+                              {dependencies?.satisfied ? "Met" : "Missing"}
+                            </span>
                           </div>
-                        )}
 
-                        {!dependencies?.satisfied && dependencies?.missing && (
-                          <div className="text-gray-500 ml-5">
-                            Missing: {dependencies.missing.join(", ")}
-                          </div>
-                        )}
+                          {hasErrors && (
+                            <div className="flex items-center gap-2">
+                              <AlertTriangle className="w-3 h-3 text-orange-500" />
+                              <span>Has Validation Errors</span>
+                            </div>
+                          )}
+
+                          {!dependencies?.satisfied &&
+                            dependencies?.missing && (
+                              <div className="text-gray-500 ml-5">
+                                Missing: {dependencies.missing.join(", ")}
+                              </div>
+                            )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  },
+                )}
               </div>
             </CardContent>
           </Card>
@@ -411,13 +462,19 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                     className="text-sm border rounded px-2 py-1"
                   >
                     <option value="all">All Components</option>
-                    {Object.values(COMPONENT_REGISTRY).map(component => (
+                    {Object.values(COMPONENT_REGISTRY).map((component) => (
                       <option key={component} value={component}>
-                        {component.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                        {component
+                          .replace(/_/g, " ")
+                          .replace(/\b\w/g, (l) => l.toUpperCase())}
                       </option>
                     ))}
                   </select>
-                  <Button size="sm" variant="outline" onClick={() => systemActions.refreshSystemHealth()}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => systemActions.refreshSystemHealth()}
+                  >
                     <RefreshCw className="w-4 h-4" />
                   </Button>
                 </div>
@@ -427,19 +484,33 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
               <ScrollArea className="h-96">
                 <div className="space-y-2">
                   {filteredEvents.map((event) => (
-                    <div 
-                      key={event.id} 
+                    <div
+                      key={event.id}
                       className="border rounded-lg p-3 hover:bg-gray-50 cursor-pointer"
-                      onClick={() => setSelectedEvent(selectedEvent === event.id ? null : event.id)}
+                      onClick={() =>
+                        setSelectedEvent(
+                          selectedEvent === event.id ? null : event.id,
+                        )
+                      }
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          {event.eventType === "data_change" && <Zap className="w-4 h-4 text-blue-500" />}
-                          {event.eventType === "validation_error" && <AlertTriangle className="w-4 h-4 text-red-500" />}
-                          {event.eventType === "calculation_update" && <TrendingUp className="w-4 h-4 text-green-500" />}
-                          {event.eventType === "sync_complete" && <CheckCircle className="w-4 h-4 text-green-500" />}
+                          {event.eventType === "data_change" && (
+                            <Zap className="w-4 h-4 text-blue-500" />
+                          )}
+                          {event.eventType === "validation_error" && (
+                            <AlertTriangle className="w-4 h-4 text-red-500" />
+                          )}
+                          {event.eventType === "calculation_update" && (
+                            <TrendingUp className="w-4 h-4 text-green-500" />
+                          )}
+                          {event.eventType === "sync_complete" && (
+                            <CheckCircle className="w-4 h-4 text-green-500" />
+                          )}
                           <span className="text-sm font-medium">
-                            {event.eventType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                            {event.eventType
+                              .replace(/_/g, " ")
+                              .replace(/\b\w/g, (l) => l.toUpperCase())}
                           </span>
                         </div>
                         <span className="text-xs text-gray-500">
@@ -450,9 +521,10 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                       <div className="text-sm text-gray-600 mt-1">
                         From: {event.sourceComponent.replace(/_/g, " ")}
                       </div>
-                      
+
                       <div className="text-sm text-gray-600">
-                        Affected: {event.affectedComponents.join(", ").replace(/_/g, " ")}
+                        Affected:{" "}
+                        {event.affectedComponents.join(", ").replace(/_/g, " ")}
                       </div>
 
                       {selectedEvent === event.id && (
@@ -485,7 +557,9 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                   <div className="text-center py-8 text-gray-500">
                     <CheckCircle className="w-12 h-12 mx-auto mb-4 text-green-500" />
                     <div className="text-lg font-medium">All Good!</div>
-                    <div className="text-sm">No recommendations at this time</div>
+                    <div className="text-sm">
+                      No recommendations at this time
+                    </div>
                   </div>
                 ) : (
                   recommendations.recommendations.map((rec, index) => (
@@ -495,13 +569,25 @@ export function SystemIntegrationDashboard({ className = "", compact = false }: 
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <span className="font-medium text-sm">
-                              {rec.type.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                              {rec.type
+                                .replace(/_/g, " ")
+                                .replace(/\b\w/g, (l) => l.toUpperCase())}
                             </span>
-                            <Badge variant={rec.severity === "high" ? "destructive" : rec.severity === "medium" ? "secondary" : "outline"}>
+                            <Badge
+                              variant={
+                                rec.severity === "high"
+                                  ? "destructive"
+                                  : rec.severity === "medium"
+                                    ? "secondary"
+                                    : "outline"
+                              }
+                            >
                               {rec.severity}
                             </Badge>
                           </div>
-                          <p className="text-sm text-gray-600 mb-2">{rec.message}</p>
+                          <p className="text-sm text-gray-600 mb-2">
+                            {rec.message}
+                          </p>
                           <div className="text-xs text-gray-500">
                             Component: {rec.component.replace(/_/g, " ")}
                           </div>

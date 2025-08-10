@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useReducer, ReactNode, useEffect } from "react";
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  ReactNode,
+  useEffect,
+} from "react";
 import { systemIntegration, COMPONENT_REGISTRY } from "@/lib/systemIntegration";
 
 // Types for the HVAC state
@@ -659,7 +665,7 @@ export function HVACProvider({ children }: { children: ReactNode }) {
         systemIntegration.propagateChange(
           COMPONENT_REGISTRY.BUILDING_DIMENSION,
           state.buildingDimensions,
-          state
+          state,
         );
       }
 
@@ -668,7 +674,7 @@ export function HVACProvider({ children }: { children: ReactNode }) {
         systemIntegration.propagateChange(
           COMPONENT_REGISTRY.LOAD_ESTIMATION,
           state.loadEstimation,
-          state
+          state,
         );
       }
 
@@ -677,7 +683,7 @@ export function HVACProvider({ children }: { children: ReactNode }) {
         systemIntegration.propagateChange(
           COMPONENT_REGISTRY.AIRFLOW_CALCULATION,
           state.currentDesign.airflow,
-          state
+          state,
         );
       }
 
@@ -686,7 +692,7 @@ export function HVACProvider({ children }: { children: ReactNode }) {
         systemIntegration.propagateChange(
           COMPONENT_REGISTRY.FAN_MOTORS,
           { selectedEquipment: state.selectedEquipment },
-          state
+          state,
         );
       }
     };

@@ -63,17 +63,23 @@ export interface DataFlowResult {
 
 // Drawing element extraction and analysis
 export class DrawingAnalyzer {
-  
   // Extract MTO items from technical drawings
-  static extractMTOFromTechnicalDrawings(drawings: any[], hvacState: HVACState): GeneratedMTOItem[] {
+  static extractMTOFromTechnicalDrawings(
+    drawings: any[],
+    hvacState: HVACState,
+  ): GeneratedMTOItem[] {
     const mtoItems: GeneratedMTOItem[] = [];
     let itemCounter = 1;
 
-    drawings.forEach(drawing => {
+    drawings.forEach((drawing) => {
       if (!drawing.elements) return;
 
       drawing.elements.forEach((element: any) => {
-        const mtoItem = this.convertElementToMTOItem(element, drawing.id, itemCounter++);
+        const mtoItem = this.convertElementToMTOItem(
+          element,
+          drawing.id,
+          itemCounter++,
+        );
         if (mtoItem) {
           mtoItems.push(mtoItem);
         }
@@ -82,7 +88,7 @@ export class DrawingAnalyzer {
 
     // Add items from HVAC system data
     if (hvacState.selectedEquipment?.length > 0) {
-      hvacState.selectedEquipment.forEach(equipment => {
+      hvacState.selectedEquipment.forEach((equipment) => {
         const mtoItem: GeneratedMTOItem = {
           id: `mto-eq-${equipment.id}`,
           sourceDrawingId: undefined,
@@ -117,12 +123,19 @@ export class DrawingAnalyzer {
   }
 
   // Extract MTO items from plan drawings
-  static extractMTOFromPlanDrawings(elements: any[], hvacState: HVACState): GeneratedMTOItem[] {
+  static extractMTOFromPlanDrawings(
+    elements: any[],
+    hvacState: HVACState,
+  ): GeneratedMTOItem[] {
     const mtoItems: GeneratedMTOItem[] = [];
     let itemCounter = 1000;
 
-    elements.forEach(element => {
-      const mtoItem = this.convertElementToMTOItem(element, "plan-drawing", itemCounter++);
+    elements.forEach((element) => {
+      const mtoItem = this.convertElementToMTOItem(
+        element,
+        "plan-drawing",
+        itemCounter++,
+      );
       if (mtoItem) {
         mtoItems.push(mtoItem);
       }
@@ -131,7 +144,11 @@ export class DrawingAnalyzer {
     return mtoItems;
   }
 
-  private static convertElementToMTOItem(element: any, drawingId: string, itemNumber: number): GeneratedMTOItem | null {
+  private static convertElementToMTOItem(
+    element: any,
+    drawingId: string,
+    itemNumber: number,
+  ): GeneratedMTOItem | null {
     if (!element.type || element.type === "annotation") return null;
 
     const baseItem: GeneratedMTOItem = {
@@ -139,7 +156,7 @@ export class DrawingAnalyzer {
       sourceDrawingId: drawingId,
       sourceElementId: element.id,
       workPackage: this.getWorkPackageByType(element.type),
-      itemCode: `${element.type.toUpperCase()}-${itemNumber.toString().padStart(4, '0')}`,
+      itemCode: `${element.type.toUpperCase()}-${itemNumber.toString().padStart(4, "0")}`,
       description: this.generateDescription(element),
       specification: this.generateSpecification(element),
       unit: this.getUnitByType(element.type),
@@ -165,18 +182,19 @@ export class DrawingAnalyzer {
     if (equipment.capacity) specs.push(`Capacity: ${equipment.capacity}`);
     if (equipment.airflow) specs.push(`Airflow: ${equipment.airflow} m³/h`);
     if (equipment.power) specs.push(`Power: ${equipment.power} kW`);
-    if (equipment.efficiency) specs.push(`Efficiency: ${equipment.efficiency}%`);
+    if (equipment.efficiency)
+      specs.push(`Efficiency: ${equipment.efficiency}%`);
     if (equipment.voltage) specs.push(`Voltage: ${equipment.voltage}V`);
     return specs.join(", ") || "Standard specification";
   }
 
   private static generateDuctworkMTO(hvacState: HVACState): GeneratedMTOItem[] {
     const items: GeneratedMTOItem[] = [];
-    
+
     if (hvacState.supplyDuct) {
       const duct = hvacState.supplyDuct;
       const length = this.calculateDuctLength(hvacState);
-      
+
       items.push({
         id: "mto-supply-duct",
         workPackage: "WP-03 Ductwork & Distribution",
@@ -201,7 +219,7 @@ export class DrawingAnalyzer {
     if (hvacState.returnDuct) {
       const duct = hvacState.returnDuct;
       const length = this.calculateDuctLength(hvacState) * 0.8; // Return typically shorter
-      
+
       items.push({
         id: "mto-return-duct",
         workPackage: "WP-03 Ductwork & Distribution",
@@ -234,9 +252,9 @@ export class DrawingAnalyzer {
     const length = parseFloat(building.length) || 20;
     const width = parseFloat(building.width) || 15;
     const floors = parseFloat(building.floorCount) || 1;
-    
+
     // Estimate: perimeter + distribution + verticals
-    return (length + width) * 2 * floors + (length * width / 10);
+    return (length + width) * 2 * floors + (length * width) / 10;
   }
 
   private static getWorkPackageByType(type: string): string {
@@ -255,14 +273,18 @@ export class DrawingAnalyzer {
   }
 
   private static generateDescription(element: any): string {
-    const type = element.type.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase());
+    const type = element.type
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (l: string) => l.toUpperCase());
     return `${type} - ${element.category || "Standard"}`;
   }
 
   private static generateSpecification(element: any): string {
     const specs = [];
     if (element.dimensions) {
-      specs.push(`${element.dimensions.width}mm x ${element.dimensions.height}mm`);
+      specs.push(
+        `${element.dimensions.width}mm x ${element.dimensions.height}mm`,
+      );
     }
     if (element.material) specs.push(element.material);
     if (element.specifications) {
@@ -302,23 +324,27 @@ export class DrawingAnalyzer {
       fitting: 35,
       valve: 280,
     };
-    
+
     let cost = baseCosts[element.type] || 100;
-    
+
     // Adjust cost based on dimensions/specifications
     if (element.dimensions) {
-      const area = (element.dimensions.width || 1) * (element.dimensions.height || 1) / 1000000; // m²
+      const area =
+        ((element.dimensions.width || 1) * (element.dimensions.height || 1)) /
+        1000000; // m²
       cost *= Math.max(0.5, Math.min(3, area)); // Size factor
     }
-    
+
     return Math.round(cost);
   }
 
-  private static getPriorityByType(type: string): "critical" | "high" | "medium" | "low" {
+  private static getPriorityByType(
+    type: string,
+  ): "critical" | "high" | "medium" | "low" {
     const criticalItems = ["fan", "equipment", "control"];
     const highItems = ["damper", "coil", "electrical"];
     const mediumItems = ["duct", "piping", "filter"];
-    
+
     if (criticalItems.includes(type)) return "critical";
     if (highItems.includes(type)) return "high";
     if (mediumItems.includes(type)) return "medium";
@@ -356,14 +382,13 @@ export class DrawingAnalyzer {
 
 // File management integration
 export class FileManager {
-  
   static generateFilesFromMTO(mtoItems: GeneratedMTOItem[]): FileMetadata[] {
     const files: FileMetadata[] = [];
-    
+
     // Generate main MTO file
     files.push({
       id: `file-mto-${Date.now()}`,
-      fileName: `MTO_${new Date().toISOString().split('T')[0]}.xlsx`,
+      fileName: `MTO_${new Date().toISOString().split("T")[0]}.xlsx`,
       fileType: "mto",
       associatedComponents: ["mto", "bom"],
       generatedFrom: "drawing_analysis",
@@ -373,13 +398,13 @@ export class FileManager {
       lastModified: new Date(),
       tags: ["mto", "material-takeoff", "procurement"],
     });
-    
+
     // Generate work package files
-    const workPackages = [...new Set(mtoItems.map(item => item.workPackage))];
-    workPackages.forEach(wp => {
+    const workPackages = [...new Set(mtoItems.map((item) => item.workPackage))];
+    workPackages.forEach((wp) => {
       files.push({
-        id: `file-wp-${wp.split('-')[1]}`,
-        fileName: `${wp.replace(/\s+/g, '_')}.pdf`,
+        id: `file-wp-${wp.split("-")[1]}`,
+        fileName: `${wp.replace(/\s+/g, "_")}.pdf`,
         fileType: "specification",
         associatedComponents: ["mto"],
         generatedFrom: "mto_analysis",
@@ -390,11 +415,11 @@ export class FileManager {
         tags: ["work-package", "specification"],
       });
     });
-    
+
     // Generate procurement schedule
     files.push({
       id: `file-procurement-${Date.now()}`,
-      fileName: `Procurement_Schedule_${new Date().toISOString().split('T')[0]}.pdf`,
+      fileName: `Procurement_Schedule_${new Date().toISOString().split("T")[0]}.pdf`,
       fileType: "report",
       associatedComponents: ["mto", "cost_estimation"],
       generatedFrom: "mto_analysis",
@@ -404,89 +429,106 @@ export class FileManager {
       lastModified: new Date(),
       tags: ["procurement", "schedule", "planning"],
     });
-    
+
     return files;
   }
-  
-  static linkFilesToDrawings(files: FileMetadata[], drawingIds: string[]): FileMetadata[] {
-    return files.map(file => ({
+
+  static linkFilesToDrawings(
+    files: FileMetadata[],
+    drawingIds: string[],
+  ): FileMetadata[] {
+    return files.map((file) => ({
       ...file,
       relatedFiles: [...file.relatedFiles, ...drawingIds],
-      associatedComponents: [...file.associatedComponents, "technical_drawings", "plan_drawing"],
+      associatedComponents: [
+        ...file.associatedComponents,
+        "technical_drawings",
+        "plan_drawing",
+      ],
     }));
   }
 }
 
 // Main data flow integration manager
 export class DataFlowIntegrationManager {
-  
-  static async processDrawingsToMTO(hvacState: HVACState, drawingData: any): Promise<DataFlowResult> {
+  static async processDrawingsToMTO(
+    hvacState: HVACState,
+    drawingData: any,
+  ): Promise<DataFlowResult> {
     const warnings: string[] = [];
     const errors: string[] = [];
-    
+
     try {
       // Extract MTO items from technical drawings
       let mtoItems: GeneratedMTOItem[] = [];
-      
+
       if (drawingData.technicalDrawings) {
         const techItems = DrawingAnalyzer.extractMTOFromTechnicalDrawings(
-          drawingData.technicalDrawings, 
-          hvacState
+          drawingData.technicalDrawings,
+          hvacState,
         );
         mtoItems.push(...techItems);
       }
-      
+
       // Extract MTO items from plan drawings
       if (drawingData.planElements) {
         const planItems = DrawingAnalyzer.extractMTOFromPlanDrawings(
-          drawingData.planElements, 
-          hvacState
+          drawingData.planElements,
+          hvacState,
         );
         mtoItems.push(...planItems);
       }
-      
+
       // Calculate totals and breakdown
       const totalItems = mtoItems.length;
-      const totalValue = mtoItems.reduce((sum, item) => sum + item.totalCost, 0);
-      
-      const categoryBreakdown: Record<string, { items: number; value: number }> = {};
-      mtoItems.forEach(item => {
+      const totalValue = mtoItems.reduce(
+        (sum, item) => sum + item.totalCost,
+        0,
+      );
+
+      const categoryBreakdown: Record<
+        string,
+        { items: number; value: number }
+      > = {};
+      mtoItems.forEach((item) => {
         if (!categoryBreakdown[item.category]) {
           categoryBreakdown[item.category] = { items: 0, value: 0 };
         }
         categoryBreakdown[item.category].items++;
         categoryBreakdown[item.category].value += item.totalCost;
       });
-      
+
       // Generate associated files
       const generatedFiles = FileManager.generateFilesFromMTO(mtoItems);
-      
+
       // Add warnings for missing data
       if (!hvacState.buildingDimensions?.length) {
-        warnings.push("Building dimensions missing - ductwork estimates may be inaccurate");
+        warnings.push(
+          "Building dimensions missing - ductwork estimates may be inaccurate",
+        );
       }
-      
+
       if (hvacState.selectedEquipment.length === 0) {
         warnings.push("No equipment selected - MTO may be incomplete");
       }
-      
+
       if (totalItems === 0) {
         errors.push("No MTO items generated - check drawing data");
       }
-      
+
       // Notify system integration
       systemIntegration.propagateChange(
         COMPONENT_REGISTRY.TECHNICAL_DRAWINGS,
         { mtoItems, totalValue, categoryBreakdown },
-        hvacState
+        hvacState,
       );
-      
+
       systemIntegration.propagateChange(
         COMPONENT_REGISTRY.MTO,
         { mtoItems, generatedFiles },
-        hvacState
+        hvacState,
       );
-      
+
       return {
         mtoItems,
         totalItems,
@@ -496,7 +538,6 @@ export class DataFlowIntegrationManager {
         warnings,
         errors,
       };
-      
     } catch (error) {
       errors.push(`Error processing drawings: ${error}`);
       return {
@@ -510,8 +551,11 @@ export class DataFlowIntegrationManager {
       };
     }
   }
-  
-  static async syncWithFileDatabase(mtoItems: GeneratedMTOItem[], files: FileMetadata[]): Promise<{
+
+  static async syncWithFileDatabase(
+    mtoItems: GeneratedMTOItem[],
+    files: FileMetadata[],
+  ): Promise<{
     success: boolean;
     syncedFiles: number;
     syncedItems: number;
@@ -521,26 +565,25 @@ export class DataFlowIntegrationManager {
       // Simulate file database sync
       const syncedFiles = files.length;
       const syncedItems = mtoItems.length;
-      
+
       // Notify system integration of successful sync
       systemIntegration.propagateChange(
         COMPONENT_REGISTRY.FILE_DATABASE,
-        { 
+        {
           syncType: "mto_integration",
           itemCount: syncedItems,
           fileCount: syncedFiles,
-          timestamp: new Date()
+          timestamp: new Date(),
         },
-        {} as HVACState
+        {} as HVACState,
       );
-      
+
       return {
         success: true,
         syncedFiles,
         syncedItems,
         errors: [],
       };
-      
     } catch (error) {
       return {
         success: false,
@@ -550,7 +593,7 @@ export class DataFlowIntegrationManager {
       };
     }
   }
-  
+
   static validateDataFlow(hvacState: HVACState): {
     isValid: boolean;
     missingComponents: string[];
@@ -558,28 +601,32 @@ export class DataFlowIntegrationManager {
   } {
     const missingComponents: string[] = [];
     const recommendations: string[] = [];
-    
+
     // Check for required data
     if (!hvacState.buildingDimensions?.length) {
       missingComponents.push("Building Dimensions");
-      recommendations.push("Complete building dimensions for accurate material calculations");
+      recommendations.push(
+        "Complete building dimensions for accurate material calculations",
+      );
     }
-    
+
     if (!hvacState.currentDesign?.airflow?.totalAirflow) {
       missingComponents.push("Airflow Calculation");
       recommendations.push("Complete airflow calculations for proper sizing");
     }
-    
+
     if (hvacState.selectedEquipment.length === 0) {
       missingComponents.push("Equipment Selection");
       recommendations.push("Select equipment to generate comprehensive MTO");
     }
-    
+
     // Check for data quality
-    if (hvacState.selectedEquipment.some(eq => !eq.unitPrice)) {
-      recommendations.push("Update equipment pricing for accurate cost estimation");
+    if (hvacState.selectedEquipment.some((eq) => !eq.unitPrice)) {
+      recommendations.push(
+        "Update equipment pricing for accurate cost estimation",
+      );
     }
-    
+
     return {
       isValid: missingComponents.length === 0,
       missingComponents,
@@ -591,25 +638,27 @@ export class DataFlowIntegrationManager {
 // Export utilities for integration
 export const DataFlowUtils = {
   formatCurrency: (amount: number): string => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
     }).format(amount);
   },
-  
+
   formatQuantity: (quantity: number, unit: string): string => {
     return `${quantity.toLocaleString()} ${unit}`;
   },
-  
+
   calculateLeadTime: (items: GeneratedMTOItem[]): number => {
-    return Math.max(...items.map(item => item.leadTime), 0);
+    return Math.max(...items.map((item) => item.leadTime), 0);
   },
-  
+
   generateMTOReport: (mtoItems: GeneratedMTOItem[]): string => {
     const totalValue = mtoItems.reduce((sum, item) => sum + item.totalCost, 0);
     const totalItems = mtoItems.length;
-    const criticalItems = mtoItems.filter(item => item.priority === "critical").length;
-    
+    const criticalItems = mtoItems.filter(
+      (item) => item.priority === "critical",
+    ).length;
+
     return `
 MTO Summary Report
 Generated: ${new Date().toLocaleString()}
@@ -621,11 +670,16 @@ Longest Lead Time: ${DataFlowUtils.calculateLeadTime(mtoItems)} weeks
 
 Categories:
 ${Object.entries(
-  mtoItems.reduce((acc, item) => {
-    acc[item.category] = (acc[item.category] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>)
-).map(([cat, count]) => `- ${cat}: ${count} items`).join('\n')}
+  mtoItems.reduce(
+    (acc, item) => {
+      acc[item.category] = (acc[item.category] || 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>,
+  ),
+)
+  .map(([cat, count]) => `- ${cat}: ${count} items`)
+  .join("\n")}
     `.trim();
   },
 };

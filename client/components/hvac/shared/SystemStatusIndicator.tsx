@@ -23,9 +23,9 @@ interface SystemStatusIndicatorProps {
   onOpenDashboard?: () => void;
 }
 
-export function SystemStatusIndicator({ 
-  showDetails = false, 
-  onOpenDashboard 
+export function SystemStatusIndicator({
+  showDetails = false,
+  onOpenDashboard,
 }: SystemStatusIndicatorProps) {
   const [systemState] = useSystemIntegration();
 
@@ -35,7 +35,9 @@ export function SystemStatusIndicator({
     return "text-red-600";
   };
 
-  const getHealthBadgeVariant = (health: number): "default" | "secondary" | "destructive" => {
+  const getHealthBadgeVariant = (
+    health: number,
+  ): "default" | "secondary" | "destructive" => {
     if (health >= 90) return "default";
     if (health >= 70) return "secondary";
     return "destructive";
@@ -44,11 +46,14 @@ export function SystemStatusIndicator({
   const getStatusIcon = () => {
     const health = systemState.health.overallHealth;
     if (health >= 90) return <CheckCircle className="w-4 h-4 text-green-500" />;
-    if (health >= 70) return <AlertTriangle className="w-4 h-4 text-yellow-500" />;
+    if (health >= 70)
+      return <AlertTriangle className="w-4 h-4 text-yellow-500" />;
     return <AlertTriangle className="w-4 h-4 text-red-500" />;
   };
 
-  const hasIssues = systemState.health.validationErrors > 0 || systemState.health.overallHealth < 90;
+  const hasIssues =
+    systemState.health.validationErrors > 0 ||
+    systemState.health.overallHealth < 90;
 
   if (!showDetails) {
     // Compact version for sidebar
@@ -83,7 +88,8 @@ export function SystemStatusIndicator({
               )}
               {systemState.nextRecommendedComponent && (
                 <div className="text-sm text-blue-400">
-                  Next: {systemState.nextRecommendedComponent.replace(/_/g, " ")}
+                  Next:{" "}
+                  {systemState.nextRecommendedComponent.replace(/_/g, " ")}
                 </div>
               )}
             </div>
@@ -113,7 +119,9 @@ export function SystemStatusIndicator({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-600">System Health</span>
-          <Badge variant={getHealthBadgeVariant(systemState.health.overallHealth)}>
+          <Badge
+            variant={getHealthBadgeVariant(systemState.health.overallHealth)}
+          >
             {systemState.health.overallHealth}%
           </Badge>
         </div>
@@ -124,7 +132,9 @@ export function SystemStatusIndicator({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-600">Completeness</span>
-          <span className="text-sm font-medium">{systemState.completeness}%</span>
+          <span className="text-sm font-medium">
+            {systemState.completeness}%
+          </span>
         </div>
         <Progress value={systemState.completeness} className="h-2" />
       </div>
@@ -132,11 +142,15 @@ export function SystemStatusIndicator({
       {/* Status Summary */}
       <div className="grid grid-cols-2 gap-3 text-xs">
         <div className="text-center p-2 bg-gray-50 rounded">
-          <div className="font-semibold">{systemState.health.activeDataFlows}</div>
+          <div className="font-semibold">
+            {systemState.health.activeDataFlows}
+          </div>
           <div className="text-gray-600">Active Flows</div>
         </div>
         <div className="text-center p-2 bg-gray-50 rounded">
-          <div className="font-semibold">{systemState.health.validationErrors}</div>
+          <div className="font-semibold">
+            {systemState.health.validationErrors}
+          </div>
           <div className="text-gray-600">Errors</div>
         </div>
       </div>
@@ -152,7 +166,8 @@ export function SystemStatusIndicator({
           </div>
           {systemState.health.validationErrors > 0 && (
             <div className="text-xs text-yellow-700">
-              {systemState.health.validationErrors} validation errors need attention
+              {systemState.health.validationErrors} validation errors need
+              attention
             </div>
           )}
           {systemState.health.overallHealth < 90 && (
@@ -175,7 +190,7 @@ export function SystemStatusIndicator({
           <div className="text-xs text-blue-700">
             {systemState.nextRecommendedComponent
               .replace(/_/g, " ")
-              .replace(/\b\w/g, l => l.toUpperCase())}
+              .replace(/\b\w/g, (l) => l.toUpperCase())}
           </div>
         </div>
       )}
@@ -183,20 +198,34 @@ export function SystemStatusIndicator({
       {/* Recent Activity */}
       {systemState.events.length > 0 && (
         <div className="space-y-2">
-          <div className="text-sm font-medium text-gray-700">Recent Activity</div>
+          <div className="text-sm font-medium text-gray-700">
+            Recent Activity
+          </div>
           <div className="space-y-1">
             {systemState.events.slice(0, 3).map((event, index) => (
-              <div key={event.id} className="text-xs text-gray-600 p-2 bg-gray-50 rounded">
+              <div
+                key={event.id}
+                className="text-xs text-gray-600 p-2 bg-gray-50 rounded"
+              >
                 <div className="flex items-center gap-1">
-                  {event.eventType === "data_change" && <Zap className="w-3 h-3 text-blue-500" />}
-                  {event.eventType === "validation_error" && <AlertTriangle className="w-3 h-3 text-red-500" />}
-                  {event.eventType === "calculation_update" && <TrendingUp className="w-3 h-3 text-green-500" />}
+                  {event.eventType === "data_change" && (
+                    <Zap className="w-3 h-3 text-blue-500" />
+                  )}
+                  {event.eventType === "validation_error" && (
+                    <AlertTriangle className="w-3 h-3 text-red-500" />
+                  )}
+                  {event.eventType === "calculation_update" && (
+                    <TrendingUp className="w-3 h-3 text-green-500" />
+                  )}
                   <span className="font-medium">
-                    {event.eventType.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                    {event.eventType
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (l) => l.toUpperCase())}
                   </span>
                 </div>
                 <div className="mt-1">
-                  {event.sourceComponent.replace(/_/g, " ")} → {event.affectedComponents.join(", ").replace(/_/g, " ")}
+                  {event.sourceComponent.replace(/_/g, " ")} →{" "}
+                  {event.affectedComponents.join(", ").replace(/_/g, " ")}
                 </div>
                 <div className="text-gray-500 mt-1">
                   {event.timestamp.toLocaleTimeString()}

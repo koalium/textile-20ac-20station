@@ -25,31 +25,52 @@ export interface SystemIntegrationState {
 
 export interface SystemIntegrationActions {
   propagateChange: (sourceComponent: string, data: any) => SystemEvent[];
-  validateData: (sourceComponent: string, targetComponent: string, data: any) => string[];
-  transformData: (sourceComponent: string, targetComponent: string, data: any) => any;
+  validateData: (
+    sourceComponent: string,
+    targetComponent: string,
+    data: any,
+  ) => string[];
+  transformData: (
+    sourceComponent: string,
+    targetComponent: string,
+    data: any,
+  ) => any;
   clearValidationErrors: (component: string) => void;
-  checkDependencies: (component: string) => { satisfied: boolean; missing: string[] };
+  checkDependencies: (component: string) => {
+    satisfied: boolean;
+    missing: string[];
+  };
   refreshSystemHealth: () => void;
-  addEventListener: (component: string, handler: (event: SystemEvent) => void) => void;
-  removeEventListener: (component: string, handler: (event: SystemEvent) => void) => void;
+  addEventListener: (
+    component: string,
+    handler: (event: SystemEvent) => void,
+  ) => void;
+  removeEventListener: (
+    component: string,
+    handler: (event: SystemEvent) => void,
+  ) => void;
 }
 
-export function useSystemIntegration(): [SystemIntegrationState, SystemIntegrationActions] {
+export function useSystemIntegration(): [
+  SystemIntegrationState,
+  SystemIntegrationActions,
+] {
   const { state } = useHVAC();
-  const [integrationState, setIntegrationState] = useState<SystemIntegrationState>({
-    health: {
-      overallHealth: 100,
-      componentHealth: {},
-      activeDataFlows: 0,
-      validationErrors: 0,
-      lastSync: null,
-    },
-    events: [],
-    validationErrors: {},
-    completeness: 0,
-    nextRecommendedComponent: null,
-    dependencies: {},
-  });
+  const [integrationState, setIntegrationState] =
+    useState<SystemIntegrationState>({
+      health: {
+        overallHealth: 100,
+        componentHealth: {},
+        activeDataFlows: 0,
+        validationErrors: 0,
+        lastSync: null,
+      },
+      events: [],
+      validationErrors: {},
+      completeness: 0,
+      nextRecommendedComponent: null,
+      dependencies: {},
+    });
 
   const eventHandlerRef = useRef<(event: SystemEvent) => void>();
 
@@ -59,12 +80,19 @@ export function useSystemIntegration(): [SystemIntegrationState, SystemIntegrati
     const events = systemIntegration.getRecentEvents(20);
     const validationErrors = systemIntegration.getAllValidationErrors();
     const completeness = IntegrationHelpers.calculateCompleteness(state);
-    const nextRecommendedComponent = IntegrationHelpers.getNextRecommendedComponent(state);
+    const nextRecommendedComponent =
+      IntegrationHelpers.getNextRecommendedComponent(state);
 
     // Calculate dependencies for all components
-    const dependencies: Record<string, { satisfied: boolean; missing: string[] }> = {};
-    Object.values(COMPONENT_REGISTRY).forEach(component => {
-      dependencies[component] = IntegrationHelpers.checkDependencies(component, state);
+    const dependencies: Record<
+      string,
+      { satisfied: boolean; missing: string[] }
+    > = {};
+    Object.values(COMPONENT_REGISTRY).forEach((component) => {
+      dependencies[component] = IntegrationHelpers.checkDependencies(
+        component,
+        state,
+      );
     });
 
     setIntegrationState({
@@ -88,15 +116,18 @@ export function useSystemIntegration(): [SystemIntegrationState, SystemIntegrati
     };
 
     // Listen to all component events
-    Object.values(COMPONENT_REGISTRY).forEach(component => {
+    Object.values(COMPONENT_REGISTRY).forEach((component) => {
       systemIntegration.addEventListener(component, eventHandlerRef.current!);
     });
 
     return () => {
       // Clean up event listeners
       if (eventHandlerRef.current) {
-        Object.values(COMPONENT_REGISTRY).forEach(component => {
-          systemIntegration.removeEventListener(component, eventHandlerRef.current!);
+        Object.values(COMPONENT_REGISTRY).forEach((component) => {
+          systemIntegration.removeEventListener(
+            component,
+            eventHandlerRef.current!,
+          );
         });
       }
     };
@@ -109,40 +140,73 @@ export function useSystemIntegration(): [SystemIntegrationState, SystemIntegrati
 
   // Actions
   const actions: SystemIntegrationActions = {
-    propagateChange: useCallback((sourceComponent: string, data: any) => {
-      const events = systemIntegration.propagateChange(sourceComponent, data, state);
-      updateSystemState();
-      return events;
-    }, [state, updateSystemState]),
+    propagateChange: useCallback(
+      (sourceComponent: string, data: any) => {
+        const events = systemIntegration.propagateChange(
+          sourceComponent,
+          data,
+          state,
+        );
+        updateSystemState();
+        return events;
+      },
+      [state, updateSystemState],
+    ),
 
-    validateData: useCallback((sourceComponent: string, targetComponent: string, data: any) => {
-      return systemIntegration.validateData(sourceComponent, targetComponent, data);
-    }, []),
+    validateData: useCallback(
+      (sourceComponent: string, targetComponent: string, data: any) => {
+        return systemIntegration.validateData(
+          sourceComponent,
+          targetComponent,
+          data,
+        );
+      },
+      [],
+    ),
 
-    transformData: useCallback((sourceComponent: string, targetComponent: string, data: any) => {
-      return systemIntegration.transformData(sourceComponent, targetComponent, data);
-    }, []),
+    transformData: useCallback(
+      (sourceComponent: string, targetComponent: string, data: any) => {
+        return systemIntegration.transformData(
+          sourceComponent,
+          targetComponent,
+          data,
+        );
+      },
+      [],
+    ),
 
-    clearValidationErrors: useCallback((component: string) => {
-      systemIntegration.clearValidationErrors(component);
-      updateSystemState();
-    }, [updateSystemState]),
+    clearValidationErrors: useCallback(
+      (component: string) => {
+        systemIntegration.clearValidationErrors(component);
+        updateSystemState();
+      },
+      [updateSystemState],
+    ),
 
-    checkDependencies: useCallback((component: string) => {
-      return IntegrationHelpers.checkDependencies(component, state);
-    }, [state]),
+    checkDependencies: useCallback(
+      (component: string) => {
+        return IntegrationHelpers.checkDependencies(component, state);
+      },
+      [state],
+    ),
 
     refreshSystemHealth: useCallback(() => {
       updateSystemState();
     }, [updateSystemState]),
 
-    addEventListener: useCallback((component: string, handler: (event: SystemEvent) => void) => {
-      systemIntegration.addEventListener(component, handler);
-    }, []),
+    addEventListener: useCallback(
+      (component: string, handler: (event: SystemEvent) => void) => {
+        systemIntegration.addEventListener(component, handler);
+      },
+      [],
+    ),
 
-    removeEventListener: useCallback((component: string, handler: (event: SystemEvent) => void) => {
-      systemIntegration.removeEventListener(component, handler);
-    }, []),
+    removeEventListener: useCallback(
+      (component: string, handler: (event: SystemEvent) => void) => {
+        systemIntegration.removeEventListener(component, handler);
+      },
+      [],
+    ),
   };
 
   return [integrationState, actions];
@@ -152,24 +216,37 @@ export function useSystemIntegration(): [SystemIntegrationState, SystemIntegrati
 export function useComponentIntegration(componentId: string) {
   const [systemState, systemActions] = useSystemIntegration();
   const { state } = useHVAC();
-  
-  const componentHealth = systemState.health.componentHealth[componentId] || 100;
-  const dependencies = systemState.dependencies[componentId] || { satisfied: true, missing: [] };
-  const isCompleted = IntegrationHelpers.isComponentCompleted(componentId, state);
+
+  const componentHealth =
+    systemState.health.componentHealth[componentId] || 100;
+  const dependencies = systemState.dependencies[componentId] || {
+    satisfied: true,
+    missing: [],
+  };
+  const isCompleted = IntegrationHelpers.isComponentCompleted(
+    componentId,
+    state,
+  );
   const isRecommended = systemState.nextRecommendedComponent === componentId;
 
   // Get validation errors specific to this component
   const validationErrors = Object.entries(systemState.validationErrors)
     .filter(([key]) => key.includes(componentId))
-    .reduce((acc, [key, errors]) => {
-      acc[key] = errors;
-      return acc;
-    }, {} as Record<string, string[]>);
+    .reduce(
+      (acc, [key, errors]) => {
+        acc[key] = errors;
+        return acc;
+      },
+      {} as Record<string, string[]>,
+    );
 
   // Component-specific actions
-  const notifyChange = useCallback((data: any) => {
-    return systemActions.propagateChange(componentId, data);
-  }, [componentId, systemActions]);
+  const notifyChange = useCallback(
+    (data: any) => {
+      return systemActions.propagateChange(componentId, data);
+    },
+    [componentId, systemActions],
+  );
 
   const clearErrors = useCallback(() => {
     systemActions.clearValidationErrors(componentId);
@@ -182,11 +259,11 @@ export function useComponentIntegration(componentId: string) {
     isCompleted,
     isRecommended,
     validationErrors,
-    
+
     // Component actions
     notifyChange,
     clearErrors,
-    
+
     // System-wide state and actions
     systemHealth: systemState.health,
     systemCompleteness: systemState.completeness,
@@ -199,33 +276,39 @@ export function useComponentIntegration(componentId: string) {
 export function useDataFlowMonitoring() {
   const [systemState] = useSystemIntegration();
   const [activeFlows, setActiveFlows] = useState<string[]>([]);
-  const [flowStatus, setFlowStatus] = useState<Record<string, "active" | "blocked" | "completed">>({});
+  const [flowStatus, setFlowStatus] = useState<
+    Record<string, "active" | "blocked" | "completed">
+  >({});
 
   useEffect(() => {
     // Monitor which data flows are currently active based on recent events
     const recentFlowEvents = systemState.events
-      .filter(event => event.eventType === "data_change")
+      .filter((event) => event.eventType === "data_change")
       .slice(0, 10);
 
-    const flows = recentFlowEvents.map(event => 
-      `${event.sourceComponent}_to_${event.data.targetComponent}`
+    const flows = recentFlowEvents.map(
+      (event) => `${event.sourceComponent}_to_${event.data.targetComponent}`,
     );
 
     setActiveFlows([...new Set(flows)]);
 
     // Update flow status based on validation errors and component health
     const status: Record<string, "active" | "blocked" | "completed"> = {};
-    
-    Object.entries(systemState.health.componentHealth).forEach(([component, health]) => {
-      const key = `flow_${component}`;
-      if (health < 100) {
-        status[key] = "blocked";
-      } else if (systemState.events.some(e => e.sourceComponent === component)) {
-        status[key] = "active";
-      } else {
-        status[key] = "completed";
-      }
-    });
+
+    Object.entries(systemState.health.componentHealth).forEach(
+      ([component, health]) => {
+        const key = `flow_${component}`;
+        if (health < 100) {
+          status[key] = "blocked";
+        } else if (
+          systemState.events.some((e) => e.sourceComponent === component)
+        ) {
+          status[key] = "active";
+        } else {
+          status[key] = "completed";
+        }
+      },
+    );
 
     setFlowStatus(status);
   }, [systemState.events, systemState.health, systemState.validationErrors]);
@@ -235,7 +318,9 @@ export function useDataFlowMonitoring() {
     flowStatus,
     totalFlows: systemState.health.activeDataFlows,
     flowHealth: systemState.health.overallHealth,
-    blockedFlows: Object.values(flowStatus).filter(status => status === "blocked").length,
+    blockedFlows: Object.values(flowStatus).filter(
+      (status) => status === "blocked",
+    ).length,
   };
 }
 
@@ -254,7 +339,7 @@ export function useSystemRecommendations() {
         severity: "high",
         component,
         message: `Complete ${deps.missing.join(", ")} before proceeding with ${component}`,
-        action: "complete_dependencies"
+        action: "complete_dependencies",
       });
     }
   });
@@ -267,7 +352,7 @@ export function useSystemRecommendations() {
         severity: "medium",
         component: key,
         message: `Fix validation errors: ${errors.join(", ")}`,
-        action: "fix_validation"
+        action: "fix_validation",
       });
     }
   });
@@ -281,7 +366,7 @@ export function useSystemRecommendations() {
         severity: "low",
         component: nextComponent,
         message: `Continue with ${nextComponent} (${systemState.completeness}% complete)`,
-        action: "continue_progress"
+        action: "continue_progress",
       });
     }
   }
@@ -293,13 +378,13 @@ export function useSystemRecommendations() {
       severity: "high",
       component: "system",
       message: `System health is at ${systemState.health.overallHealth}%. Review component issues.`,
-      action: "review_health"
+      action: "review_health",
     });
   }
 
   return {
     recommendations,
-    hasHighPriorityIssues: recommendations.some(r => r.severity === "high"),
+    hasHighPriorityIssues: recommendations.some((r) => r.severity === "high"),
     nextRecommendedComponent: systemState.nextRecommendedComponent,
     systemCompleteness: systemState.completeness,
   };

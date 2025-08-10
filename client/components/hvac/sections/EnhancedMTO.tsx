@@ -49,19 +49,27 @@ import {
   Download as DownloadIcon,
   RefreshCw as SyncIcon,
 } from "lucide-react";
-import { useDataFlowIntegration, useMTOItemManagement } from "@/hooks/useDataFlowIntegration";
-import { DataFlowUtils, type GeneratedMTOItem } from "@/lib/dataFlowIntegration";
+import {
+  useDataFlowIntegration,
+  useMTOItemManagement,
+} from "@/hooks/useDataFlowIntegration";
+import {
+  DataFlowUtils,
+  type GeneratedMTOItem,
+} from "@/lib/dataFlowIntegration";
 
 export function EnhancedMTO() {
   const mtoManagement = useMTOItemManagement();
-  
+
   // UI State
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedPriority, setSelectedPriority] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [selectedWorkPackage, setSelectedWorkPackage] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<"code" | "description" | "cost" | "quantity" | "priority" | "leadTime">("priority");
+  const [sortBy, setSortBy] = useState<
+    "code" | "description" | "cost" | "quantity" | "priority" | "leadTime"
+  >("priority");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const [viewMode, setViewMode] = useState<"table" | "cards">("table");
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -75,7 +83,7 @@ export function EnhancedMTO() {
       status: selectedStatus,
       workPackage: selectedWorkPackage,
     });
-    
+
     return mtoManagement.sortItems(filtered, sortBy, sortDirection);
   }, [
     mtoManagement.mtoItems,
@@ -94,8 +102,12 @@ export function EnhancedMTO() {
   const summary = mtoManagement.getSummary(filteredAndSortedItems);
 
   // Get unique values for filters
-  const categories = [...new Set(mtoManagement.mtoItems.map(item => item.category))];
-  const workPackages = [...new Set(mtoManagement.mtoItems.map(item => item.workPackage))];
+  const categories = [
+    ...new Set(mtoManagement.mtoItems.map((item) => item.category)),
+  ];
+  const workPackages = [
+    ...new Set(mtoManagement.mtoItems.map((item) => item.workPackage)),
+  ];
 
   const handleSort = (newSortBy: typeof sortBy) => {
     if (sortBy === newSortBy) {
@@ -108,14 +120,14 @@ export function EnhancedMTO() {
 
   const handleItemSelect = (itemId: string, selected: boolean) => {
     if (selected) {
-      setSelectedItems(prev => [...prev, itemId]);
+      setSelectedItems((prev) => [...prev, itemId]);
     } else {
-      setSelectedItems(prev => prev.filter(id => id !== itemId));
+      setSelectedItems((prev) => prev.filter((id) => id !== itemId));
     }
   };
 
   const handleBulkStatusUpdate = (newStatus: GeneratedMTOItem["status"]) => {
-    selectedItems.forEach(itemId => {
+    selectedItems.forEach((itemId) => {
       mtoManagement.updateMTOItem(itemId, { status: newStatus });
     });
     setSelectedItems([]);
@@ -123,22 +135,33 @@ export function EnhancedMTO() {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case "critical": return "bg-red-100 text-red-800 border-red-200";
-      case "high": return "bg-orange-100 text-orange-800 border-orange-200";
-      case "medium": return "bg-yellow-100 text-yellow-800 border-yellow-200";
-      case "low": return "bg-green-100 text-green-800 border-green-200";
-      default: return "bg-gray-100 text-gray-800 border-gray-200";
+      case "critical":
+        return "bg-red-100 text-red-800 border-red-200";
+      case "high":
+        return "bg-orange-100 text-orange-800 border-orange-200";
+      case "medium":
+        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "low":
+        return "bg-green-100 text-green-800 border-green-200";
+      default:
+        return "bg-gray-100 text-gray-800 border-gray-200";
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "pending": return "bg-gray-100 text-gray-800";
-      case "approved": return "bg-blue-100 text-blue-800";
-      case "ordered": return "bg-yellow-100 text-yellow-800";
-      case "received": return "bg-green-100 text-green-800";
-      case "installed": return "bg-emerald-100 text-emerald-800";
-      default: return "bg-gray-100 text-gray-800";
+      case "pending":
+        return "bg-gray-100 text-gray-800";
+      case "approved":
+        return "bg-blue-100 text-blue-800";
+      case "ordered":
+        return "bg-yellow-100 text-yellow-800";
+      case "received":
+        return "bg-green-100 text-green-800";
+      case "installed":
+        return "bg-emerald-100 text-emerald-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
   };
 
@@ -170,25 +193,33 @@ export function EnhancedMTO() {
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
                 {summary.totalItems}
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Total Items</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Total Items
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
                 {DataFlowUtils.formatCurrency(summary.totalValue)}
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Total Value</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Total Value
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
                 {summary.criticalItems}
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Critical Items</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Critical Items
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
                 {summary.longestLeadTime}w
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Max Lead Time</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Max Lead Time
+              </div>
             </div>
           </div>
         </div>
@@ -202,9 +233,11 @@ export function EnhancedMTO() {
             <div className="space-y-2">
               <div className="font-semibold">Missing Required Data:</div>
               <ul className="list-disc list-inside text-sm">
-                {mtoManagement.dataValidation.missingComponents.map((component, index) => (
-                  <li key={index}>{component}</li>
-                ))}
+                {mtoManagement.dataValidation.missingComponents.map(
+                  (component, index) => (
+                    <li key={index}>{component}</li>
+                  ),
+                )}
               </ul>
               <div className="mt-2">
                 <Button size="sm" onClick={mtoManagement.validateDataFlow}>
@@ -227,7 +260,12 @@ export function EnhancedMTO() {
                 <div key={index}>{error}</div>
               ))}
             </div>
-            <Button size="sm" variant="outline" className="mt-2" onClick={mtoManagement.clearErrors}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-2"
+              onClick={mtoManagement.clearErrors}
+            >
               Clear Errors
             </Button>
           </AlertDescription>
@@ -297,21 +335,29 @@ export function EnhancedMTO() {
               />
             </div>
 
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <Select
+              value={selectedCategory}
+              onValueChange={setSelectedCategory}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
-                {categories.map(category => (
+                {categories.map((category) => (
                   <SelectItem key={category} value={category}>
-                    {category.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase())}
+                    {category
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (l) => l.toUpperCase())}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
 
-            <Select value={selectedPriority} onValueChange={setSelectedPriority}>
+            <Select
+              value={selectedPriority}
+              onValueChange={setSelectedPriority}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Priority" />
               </SelectTrigger>
@@ -338,13 +384,16 @@ export function EnhancedMTO() {
               </SelectContent>
             </Select>
 
-            <Select value={selectedWorkPackage} onValueChange={setSelectedWorkPackage}>
+            <Select
+              value={selectedWorkPackage}
+              onValueChange={setSelectedWorkPackage}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Work Package" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Packages</SelectItem>
-                {workPackages.map(wp => (
+                {workPackages.map((wp) => (
                   <SelectItem key={wp} value={wp}>
                     {wp}
                   </SelectItem>
@@ -356,9 +405,15 @@ export function EnhancedMTO() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setViewMode(viewMode === "table" ? "cards" : "table")}
+                onClick={() =>
+                  setViewMode(viewMode === "table" ? "cards" : "table")
+                }
               >
-                {viewMode === "table" ? <EyeIcon className="w-4 h-4" /> : <FileTextIcon className="w-4 h-4" />}
+                {viewMode === "table" ? (
+                  <EyeIcon className="w-4 h-4" />
+                ) : (
+                  <FileTextIcon className="w-4 h-4" />
+                )}
               </Button>
               <Button
                 variant="outline"
@@ -378,13 +433,24 @@ export function EnhancedMTO() {
                 {selectedItems.length} item(s) selected
               </span>
               <div className="flex gap-2 ml-auto">
-                <Button size="sm" onClick={() => handleBulkStatusUpdate("approved")}>
+                <Button
+                  size="sm"
+                  onClick={() => handleBulkStatusUpdate("approved")}
+                >
                   Approve
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => handleBulkStatusUpdate("ordered")}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleBulkStatusUpdate("ordered")}
+                >
                   Mark Ordered
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => setSelectedItems([])}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedItems([])}
+                >
                   Clear Selection
                 </Button>
               </div>
@@ -409,7 +475,9 @@ export function EnhancedMTO() {
           {filteredAndSortedItems.length === 0 ? (
             <div className="text-center py-12">
               <ClipboardDocumentListIcon className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No MTO Items</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                No MTO Items
+              </h3>
               <p className="text-gray-600 mb-4">
                 Generate MTO items from drawings or add them manually
               </p>
@@ -426,17 +494,21 @@ export function EnhancedMTO() {
                     <TableHead className="w-12">
                       <input
                         type="checkbox"
-                        checked={selectedItems.length === filteredAndSortedItems.length}
+                        checked={
+                          selectedItems.length === filteredAndSortedItems.length
+                        }
                         onChange={(e) => {
                           if (e.target.checked) {
-                            setSelectedItems(filteredAndSortedItems.map(item => item.id));
+                            setSelectedItems(
+                              filteredAndSortedItems.map((item) => item.id),
+                            );
                           } else {
                             setSelectedItems([]);
                           }
                         }}
                       />
                     </TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50"
                       onClick={() => handleSort("code")}
                     >
@@ -445,7 +517,7 @@ export function EnhancedMTO() {
                         <ArrowUpDownIcon className="w-3 h-3" />
                       </div>
                     </TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50"
                       onClick={() => handleSort("description")}
                     >
@@ -455,7 +527,7 @@ export function EnhancedMTO() {
                       </div>
                     </TableHead>
                     <TableHead>Specification</TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50"
                       onClick={() => handleSort("quantity")}
                     >
@@ -464,7 +536,7 @@ export function EnhancedMTO() {
                         <ArrowUpDownIcon className="w-3 h-3" />
                       </div>
                     </TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50"
                       onClick={() => handleSort("cost")}
                     >
@@ -473,7 +545,7 @@ export function EnhancedMTO() {
                         <ArrowUpDownIcon className="w-3 h-3" />
                       </div>
                     </TableHead>
-                    <TableHead 
+                    <TableHead
                       className="cursor-pointer hover:bg-gray-50"
                       onClick={() => handleSort("priority")}
                     >
@@ -493,12 +565,19 @@ export function EnhancedMTO() {
                         <input
                           type="checkbox"
                           checked={selectedItems.includes(item.id)}
-                          onChange={(e) => handleItemSelect(item.id, e.target.checked)}
+                          onChange={(e) =>
+                            handleItemSelect(item.id, e.target.checked)
+                          }
                         />
                       </TableCell>
-                      <TableCell className="font-medium">{item.itemCode}</TableCell>
+                      <TableCell className="font-medium">
+                        {item.itemCode}
+                      </TableCell>
                       <TableCell>{item.description}</TableCell>
-                      <TableCell className="max-w-xs truncate" title={item.specification}>
+                      <TableCell
+                        className="max-w-xs truncate"
+                        title={item.specification}
+                      >
                         {item.specification}
                       </TableCell>
                       <TableCell>
@@ -525,8 +604,8 @@ export function EnhancedMTO() {
                           <Button size="sm" variant="ghost">
                             <EditIcon className="w-3 h-3" />
                           </Button>
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             variant="ghost"
                             onClick={() => mtoManagement.deleteMTOItem(item.id)}
                           >
@@ -547,7 +626,9 @@ export function EnhancedMTO() {
                     <div className="flex items-start justify-between">
                       <div>
                         <h4 className="font-semibold">{item.itemCode}</h4>
-                        <p className="text-sm text-gray-600">{item.description}</p>
+                        <p className="text-sm text-gray-600">
+                          {item.description}
+                        </p>
                       </div>
                       <div className="flex gap-1">
                         <Badge className={getPriorityColor(item.priority)}>
@@ -558,14 +639,24 @@ export function EnhancedMTO() {
                         </Badge>
                       </div>
                     </div>
-                    
+
                     <div className="text-sm space-y-1">
-                      <div><strong>Qty:</strong> {DataFlowUtils.formatQuantity(item.quantity, item.unit)}</div>
-                      <div><strong>Cost:</strong> {DataFlowUtils.formatCurrency(item.totalCost)}</div>
-                      <div><strong>Lead Time:</strong> {item.leadTime} weeks</div>
-                      <div><strong>Supplier:</strong> {item.supplier}</div>
+                      <div>
+                        <strong>Qty:</strong>{" "}
+                        {DataFlowUtils.formatQuantity(item.quantity, item.unit)}
+                      </div>
+                      <div>
+                        <strong>Cost:</strong>{" "}
+                        {DataFlowUtils.formatCurrency(item.totalCost)}
+                      </div>
+                      <div>
+                        <strong>Lead Time:</strong> {item.leadTime} weeks
+                      </div>
+                      <div>
+                        <strong>Supplier:</strong> {item.supplier}
+                      </div>
                     </div>
-                    
+
                     <div className="flex items-center gap-1">
                       <Button size="sm" variant="outline">
                         <EyeIcon className="w-3 h-3 mr-1" />
@@ -575,8 +666,8 @@ export function EnhancedMTO() {
                         <EditIcon className="w-3 h-3 mr-1" />
                         Edit
                       </Button>
-                      <Button 
-                        size="sm" 
+                      <Button
+                        size="sm"
                         variant="outline"
                         onClick={() => mtoManagement.deleteMTOItem(item.id)}
                       >
@@ -619,9 +710,11 @@ export function EnhancedMTO() {
                 <div className="text-sm text-gray-600">Pending</div>
               </div>
             </div>
-            
+
             <div className="pt-4 border-t">
-              <div className="text-sm text-gray-600 mb-2">Average Cost per Item</div>
+              <div className="text-sm text-gray-600 mb-2">
+                Average Cost per Item
+              </div>
               <div className="text-lg font-semibold">
                 {DataFlowUtils.formatCurrency(summary.averageCost)}
               </div>
@@ -639,27 +732,34 @@ export function EnhancedMTO() {
           <CardContent className="space-y-4">
             {mtoManagement.isProcessing && (
               <div className="space-y-2">
-                <div className="text-sm font-medium">Processing drawings...</div>
+                <div className="text-sm font-medium">
+                  Processing drawings...
+                </div>
                 <Progress value={66} />
               </div>
             )}
-            
+
             {mtoManagement.lastProcessed && (
               <div className="text-sm text-gray-600">
                 Last processed: {mtoManagement.lastProcessed.toLocaleString()}
               </div>
             )}
-            
+
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Data Completeness</span>
-                <span>{mtoManagement.dataValidation.isValid ? "100%" : "Incomplete"}</span>
+                <span>
+                  {mtoManagement.dataValidation.isValid ? "100%" : "Incomplete"}
+                </span>
               </div>
-              <Progress value={mtoManagement.dataValidation.isValid ? 100 : 60} />
+              <Progress
+                value={mtoManagement.dataValidation.isValid ? 100 : 60}
+              />
             </div>
-            
+
             <div className="text-xs text-gray-500">
-              Sync Status: <span className="capitalize">{mtoManagement.syncStatus}</span>
+              Sync Status:{" "}
+              <span className="capitalize">{mtoManagement.syncStatus}</span>
             </div>
           </CardContent>
         </Card>
@@ -672,17 +772,17 @@ export function EnhancedMTO() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button 
-              className="w-full" 
+            <Button
+              className="w-full"
               onClick={() => mtoManagement.exportMTO("excel")}
               disabled={mtoManagement.mtoItems.length === 0}
             >
               <ArrowDownTrayIcon className="w-4 h-4 mr-2" />
               Export to Excel
             </Button>
-            
-            <Button 
-              className="w-full" 
+
+            <Button
+              className="w-full"
               variant="outline"
               onClick={() => mtoManagement.exportMTO("csv")}
               disabled={mtoManagement.mtoItems.length === 0}
@@ -690,9 +790,9 @@ export function EnhancedMTO() {
               <FileTextIcon className="w-4 h-4 mr-2" />
               Export to CSV
             </Button>
-            
-            <Button 
-              className="w-full" 
+
+            <Button
+              className="w-full"
               variant="outline"
               onClick={() => mtoManagement.exportMTO("pdf")}
               disabled={mtoManagement.mtoItems.length === 0}
@@ -700,9 +800,9 @@ export function EnhancedMTO() {
               <PrinterIcon className="w-4 h-4 mr-2" />
               Generate Report
             </Button>
-            
-            <Button 
-              className="w-full" 
+
+            <Button
+              className="w-full"
               variant="outline"
               onClick={() => mtoManagement.syncWithDatabase()}
               disabled={mtoManagement.syncStatus === "syncing"}

@@ -96,14 +96,20 @@ export function DataFlowVisualization() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "completed": return "bg-green-100 text-green-800 border-green-200";
-      case "in_progress": return "bg-blue-100 text-blue-800 border-blue-200";
-      case "pending": return "bg-gray-100 text-gray-600 border-gray-200";
-      default: return "bg-gray-100 text-gray-600 border-gray-200";
+      case "completed":
+        return "bg-green-100 text-green-800 border-green-200";
+      case "in_progress":
+        return "bg-blue-100 text-blue-800 border-blue-200";
+      case "pending":
+        return "bg-gray-100 text-gray-600 border-gray-200";
+      default:
+        return "bg-gray-100 text-gray-600 border-gray-200";
     }
   };
 
-  const completedSteps = flowSteps.filter(step => step.status === "completed").length;
+  const completedSteps = flowSteps.filter(
+    (step) => step.status === "completed",
+  ).length;
   const progressPercentage = (completedSteps / flowSteps.length) * 100;
 
   return (
@@ -129,50 +135,67 @@ export function DataFlowVisualization() {
                 const IconComponent = step.icon;
                 return (
                   <div key={step.id} className="relative">
-                    <div className={`
+                    <div
+                      className={`
                       p-4 rounded-lg border-2 transition-all duration-200
-                      ${step.status === "completed" 
-                        ? "bg-green-50 border-green-200" 
-                        : step.status === "in_progress"
-                        ? "bg-blue-50 border-blue-200"
-                        : "bg-gray-50 border-gray-200"
+                      ${
+                        step.status === "completed"
+                          ? "bg-green-50 border-green-200"
+                          : step.status === "in_progress"
+                            ? "bg-blue-50 border-blue-200"
+                            : "bg-gray-50 border-gray-200"
                       }
-                    `}>
+                    `}
+                    >
                       <div className="flex items-start gap-3 mb-3">
-                        <div className={`
+                        <div
+                          className={`
                           w-10 h-10 rounded-lg flex items-center justify-center
-                          ${step.status === "completed"
-                            ? "bg-green-500 text-white"
-                            : step.status === "in_progress"
-                            ? "bg-blue-500 text-white"
-                            : "bg-gray-400 text-white"
+                          ${
+                            step.status === "completed"
+                              ? "bg-green-500 text-white"
+                              : step.status === "in_progress"
+                                ? "bg-blue-500 text-white"
+                                : "bg-gray-400 text-white"
                           }
-                        `}>
+                        `}
+                        >
                           <IconComponent className="w-5 h-5" />
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-semibold text-sm">{step.name}</h4>
+                            <h4 className="font-semibold text-sm">
+                              {step.name}
+                            </h4>
                             {getStatusIcon(step.status)}
                           </div>
-                          <p className="text-xs text-gray-600 mb-2">{step.description}</p>
-                          <Badge className={`text-xs ${getStatusColor(step.status)}`}>
+                          <p className="text-xs text-gray-600 mb-2">
+                            {step.description}
+                          </p>
+                          <Badge
+                            className={`text-xs ${getStatusColor(step.status)}`}
+                          >
                             {step.status.replace("_", " ").toUpperCase()}
                           </Badge>
                         </div>
                       </div>
-                      
+
                       <div className="space-y-1">
-                        <div className="text-xs font-medium text-gray-700">Outputs:</div>
+                        <div className="text-xs font-medium text-gray-700">
+                          Outputs:
+                        </div>
                         {step.outputs.map((output, i) => (
-                          <div key={i} className="text-xs text-gray-600 flex items-center gap-1">
+                          <div
+                            key={i}
+                            className="text-xs text-gray-600 flex items-center gap-1"
+                          >
                             <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
                             {output}
                           </div>
                         ))}
                       </div>
                     </div>
-                    
+
                     {/* Flow Arrow */}
                     {index < flowSteps.length - 1 && (
                       <div className="hidden lg:block absolute top-1/2 -right-4 transform -translate-y-1/2 z-10">
@@ -193,11 +216,13 @@ export function DataFlowVisualization() {
                   <div className="text-2xl font-bold text-blue-600">
                     {dataFlowState.totalItems}
                   </div>
-                  <div className="text-sm text-gray-600">MTO Items Generated</div>
+                  <div className="text-sm text-gray-600">
+                    MTO Items Generated
+                  </div>
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-4">
                 <div className="text-center">
@@ -208,7 +233,7 @@ export function DataFlowVisualization() {
                 </div>
               </CardContent>
             </Card>
-            
+
             <Card>
               <CardContent className="p-4">
                 <div className="text-center">
@@ -223,7 +248,9 @@ export function DataFlowVisualization() {
 
           {/* Data Flow Summary */}
           <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg border border-blue-200">
-            <h4 className="font-semibold text-blue-800 mb-2">Integration Summary</h4>
+            <h4 className="font-semibold text-blue-800 mb-2">
+              Integration Summary
+            </h4>
             <div className="text-sm text-blue-700 space-y-1">
               <div>✓ Building dimensions feed into load calculations</div>
               <div>✓ Load calculations drive airflow requirements</div>
@@ -238,7 +265,8 @@ export function DataFlowVisualization() {
           {/* Recent Activity */}
           {dataFlowState.lastProcessed && (
             <div className="text-xs text-gray-500 text-center">
-              Last data flow processing: {dataFlowState.lastProcessed.toLocaleString()}
+              Last data flow processing:{" "}
+              {dataFlowState.lastProcessed.toLocaleString()}
             </div>
           )}
         </div>

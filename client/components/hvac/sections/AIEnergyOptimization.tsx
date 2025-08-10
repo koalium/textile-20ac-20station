@@ -1,26 +1,26 @@
-import React, { useState } from 'react';
-import { useEnergyOptimization } from '../../../hooks/useEnergyOptimization';
-import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
-import { Button } from '../../ui/button';
-import { Badge } from '../../ui/badge';
-import { Progress } from '../../ui/progress';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../ui/tabs';
-import { Switch } from '../../ui/switch';
-import { Label } from '../../ui/label';
-import { Alert, AlertDescription } from '../../ui/alert';
-import { Separator } from '../../ui/separator';
-import { 
-  Zap, 
-  TrendingUp, 
-  TrendingDown, 
-  Clock, 
-  DollarSign, 
-  Leaf, 
-  Settings, 
-  Play, 
-  Pause, 
-  RefreshCw, 
-  Download, 
+import React, { useState } from "react";
+import { useEnergyOptimization } from "../../../hooks/useEnergyOptimization";
+import { Card, CardContent, CardHeader, CardTitle } from "../../ui/card";
+import { Button } from "../../ui/button";
+import { Badge } from "../../ui/badge";
+import { Progress } from "../../ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs";
+import { Switch } from "../../ui/switch";
+import { Label } from "../../ui/label";
+import { Alert, AlertDescription } from "../../ui/alert";
+import { Separator } from "../../ui/separator";
+import {
+  Zap,
+  TrendingUp,
+  TrendingDown,
+  Clock,
+  DollarSign,
+  Leaf,
+  Settings,
+  Play,
+  Pause,
+  RefreshCw,
+  Download,
   BarChart3,
   Lightbulb,
   CheckCircle,
@@ -29,11 +29,33 @@ import {
   Target,
   ThermometerSun,
   Wind,
-  Gauge
-} from 'lucide-react';
-import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
+  Gauge,
+} from "lucide-react";
+import {
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  BarChart,
+  Bar,
+} from "recharts";
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+const COLORS = [
+  "#3b82f6",
+  "#10b981",
+  "#f59e0b",
+  "#ef4444",
+  "#8b5cf6",
+  "#06b6d4",
+];
 
 const MetricCard: React.FC<{
   title: string;
@@ -53,8 +75,14 @@ const MetricCard: React.FC<{
             {unit && <span className="text-sm text-gray-500">{unit}</span>}
           </div>
           {trend !== undefined && (
-            <div className={`flex items-center space-x-1 text-sm ${trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-              {trend >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+            <div
+              className={`flex items-center space-x-1 text-sm ${trend >= 0 ? "text-green-600" : "text-red-600"}`}
+            >
+              {trend >= 0 ? (
+                <TrendingUp className="w-4 h-4" />
+              ) : (
+                <TrendingDown className="w-4 h-4" />
+              )}
               <span>{Math.abs(trend).toFixed(1)}%</span>
             </div>
           )}
@@ -71,23 +99,29 @@ const RecommendationCard: React.FC<{
   recommendation: any;
   isApplied: boolean;
   onApply: (id: string) => void;
-  onCalculateROI: (id: string) => { paybackPeriod: number; roi: number; npv: number };
+  onCalculateROI: (id: string) => {
+    paybackPeriod: number;
+    roi: number;
+    npv: number;
+  };
 }> = ({ recommendation, isApplied, onApply, onCalculateROI }) => {
   const roi = onCalculateROI(recommendation.id);
   const priorityColors = {
-    high: 'bg-red-100 text-red-800',
-    medium: 'bg-yellow-100 text-yellow-800',
-    low: 'bg-green-100 text-green-800'
+    high: "bg-red-100 text-red-800",
+    medium: "bg-yellow-100 text-yellow-800",
+    low: "bg-green-100 text-green-800",
   };
 
   const complexityColors = {
-    simple: 'bg-green-100 text-green-800',
-    moderate: 'bg-yellow-100 text-yellow-800',
-    complex: 'bg-red-100 text-red-800'
+    simple: "bg-green-100 text-green-800",
+    moderate: "bg-yellow-100 text-yellow-800",
+    complex: "bg-red-100 text-red-800",
   };
 
   return (
-    <Card className={`transition-all duration-200 ${isApplied ? 'bg-green-50 border-green-200' : 'hover:shadow-md'}`}>
+    <Card
+      className={`transition-all duration-200 ${isApplied ? "bg-green-50 border-green-200" : "hover:shadow-md"}`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
@@ -102,7 +136,11 @@ const RecommendationCard: React.FC<{
               <Badge variant="outline" className="capitalize">
                 {recommendation.category}
               </Badge>
-              <Badge className={complexityColors[recommendation.implementation.complexity]}>
+              <Badge
+                className={
+                  complexityColors[recommendation.implementation.complexity]
+                }
+              >
                 {recommendation.implementation.complexity}
               </Badge>
             </div>
@@ -117,14 +155,18 @@ const RecommendationCard: React.FC<{
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-gray-600">{recommendation.description}</p>
-        
+
         <div className="grid grid-cols-3 gap-4 text-sm">
           <div className="text-center">
-            <p className="font-medium text-blue-600">{recommendation.potentialSavings.energy}%</p>
+            <p className="font-medium text-blue-600">
+              {recommendation.potentialSavings.energy}%
+            </p>
             <p className="text-gray-500">Energy Savings</p>
           </div>
           <div className="text-center">
-            <p className="font-medium text-green-600">{roi.paybackPeriod.toFixed(1)} years</p>
+            <p className="font-medium text-green-600">
+              {roi.paybackPeriod.toFixed(1)} years
+            </p>
             <p className="text-gray-500">Payback</p>
           </div>
           <div className="text-center">
@@ -136,15 +178,21 @@ const RecommendationCard: React.FC<{
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
             <span>Implementation Cost:</span>
-            <span className="font-medium">${recommendation.implementation.cost.toLocaleString()}</span>
+            <span className="font-medium">
+              ${recommendation.implementation.cost.toLocaleString()}
+            </span>
           </div>
           <div className="flex justify-between text-sm">
             <span>Timeframe:</span>
-            <span className="font-medium">{recommendation.implementation.timeframe}</span>
+            <span className="font-medium">
+              {recommendation.implementation.timeframe}
+            </span>
           </div>
           <div className="flex justify-between text-sm">
             <span>CO₂ Reduction:</span>
-            <span className="font-medium">{recommendation.potentialSavings.co2.toLocaleString()} kg/year</span>
+            <span className="font-medium">
+              {recommendation.potentialSavings.co2.toLocaleString()} kg/year
+            </span>
           </div>
         </div>
 
@@ -152,10 +200,12 @@ const RecommendationCard: React.FC<{
 
         <div className="space-y-2">
           <p className="text-sm font-medium">Recommendation:</p>
-          <p className="text-sm text-gray-600">{recommendation.recommendation}</p>
+          <p className="text-sm text-gray-600">
+            {recommendation.recommendation}
+          </p>
         </div>
 
-        <Button 
+        <Button
           onClick={() => onApply(recommendation.id)}
           disabled={isApplied}
           className="w-full"
@@ -196,41 +246,55 @@ export const AIEnergyOptimization: React.FC = () => {
     resetOptimizations,
     exportOptimizationReport,
     getRecommendationsByCategory,
-    calculateROI
+    calculateROI,
   } = useEnergyOptimization();
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const handleExportReport = () => {
     const report = exportOptimizationReport();
-    const blob = new Blob([report], { type: 'application/json' });
+    const blob = new Blob([report], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `energy-optimization-report-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `energy-optimization-report-${new Date().toISOString().split("T")[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const filteredRecommendations = selectedCategory === 'all' 
-    ? analysis?.recommendations || []
-    : getRecommendationsByCategory(selectedCategory);
+  const filteredRecommendations =
+    selectedCategory === "all"
+      ? analysis?.recommendations || []
+      : getRecommendationsByCategory(selectedCategory);
 
-  const scoreData = analysis ? [
-    { name: 'Equipment', value: analysis.score.equipment, color: COLORS[0] },
-    { name: 'Controls', value: analysis.score.controls, color: COLORS[1] },
-    { name: 'Design', value: analysis.score.design, color: COLORS[2] },
-    { name: 'Operation', value: analysis.score.operation, color: COLORS[3] }
-  ] : [];
+  const scoreData = analysis
+    ? [
+        {
+          name: "Equipment",
+          value: analysis.score.equipment,
+          color: COLORS[0],
+        },
+        { name: "Controls", value: analysis.score.controls, color: COLORS[1] },
+        { name: "Design", value: analysis.score.design, color: COLORS[2] },
+        {
+          name: "Operation",
+          value: analysis.score.operation,
+          color: COLORS[3],
+        },
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">AI Energy Optimization</h1>
+          <h1 className="text-3xl font-bold text-gray-900">
+            AI Energy Optimization
+          </h1>
           <p className="text-gray-600 mt-1">
-            Real-time analysis and intelligent recommendations for optimal energy efficiency
+            Real-time analysis and intelligent recommendations for optimal
+            energy efficiency
           </p>
         </div>
         <div className="flex items-center space-x-3">
@@ -267,7 +331,8 @@ export const AIEnergyOptimization: React.FC = () => {
         <Alert>
           <Info className="h-4 w-4" />
           <AlertDescription>
-            Auto-optimization is enabled. Simple, high-ROI improvements will be applied automatically.
+            Auto-optimization is enabled. Simple, high-ROI improvements will be
+            applied automatically.
           </AlertDescription>
         </Alert>
       )}
@@ -337,13 +402,15 @@ export const AIEnergyOptimization: React.FC = () => {
                     </div>
                     <p className="text-gray-600">Overall Score</p>
                   </div>
-                  
+
                   <div className="space-y-3">
                     {scoreData.map((item, index) => (
                       <div key={item.name} className="space-y-1">
                         <div className="flex justify-between text-sm">
                           <span>{item.name}</span>
-                          <span className="font-medium">{item.value.toFixed(0)}%</span>
+                          <span className="font-medium">
+                            {item.value.toFixed(0)}%
+                          </span>
                         </div>
                         <Progress value={item.value} className="h-2" />
                       </div>
@@ -366,22 +433,28 @@ export const AIEnergyOptimization: React.FC = () => {
                       <p className="text-2xl font-bold text-blue-600">
                         {analysis.currentEfficiency.toFixed(1)}%
                       </p>
-                      <p className="text-sm text-gray-600">Current Efficiency</p>
+                      <p className="text-sm text-gray-600">
+                        Current Efficiency
+                      </p>
                     </div>
                     <div className="text-center">
                       <p className="text-2xl font-bold text-green-600">
                         {analysis.potentialEfficiency.toFixed(1)}%
                       </p>
-                      <p className="text-sm text-gray-600">Potential Efficiency</p>
+                      <p className="text-sm text-gray-600">
+                        Potential Efficiency
+                      </p>
                     </div>
                   </div>
-                  
+
                   <Separator />
-                  
+
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm">Annual Energy Savings:</span>
-                      <span className="font-medium">{analysis.totalSavings.energy.toFixed(1)}%</span>
+                      <span className="font-medium">
+                        {analysis.totalSavings.energy.toFixed(1)}%
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm">Annual Cost Savings:</span>
@@ -417,15 +490,27 @@ export const AIEnergyOptimization: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button onClick={analyzeSystem} disabled={isAnalyzing} className="w-full">
+                <Button
+                  onClick={analyzeSystem}
+                  disabled={isAnalyzing}
+                  className="w-full"
+                >
                   <Target className="w-4 h-4 mr-2" />
-                  {isAnalyzing ? 'Analyzing...' : 'Run Analysis'}
+                  {isAnalyzing ? "Analyzing..." : "Run Analysis"}
                 </Button>
-                <Button onClick={resetOptimizations} variant="outline" className="w-full">
+                <Button
+                  onClick={resetOptimizations}
+                  variant="outline"
+                  className="w-full"
+                >
                   <RefreshCw className="w-4 h-4 mr-2" />
                   Reset Optimizations
                 </Button>
-                <Button onClick={handleExportReport} variant="outline" className="w-full">
+                <Button
+                  onClick={handleExportReport}
+                  variant="outline"
+                  className="w-full"
+                >
                   <Download className="w-4 h-4 mr-2" />
                   Export Report
                 </Button>
@@ -442,24 +527,28 @@ export const AIEnergyOptimization: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="flex space-x-2">
-                {['all', 'equipment', 'controls', 'design', 'operation'].map(category => (
-                  <Button
-                    key={category}
-                    variant={selectedCategory === category ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setSelectedCategory(category)}
-                    className="capitalize"
-                  >
-                    {category}
-                  </Button>
-                ))}
+                {["all", "equipment", "controls", "design", "operation"].map(
+                  (category) => (
+                    <Button
+                      key={category}
+                      variant={
+                        selectedCategory === category ? "default" : "outline"
+                      }
+                      size="sm"
+                      onClick={() => setSelectedCategory(category)}
+                      className="capitalize"
+                    >
+                      {category}
+                    </Button>
+                  ),
+                )}
               </div>
             </CardContent>
           </Card>
 
           {/* Recommendations List */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {filteredRecommendations.map(recommendation => (
+            {filteredRecommendations.map((recommendation) => (
               <RecommendationCard
                 key={recommendation.id}
                 recommendation={recommendation}
@@ -474,9 +563,12 @@ export const AIEnergyOptimization: React.FC = () => {
             <Card>
               <CardContent className="text-center py-12">
                 <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">All Optimizations Applied!</h3>
+                <h3 className="text-lg font-semibold mb-2">
+                  All Optimizations Applied!
+                </h3>
                 <p className="text-gray-600">
-                  No additional recommendations in this category. Your system is running optimally.
+                  No additional recommendations in this category. Your system is
+                  running optimally.
                 </p>
               </CardContent>
             </Card>
@@ -491,10 +583,12 @@ export const AIEnergyOptimization: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="flex space-x-2 mb-6">
-                {['hour', 'day', 'week', 'month'].map(timeframe => (
+                {["hour", "day", "week", "month"].map((timeframe) => (
                   <Button
                     key={timeframe}
-                    variant={selectedTimeframe === timeframe ? 'default' : 'outline'}
+                    variant={
+                      selectedTimeframe === timeframe ? "default" : "outline"
+                    }
                     size="sm"
                     onClick={() => setTimeframe(timeframe as any)}
                     className="capitalize"
@@ -509,32 +603,41 @@ export const AIEnergyOptimization: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trends}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis 
-                      dataKey="timestamp" 
-                      tickFormatter={(value) => new Date(value).toLocaleTimeString()} 
+                    <XAxis
+                      dataKey="timestamp"
+                      tickFormatter={(value) =>
+                        new Date(value).toLocaleTimeString()
+                      }
                     />
                     <YAxis />
-                    <Tooltip 
-                      labelFormatter={(value) => new Date(value).toLocaleString()}
+                    <Tooltip
+                      labelFormatter={(value) =>
+                        new Date(value).toLocaleString()
+                      }
                       formatter={(value: any, name: string) => [
-                        name === 'efficiency' ? `${value.toFixed(1)}%` : 
-                        name === 'energyConsumption' ? `${value.toFixed(0)} kWh` :
-                        `$${value.toFixed(2)}`,
-                        name === 'efficiency' ? 'Efficiency' :
-                        name === 'energyConsumption' ? 'Energy' : 'Cost'
+                        name === "efficiency"
+                          ? `${value.toFixed(1)}%`
+                          : name === "energyConsumption"
+                            ? `${value.toFixed(0)} kWh`
+                            : `$${value.toFixed(2)}`,
+                        name === "efficiency"
+                          ? "Efficiency"
+                          : name === "energyConsumption"
+                            ? "Energy"
+                            : "Cost",
                       ]}
                     />
-                    <Line 
-                      type="monotone" 
-                      dataKey="efficiency" 
-                      stroke="#3b82f6" 
+                    <Line
+                      type="monotone"
+                      dataKey="efficiency"
+                      stroke="#3b82f6"
                       strokeWidth={2}
                       name="efficiency"
                     />
-                    <Line 
-                      type="monotone" 
-                      dataKey="energyConsumption" 
-                      stroke="#ef4444" 
+                    <Line
+                      type="monotone"
+                      dataKey="energyConsumption"
+                      stroke="#ef4444"
                       strokeWidth={2}
                       name="energyConsumption"
                     />
@@ -547,20 +650,27 @@ export const AIEnergyOptimization: React.FC = () => {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={trends}>
                     <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis 
-                      dataKey="timestamp" 
-                      tickFormatter={(value) => new Date(value).toLocaleTimeString()} 
+                    <XAxis
+                      dataKey="timestamp"
+                      tickFormatter={(value) =>
+                        new Date(value).toLocaleTimeString()
+                      }
                     />
                     <YAxis />
-                    <Tooltip 
-                      labelFormatter={(value) => new Date(value).toLocaleString()}
-                      formatter={(value: any) => [`$${value.toFixed(2)}`, 'Operating Cost']}
+                    <Tooltip
+                      labelFormatter={(value) =>
+                        new Date(value).toLocaleString()
+                      }
+                      formatter={(value: any) => [
+                        `$${value.toFixed(2)}`,
+                        "Operating Cost",
+                      ]}
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="cost" 
-                      stroke="#10b981" 
-                      fill="#10b981" 
+                    <Area
+                      type="monotone"
+                      dataKey="cost"
+                      stroke="#10b981"
+                      fill="#10b981"
                       fillOpacity={0.3}
                     />
                   </AreaChart>
@@ -583,7 +693,10 @@ export const AIEnergyOptimization: React.FC = () => {
                 <div className="space-y-4">
                   <h3 className="font-semibold">Generate Reports</h3>
                   <div className="space-y-2">
-                    <Button onClick={handleExportReport} className="w-full justify-start">
+                    <Button
+                      onClick={handleExportReport}
+                      className="w-full justify-start"
+                    >
                       <Download className="w-4 h-4 mr-2" />
                       Optimization Report (JSON)
                     </Button>
@@ -597,24 +710,26 @@ export const AIEnergyOptimization: React.FC = () => {
                     </Button>
                   </div>
                 </div>
-                
+
                 <div className="space-y-4">
                   <h3 className="font-semibold">Report Status</h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span>Last Analysis:</span>
                       <span className="font-medium">
-                        {lastUpdated ? lastUpdated.toLocaleString() : 'Never'}
+                        {lastUpdated ? lastUpdated.toLocaleString() : "Never"}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span>Applied Optimizations:</span>
-                      <span className="font-medium">{appliedOptimizations.length}</span>
+                      <span className="font-medium">
+                        {appliedOptimizations.length}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span>Auto-Optimization:</span>
                       <span className="font-medium">
-                        {autoOptimizationEnabled ? 'Enabled' : 'Disabled'}
+                        {autoOptimizationEnabled ? "Enabled" : "Disabled"}
                       </span>
                     </div>
                   </div>
