@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useReducer, ReactNode } from "react";
+import React, { createContext, useContext, useReducer, ReactNode, useEffect } from "react";
+import { systemIntegration, COMPONENT_REGISTRY } from "@/lib/systemIntegration";
 
 // Types for the HVAC state
 export interface ProjectData {
