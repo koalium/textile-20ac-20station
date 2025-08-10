@@ -44,6 +44,7 @@ import {
   ShareIcon,
   DocumentDuplicateIcon,
   BookmarkIcon,
+  TrashIcon,
 } from "@heroicons/react/24/outline";
 import { useHVAC } from "@/context/HVACContext";
 import {
