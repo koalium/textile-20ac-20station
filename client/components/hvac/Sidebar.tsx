@@ -184,6 +184,12 @@ const menuItems = [
     color: "from-green-500 to-blue-500",
   },
   {
+    id: "mr-creator",
+    icon: DocumentDuplicateIcon,
+    label: "MR Creator",
+    color: "from-purple-500 to-indigo-500",
+  },
+  {
     id: "file-database",
     icon: CircleStackIcon,
     label: "File & Database",
