@@ -980,10 +980,11 @@ export function TechnicalDrawings() {
 
       {/* Main Technical Drawings Content */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="auto-gen">
-            <ArrowPathIcon className="w-4 h-4 mr-2" />
-            Auto-Generation
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+          <TabsTrigger value="auto-gen" className="text-xs sm:text-sm">
+            <ArrowPathIcon className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Auto-Generation</span>
+            <span className="sm:hidden">Auto</span>
           </TabsTrigger>
           <TabsTrigger value="generated">
             <DocumentTextIcon className="w-4 h-4 mr-2" />
