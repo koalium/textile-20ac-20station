@@ -124,6 +124,12 @@ const menuItems = [
     color: "from-purple-500 to-pink-500",
   },
   {
+    id: "weather-integration",
+    icon: CloudIcon,
+    label: "Weather Integration",
+    color: "from-blue-500 to-cyan-500",
+  },
+  {
     id: "3d-view",
     icon: CubeTransparentIcon,
     label: "3D View",
