@@ -57,6 +57,7 @@ import {
   Undo,
   Redo,
   FileImage,
+  FileText,
   Database,
   Share2,
 } from "lucide-react";
