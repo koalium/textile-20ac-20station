@@ -181,10 +181,10 @@ export function FanMotors() {
         }
       } : undefined
     },
-    onClick: (event, elements) => {
+    onClick: (event, elements, chart) => {
       if (elements.length > 0) {
         const element = elements[0];
-        onPointClick(element.datasetIndex, element.index, event.chart);
+        onPointClick(element.datasetIndex, element.index, chart);
       }
     }
   });
