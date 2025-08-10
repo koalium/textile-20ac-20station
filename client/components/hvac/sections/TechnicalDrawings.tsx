@@ -986,23 +986,26 @@ export function TechnicalDrawings() {
             <span className="hidden sm:inline">Auto-Generation</span>
             <span className="sm:hidden">Auto</span>
           </TabsTrigger>
-          <TabsTrigger value="generated">
-            <DocumentTextIcon className="w-4 h-4 mr-2" />
-            Generated Drawings
+          <TabsTrigger value="generated" className="text-xs sm:text-sm">
+            <DocumentTextIcon className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Generated Drawings</span>
+            <span className="sm:hidden">Drawings</span>
           </TabsTrigger>
-          <TabsTrigger value="templates">
-            <Square3Stack3DIcon className="w-4 h-4 mr-2" />
-            Templates
+          <TabsTrigger value="templates" className="text-xs sm:text-sm">
+            <Square3Stack3DIcon className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Templates</span>
+            <span className="sm:hidden">Templates</span>
           </TabsTrigger>
-          <TabsTrigger value="settings">
-            <CogIcon className="w-4 h-4 mr-2" />
-            Settings
+          <TabsTrigger value="settings" className="text-xs sm:text-sm">
+            <CogIcon className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Settings</span>
+            <span className="sm:hidden">Settings</span>
           </TabsTrigger>
         </TabsList>
 
         {/* Auto-Generation Tab */}
         <TabsContent value="auto-gen" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Generation Controls */}
             <Card className="lg:col-span-2">
               <CardHeader>
