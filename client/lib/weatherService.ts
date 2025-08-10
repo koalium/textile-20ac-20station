@@ -182,7 +182,7 @@ class WeatherService {
   private cache: Map<string, { data: any; timestamp: number }> = new Map();
   private cacheTimeout = 15 * 60 * 1000; // 15 minutes
 
-  constructor(apiKey: string = process.env.VITE_WEATHER_API_KEY || "demo_key") {
+  constructor(apiKey: string = import.meta.env.VITE_WEATHER_API_KEY || "demo_key") {
     this.apiKey = apiKey;
   }
 
