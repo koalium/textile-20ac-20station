@@ -17,7 +17,7 @@ import {
   MagnifyingGlassPlusIcon, PrinterIcon, ArrowDownTrayIcon, ViewColumnsIcon,
   Square3Stack3DIcon, RectangleStackIcon, PencilSquareIcon, InformationCircleIcon,
   MapIcon, PlayIcon, RefreshCw, Download, FileText, Layers, Settings, Database,
-  Ruler, Calculator, Zap, Eye, Share2, Copy, Save
+  Ruler, Calculator, Zap, Eye, Share2, DocumentDuplicateIcon, Save
 } from "@heroicons/react/24/outline";
 import { useHVAC } from "@/context/HVACContext";
 import { technicalDrawings, drawingReferences, type TechnicalDrawing } from "@/data/technicalDrawings";
