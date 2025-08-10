@@ -884,7 +884,7 @@ export function TechnicalDrawings() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="auto-gen">
-            <RefreshCw className="w-4 h-4 mr-2" />
+            <ArrowPathIcon className="w-4 h-4 mr-2" />
             Auto-Generation
           </TabsTrigger>
           <TabsTrigger value="generated">
@@ -896,7 +896,7 @@ export function TechnicalDrawings() {
             Templates
           </TabsTrigger>
           <TabsTrigger value="settings">
-            <Settings className="w-4 h-4 mr-2" />
+            <CogIcon className="w-4 h-4 mr-2" />
             Settings
           </TabsTrigger>
         </TabsList>
