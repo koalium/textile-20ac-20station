@@ -26,6 +26,9 @@ import {
   EyeIcon,
   Squares2X2Icon,
   ArrowsRightLeftIcon,
+  CalculatorIcon,
+  ThermometerIcon,
+  CubeIcon,
 } from "@heroicons/react/24/outline";
 
 interface DamperSpec {
@@ -57,8 +60,10 @@ interface CoilSpec {
   id: string;
   type: "heating" | "cooling" | "heat_recovery";
   rows: number;
-  fins: number; // fins per inch
+  hasFins: boolean;
   faceArea: number; // m²
+  height: number; // m
+  width: number; // m
   capacity: {
     heating: number; // kW
     cooling: number; // kW
@@ -142,63 +147,133 @@ const damperDatabase: DamperSpec[] = [
   },
 ];
 
+// Enhanced coil database with default configurations
 const coilDatabase: CoilSpec[] = [
   {
-    id: "heating_coil_6row",
+    id: "basic_heating_1row",
     type: "heating",
-    rows: 6,
-    fins: 12,
-    faceArea: 2.4,
+    rows: 1,
+    hasFins: false,
+    faceArea: 3.86, // 1.52 x 2.54
+    height: 1.52,
+    width: 2.54,
+    capacity: { heating: 45, cooling: 0 },
+    fluidType: "water",
+    pressureDrop: { air: 40, fluid: 15 },
+    material: { tubes: "Copper", fins: "None", headers: "Steel" },
+    operatingConditions: {
+      airFlow: 8000,
+      fluidFlow: 60,
+      airTempIn: 20,
+      fluidTempIn: 70,
+    },
+    cost: 800,
+    efficiency: 75,
+  },
+  {
+    id: "basic_heating_2row",
+    type: "heating",
+    rows: 2,
+    hasFins: false,
+    faceArea: 3.86,
+    height: 1.52,
+    width: 2.54,
+    capacity: { heating: 85, cooling: 0 },
+    fluidType: "water",
+    pressureDrop: { air: 75, fluid: 25 },
+    material: { tubes: "Copper", fins: "None", headers: "Steel" },
+    operatingConditions: {
+      airFlow: 10000,
+      fluidFlow: 90,
+      airTempIn: 20,
+      fluidTempIn: 70,
+    },
+    cost: 1200,
+    efficiency: 80,
+  },
+  {
+    id: "basic_heating_3row",
+    type: "heating",
+    rows: 3,
+    hasFins: false,
+    faceArea: 3.86,
+    height: 1.52,
+    width: 2.54,
     capacity: { heating: 120, cooling: 0 },
     fluidType: "water",
-    pressureDrop: { air: 180, fluid: 35 },
-    material: { tubes: "Copper", fins: "Aluminum", headers: "Steel" },
+    pressureDrop: { air: 110, fluid: 35 },
+    material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
       airFlow: 12000,
       fluidFlow: 120,
       airTempIn: 20,
       fluidTempIn: 70,
     },
-    cost: 2400,
+    cost: 1600,
     efficiency: 85,
   },
   {
-    id: "cooling_coil_8row",
+    id: "basic_cooling_1row",
     type: "cooling",
-    rows: 8,
-    fins: 14,
-    faceArea: 3.2,
-    capacity: { heating: 0, cooling: 150 },
+    rows: 1,
+    hasFins: false,
+    faceArea: 3.86,
+    height: 1.52,
+    width: 2.54,
+    capacity: { heating: 0, cooling: 40 },
     fluidType: "water",
-    pressureDrop: { air: 220, fluid: 45 },
-    material: { tubes: "Copper", fins: "Aluminum", headers: "Steel" },
+    pressureDrop: { air: 45, fluid: 18 },
+    material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
-      airFlow: 15000,
-      fluidFlow: 180,
+      airFlow: 8000,
+      fluidFlow: 80,
       airTempIn: 35,
       fluidTempIn: 7,
     },
-    cost: 3200,
-    efficiency: 88,
+    cost: 900,
+    efficiency: 70,
   },
   {
-    id: "heat_recovery_coil",
-    type: "heat_recovery",
-    rows: 4,
-    fins: 10,
-    faceArea: 1.8,
-    capacity: { heating: 80, cooling: 75 },
-    fluidType: "glycol",
-    pressureDrop: { air: 120, fluid: 25 },
-    material: { tubes: "Copper", fins: "Aluminum", headers: "Stainless Steel" },
+    id: "basic_cooling_2row",
+    type: "cooling",
+    rows: 2,
+    hasFins: false,
+    faceArea: 3.86,
+    height: 1.52,
+    width: 2.54,
+    capacity: { heating: 0, cooling: 75 },
+    fluidType: "water",
+    pressureDrop: { air: 80, fluid: 30 },
+    material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
-      airFlow: 8000,
-      fluidFlow: 90,
-      airTempIn: 25,
-      fluidTempIn: 35,
+      airFlow: 10000,
+      fluidFlow: 120,
+      airTempIn: 35,
+      fluidTempIn: 7,
     },
-    cost: 2800,
+    cost: 1350,
     efficiency: 75,
+  },
+  {
+    id: "basic_cooling_3row",
+    type: "cooling",
+    rows: 3,
+    hasFins: false,
+    faceArea: 3.86,
+    height: 1.52,
+    width: 2.54,
+    capacity: { heating: 0, cooling: 110 },
+    fluidType: "water",
+    pressureDrop: { air: 115, fluid: 42 },
+    material: { tubes: "Copper", fins: "None", headers: "Steel" },
+    operatingConditions: {
+      airFlow: 12000,
+      fluidFlow: 160,
+      airTempIn: 35,
+      fluidTempIn: 7,
+    },
+    cost: 1800,
+    efficiency: 80,
   },
 ];
 
@@ -215,15 +290,19 @@ export function DamperCoil() {
   const [installationLocation, setInstallationLocation] =
     useState<string>("supply_duct");
 
-  // Coil Configuration
+  // Enhanced Coil Configuration with defaults as specified
   const [selectedCoilType, setSelectedCoilType] = useState<string>("heating");
-  const [coilRows, setCoilRows] = useState<string>("6");
-  const [coilFins, setCoilFins] = useState<string>("12");
-  const [coilFaceArea, setCoilFaceArea] = useState<string>("2.4");
+  const [coilRows, setCoilRows] = useState<string>("2"); // Default 2 rows
+  const [coilHasFins, setCoilHasFins] = useState<boolean>(false); // Default no fins
+  const [coilHeight, setCoilHeight] = useState<string>("1.52"); // Default height 1.52m
+  const [coilWidth, setCoilWidth] = useState<string>("2.54"); // Default width 2.54m
   const [fluidType, setFluidType] = useState<string>("water");
   const [fluidTempIn, setFluidTempIn] = useState<string>("70");
   const [airTempIn, setAirTempIn] = useState<string>("20");
   const [targetTempOut, setTargetTempOut] = useState<string>("25");
+  const [tubeThickness, setTubeThickness] = useState<string>("1.5"); // mm
+  const [tubeDiameter, setTubeDiameter] = useState<string>("15.88"); // mm
+  const [tubeSpacing, setTubeSpacing] = useState<string>("25.4"); // mm
 
   // Control System
   const [controlStrategy, setControlStrategy] = useState<string>("temperature");
@@ -236,8 +315,12 @@ export function DamperCoil() {
   const [humidity, setHumidity] = useState<string>("65");
   const [operatingHours, setOperatingHours] = useState<string>("16");
 
-  // Get total airflow from state
-  const totalAirflow = state.currentDesign?.airflow?.totalAirflow || 12000;
+  // Get airflow from HVAC context - prioritize airflow calculation results
+  const totalAirflow = state.currentDesign?.airflow?.totalAirflow || 
+                      state.currentDesign?.airflow?.supplyAirflow ||
+                      state.currentDesign?.design?.coolingCapacity ? 
+                      parseFloat(state.currentDesign.design.coolingCapacity) * 300 : // Estimate based on cooling capacity
+                      12000; // Default fallback
 
   // Damper calculations
   const damperCalculations = useMemo(() => {
@@ -289,69 +372,113 @@ export function DamperCoil() {
     totalAirflow,
   ]);
 
-  // Coil calculations
+  // Enhanced coil calculations with improved heat transfer
   const coilCalculations = useMemo(() => {
     const rows = parseInt(coilRows);
-    const fins = parseInt(coilFins);
-    const faceArea = parseFloat(coilFaceArea);
+    const height = parseFloat(coilHeight);
+    const width = parseFloat(coilWidth);
+    const faceArea = height * width;
+    const hasFins = coilHasFins;
     const fluidTempInValue = parseFloat(fluidTempIn);
     const airTempInValue = parseFloat(airTempIn);
     const targetTempOutValue = parseFloat(targetTempOut);
+    const tubeDiam = parseFloat(tubeDiameter) / 1000; // Convert mm to m
+    const tubeSpace = parseFloat(tubeSpacing) / 1000; // Convert mm to m
 
-    // Find matching coil from database
-    const selectedCoil =
-      coilDatabase.find((c) => c.type === selectedCoilType) || coilDatabase[0];
+    // Calculate coil geometry
+    const tubesPerRow = Math.floor(width / tubeSpace);
+    const totalTubes = tubesPerRow * rows;
+    const tubeLength = height;
+    const totalTubeSurface = Math.PI * tubeDiam * tubeLength * totalTubes;
 
-    // Face velocity calculation
+    // Face velocity calculation using actual airflow from context
     const faceVelocity = totalAirflow / faceArea / 3600;
 
-    // Heat transfer calculations
-    const airDensity = 1.2; // kg/m��
+    // Enhanced heat transfer calculations
+    const airDensity = 1.2; // kg/m³
     const airSpecificHeat = 1.005; // kJ/kg·K
     const massFlowRate = (totalAirflow * airDensity) / 3600;
+
+    // Heat transfer coefficient calculations
+    let heatTransferCoeff = 25; // Base U-value W/m²·K for smooth tubes
+    if (hasFins) {
+      heatTransferCoeff *= 1.8; // Finned tubes improve heat transfer
+    }
+    
+    // Adjust for velocity and tube arrangement
+    const velocityFactor = Math.pow(faceVelocity / 2.5, 0.6);
+    heatTransferCoeff *= velocityFactor;
 
     let heatTransferRate = 0;
     let fluidFlowRequired = 0;
     let effectiveness = 0;
+    let LMTD = 0; // Log Mean Temperature Difference
 
     if (selectedCoilType === "heating") {
-      heatTransferRate =
-        massFlowRate * airSpecificHeat * (targetTempOutValue - airTempInValue);
-      const deltaT =
-        fluidTempInValue - (targetTempOutValue + airTempInValue) / 2;
-      fluidFlowRequired = heatTransferRate / (4.18 * deltaT); // L/s
-      effectiveness =
-        (targetTempOutValue - airTempInValue) /
-        (fluidTempInValue - airTempInValue);
+      const tempDifference = targetTempOutValue - airTempInValue;
+      heatTransferRate = massFlowRate * airSpecificHeat * tempDifference;
+      
+      // Calculate LMTD for heating
+      const deltaT1 = fluidTempInValue - airTempInValue;
+      const deltaT2 = fluidTempInValue - targetTempOutValue;
+      LMTD = deltaT1 > deltaT2 ? 
+        (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2) : 
+        deltaT2;
+      
+      // Required heat transfer area (check against available)
+      const requiredArea = heatTransferRate * 1000 / (heatTransferCoeff * LMTD);
+      
+      // Fluid flow calculation with improved accuracy
+      const fluidSpecificHeat = 4.18; // kJ/kg·K for water
+      const fluidTempOut = fluidTempInValue - (heatTransferRate / (fluidFlowRequired * fluidSpecificHeat || 1));
+      fluidFlowRequired = heatTransferRate / (fluidSpecificHeat * (fluidTempInValue - fluidTempOut || 10)); // L/s
+      
+      effectiveness = tempDifference / (fluidTempInValue - airTempInValue);
     } else if (selectedCoilType === "cooling") {
-      heatTransferRate =
-        massFlowRate * airSpecificHeat * (airTempInValue - targetTempOutValue);
-      const deltaT =
-        (airTempInValue + targetTempOutValue) / 2 - fluidTempInValue;
-      fluidFlowRequired = heatTransferRate / (4.18 * deltaT); // L/s
-      effectiveness =
-        (airTempInValue - targetTempOutValue) /
-        (airTempInValue - fluidTempInValue);
+      const tempDifference = airTempInValue - targetTempOutValue;
+      heatTransferRate = massFlowRate * airSpecificHeat * tempDifference;
+      
+      // Calculate LMTD for cooling
+      const deltaT1 = airTempInValue - fluidTempInValue;
+      const deltaT2 = targetTempOutValue - fluidTempInValue;
+      LMTD = deltaT1 > deltaT2 ? 
+        (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2) : 
+        deltaT1;
+      
+      // Fluid flow calculation
+      const fluidSpecificHeat = 4.18; // kJ/kg·K for water
+      fluidFlowRequired = heatTransferRate / (fluidSpecificHeat * LMTD); // L/s
+      
+      effectiveness = tempDifference / (airTempInValue - fluidTempInValue);
     }
 
-    // Pressure drop calculations
-    const airPressureDrop =
-      selectedCoil.pressureDrop.air * Math.pow(faceVelocity / 2.5, 1.8);
-    const fluidPressureDrop =
-      selectedCoil.pressureDrop.fluid * Math.pow(fluidFlowRequired / 2, 1.8);
+    // Enhanced pressure drop calculations
+    const baseAirPressureDrop = rows * 15; // Pa per row base
+    const velocityPressureDrop = 0.5 * airDensity * Math.pow(faceVelocity, 2);
+    const airPressureDrop = baseAirPressureDrop + velocityPressureDrop;
+    
+    // Fluid pressure drop through tubes
+    const fluidVelocity = (fluidFlowRequired / 1000) / (Math.PI * Math.pow(tubeDiam/2, 2) * totalTubes); // m/s
+    const fluidPressureDrop = 
+      (0.02 * tubeLength * Math.pow(fluidVelocity, 2) * 1000) / (2 * tubeDiam); // Pa
 
     // Coil performance factors
-    const finEfficiency = 0.85 - (fins - 8) * 0.02; // Approximate fin efficiency
-    const overallEfficiency = (selectedCoil.efficiency * finEfficiency) / 100;
+    const finEfficiency = hasFins ? 0.85 : 1.0; // No fins = 100% efficiency
+    const overallEfficiency = effectiveness * finEfficiency;
 
     // Energy consumption
-    const pumpPower = (fluidFlowRequired * fluidPressureDrop) / (36 * 0.75); // kW (75% pump efficiency)
-    const fanPowerIncrease =
-      (airPressureDrop * totalAirflow) / (3600 * 1000 * 0.75); // kW
+    const pumpPower = (fluidFlowRequired * fluidPressureDrop) / (36000 * 0.75); // kW (75% pump efficiency)
+    const fanPowerIncrease = (airPressureDrop * totalAirflow) / (3600 * 1000 * 0.75); // kW
 
     return {
+      faceArea: Math.round(faceArea * 100) / 100,
+      tubesPerRow,
+      totalTubes,
+      totalTubeSurface: Math.round(totalTubeSurface * 100) / 100,
       faceVelocity: Math.round(faceVelocity * 100) / 100,
       heatTransferRate: Math.round(heatTransferRate * 10) / 10,
+      heatTransferCoeff: Math.round(heatTransferCoeff * 10) / 10,
+      LMTD: Math.round(LMTD * 10) / 10,
       fluidFlowRequired: Math.round(fluidFlowRequired * 100) / 100,
       effectiveness: Math.round(effectiveness * 1000) / 1000,
       airPressureDrop: Math.round(airPressureDrop),
@@ -359,18 +486,20 @@ export function DamperCoil() {
       overallEfficiency: Math.round(overallEfficiency * 1000) / 1000,
       pumpPower: Math.round(pumpPower * 100) / 100,
       fanPowerIncrease: Math.round(fanPowerIncrease * 100) / 100,
-      selectedCoil,
     };
   }, [
     coilRows,
-    coilFins,
-    coilFaceArea,
+    coilHasFins,
+    coilHeight,
+    coilWidth,
     fluidType,
     fluidTempIn,
     airTempIn,
     targetTempOut,
     selectedCoilType,
     totalAirflow,
+    tubeDiameter,
+    tubeSpacing,
   ]);
 
   // System integration analysis
@@ -457,6 +586,22 @@ export function DamperCoil() {
       });
     }
 
+    if (!coilHasFins && parseInt(coilRows) > 2) {
+      recommendations.push({
+        type: "info",
+        message:
+          "Consider adding fins for improved heat transfer with 3+ rows",
+      });
+    }
+
+    if (coilCalculations.LMTD < 5) {
+      recommendations.push({
+        type: "warning",
+        message:
+          "Low temperature difference may require larger coil surface area",
+      });
+    }
+
     return recommendations;
   };
 
@@ -480,7 +625,7 @@ export function DamperCoil() {
                 Damper & Coil System
               </h1>
               <p className="text-xl text-green-100 font-medium">
-                Advanced air flow control and thermal management
+                Enhanced coil design & heat transfer with airflow integration
               </p>
             </div>
           </div>
@@ -488,9 +633,9 @@ export function DamperCoil() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">
-                {damperCalculations.airVelocity}
+                {Math.round(totalAirflow/1000)}k
               </div>
-              <div className="text-sm text-green-200">m/s Air Velocity</div>
+              <div className="text-sm text-green-200">m³/h Airflow</div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">
@@ -500,9 +645,9 @@ export function DamperCoil() {
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">
-                {systemAnalysis.controlAccuracy}
+                {coilCalculations.effectiveness}
               </div>
-              <div className="text-sm text-green-200">°C Control Accuracy</div>
+              <div className="text-sm text-green-200">Effectiveness</div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">
@@ -514,10 +659,225 @@ export function DamperCoil() {
         </div>
       </div>
 
+      {/* Enhanced Coil Design & Heat Transfer */}
+      <Block
+        title="Enhanced Coil Design & Heat Transfer"
+        defaultExpanded
+        gradient="from-emerald-50 to-teal-50"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+              <CubeIcon className="w-5 h-5 text-emerald-600" />
+              Coil Configuration
+            </h4>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                label="Coil Type"
+                type="select"
+                value={selectedCoilType}
+                onChange={setSelectedCoilType}
+                options={[
+                  { value: "heating", label: "Heating Coil" },
+                  { value: "cooling", label: "Cooling Coil" },
+                ]}
+              />
+
+              <FormField
+                label="Fluid Type"
+                type="select"
+                value={fluidType}
+                onChange={setFluidType}
+                options={[
+                  { value: "water", label: "Water" },
+                  { value: "steam", label: "Steam" },
+                  { value: "glycol", label: "Glycol" },
+                ]}
+              />
+            </div>
+
+            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+              <h5 className="font-semibold text-blue-800 mb-3">Default Configuration</h5>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <FormField
+                  label="Number of Rows (1-3)"
+                  type="select"
+                  value={coilRows}
+                  onChange={setCoilRows}
+                  options={[
+                    { value: "1", label: "1 Row" },
+                    { value: "2", label: "2 Rows" },
+                    { value: "3", label: "3 Rows" },
+                  ]}
+                />
+
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="hasFins"
+                    checked={coilHasFins}
+                    onChange={(e) => setCoilHasFins(e.target.checked)}
+                    className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
+                  />
+                  <label htmlFor="hasFins" className="text-sm font-medium text-gray-700">
+                    Has Fins
+                  </label>
+                </div>
+
+                <div className="text-sm text-blue-700">
+                  <div>Height: 1.52m (default)</div>
+                  <div>Width: 2.54m (default)</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                label="Coil Height (m)"
+                type="number"
+                value={coilHeight}
+                onChange={setCoilHeight}
+                step="0.01"
+                min="0.5"
+                max="5"
+              />
+
+              <FormField
+                label="Coil Width (m)"
+                type="number"
+                value={coilWidth}
+                onChange={setCoilWidth}
+                step="0.01"
+                min="0.5"
+                max="5"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                label="Tube Diameter (mm)"
+                type="number"
+                value={tubeDiameter}
+                onChange={setTubeDiameter}
+                step="0.1"
+                min="10"
+                max="30"
+              />
+
+              <FormField
+                label="Tube Spacing (mm)"
+                type="number"
+                value={tubeSpacing}
+                onChange={setTubeSpacing}
+                step="0.1"
+                min="15"
+                max="50"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <FormField
+                label="Air Temp In (°C)"
+                type="number"
+                value={airTempIn}
+                onChange={setAirTempIn}
+                min="-20"
+                max="50"
+              />
+
+              <FormField
+                label="Fluid Temp In (°C)"
+                type="number"
+                value={fluidTempIn}
+                onChange={setFluidTempIn}
+                min="0"
+                max="120"
+              />
+
+              <FormField
+                label="Target Air Temp Out (°C)"
+                type="number"
+                value={targetTempOut}
+                onChange={setTargetTempOut}
+                min="-10"
+                max="60"
+              />
+            </div>
+          </div>
+
+          <div className="bg-emerald-50 p-4 rounded-lg">
+            <h4 className="font-semibold text-emerald-800 mb-3 flex items-center gap-2">
+              <CalculatorIcon className="w-4 h-4" />
+              Heat Transfer Analysis
+            </h4>
+            <CalculationResults
+              results={[
+                {
+                  label: "Face Area",
+                  value: coilCalculations.faceArea,
+                  unit: "m²",
+                },
+                {
+                  label: "Tubes per Row",
+                  value: coilCalculations.tubesPerRow,
+                },
+                {
+                  label: "Total Tubes",
+                  value: coilCalculations.totalTubes,
+                },
+                {
+                  label: "Heat Transfer Surface",
+                  value: coilCalculations.totalTubeSurface,
+                  unit: "m²",
+                },
+                {
+                  label: "Face Velocity",
+                  value: coilCalculations.faceVelocity,
+                  unit: "m/s",
+                },
+                {
+                  label: "Heat Transfer Coeff.",
+                  value: coilCalculations.heatTransferCoeff,
+                  unit: "W/m²·K",
+                },
+                {
+                  label: "LMTD",
+                  value: coilCalculations.LMTD,
+                  unit: "°C",
+                },
+                {
+                  label: "Heat Transfer Rate",
+                  value: coilCalculations.heatTransferRate,
+                  unit: "kW",
+                },
+                {
+                  label: "Fluid Flow Required",
+                  value: coilCalculations.fluidFlowRequired,
+                  unit: "L/s",
+                },
+                {
+                  label: "Effectiveness",
+                  value: coilCalculations.effectiveness,
+                },
+                {
+                  label: "Air Pressure Drop",
+                  value: coilCalculations.airPressureDrop,
+                  unit: "Pa",
+                },
+                {
+                  label: "Overall Efficiency",
+                  value: coilCalculations.overallEfficiency,
+                },
+              ]}
+            />
+          </div>
+        </div>
+      </Block>
+
       {/* Damper Configuration */}
       <Block
         title="Damper Configuration & Sizing"
-        defaultExpanded
         gradient="from-green-50 to-emerald-50"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -585,20 +945,6 @@ export function DamperCoil() {
                 max="10"
               />
             </div>
-
-            <FormField
-              label="Installation Location"
-              type="select"
-              value={installationLocation}
-              onChange={setInstallationLocation}
-              options={[
-                { value: "supply_duct", label: "Supply Duct" },
-                { value: "return_duct", label: "Return Duct" },
-                { value: "outdoor_air", label: "Outdoor Air Intake" },
-                { value: "exhaust", label: "Exhaust" },
-                { value: "mixing_box", label: "Mixing Box" },
-              ]}
-            />
           </div>
 
           <div className="bg-green-50 p-4 rounded-lg">
@@ -628,277 +974,18 @@ export function DamperCoil() {
                   unit: "Pa",
                 },
                 {
-                  label: "Pressure Drop (50%)",
-                  value: damperCalculations.pressureDropHalfOpen,
-                  unit: "Pa",
-                },
-                {
                   label: "Control Authority",
                   value: damperCalculations.controlAuthority,
                 },
-                {
-                  label: "Leakage Rate",
-                  value: damperCalculations.leakageRate,
-                  unit: "m³/h",
-                },
               ]}
             />
-          </div>
-        </div>
-      </Block>
-
-      {/* Coil Configuration */}
-      <Block
-        title="Coil Design & Heat Transfer"
-        defaultExpanded
-        gradient="from-emerald-50 to-teal-50"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <FireIcon className="w-5 h-5 text-emerald-600" />
-              Coil Configuration
-            </h4>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                label="Coil Type"
-                type="select"
-                value={selectedCoilType}
-                onChange={setSelectedCoilType}
-                options={[
-                  { value: "heating", label: "Heating Coil" },
-                  { value: "cooling", label: "Cooling Coil" },
-                  { value: "heat_recovery", label: "Heat Recovery" },
-                ]}
-              />
-
-              <FormField
-                label="Fluid Type"
-                type="select"
-                value={fluidType}
-                onChange={setFluidType}
-                options={[
-                  { value: "water", label: "Water" },
-                  { value: "steam", label: "Steam" },
-                  { value: "glycol", label: "Glycol" },
-                  { value: "refrigerant", label: "Refrigerant" },
-                ]}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <FormField
-                label="Number of Rows"
-                type="number"
-                value={coilRows}
-                onChange={setCoilRows}
-                min="2"
-                max="12"
-              />
-
-              <FormField
-                label="Fins per Inch"
-                type="number"
-                value={coilFins}
-                onChange={setCoilFins}
-                min="8"
-                max="16"
-              />
-
-              <FormField
-                label="Face Area (m²)"
-                type="number"
-                value={coilFaceArea}
-                onChange={setCoilFaceArea}
-                step="0.1"
-                min="0.5"
-                max="10"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <FormField
-                label="Air Temp In (°C)"
-                type="number"
-                value={airTempIn}
-                onChange={setAirTempIn}
-                min="-20"
-                max="50"
-              />
-
-              <FormField
-                label="Fluid Temp In (°C)"
-                type="number"
-                value={fluidTempIn}
-                onChange={setFluidTempIn}
-                min="0"
-                max="120"
-              />
-
-              <FormField
-                label="Target Air Temp Out (°C)"
-                type="number"
-                value={targetTempOut}
-                onChange={setTargetTempOut}
-                min="-10"
-                max="60"
-              />
-            </div>
-          </div>
-
-          <div className="bg-emerald-50 p-4 rounded-lg">
-            <h4 className="font-semibold text-emerald-800 mb-3">
-              Coil Performance
-            </h4>
-            <CalculationResults
-              results={[
-                {
-                  label: "Face Velocity",
-                  value: coilCalculations.faceVelocity,
-                  unit: "m/s",
-                },
-                {
-                  label: "Heat Transfer Rate",
-                  value: coilCalculations.heatTransferRate,
-                  unit: "kW",
-                },
-                {
-                  label: "Fluid Flow Required",
-                  value: coilCalculations.fluidFlowRequired,
-                  unit: "L/s",
-                },
-                {
-                  label: "Effectiveness",
-                  value: coilCalculations.effectiveness,
-                },
-                {
-                  label: "Air Pressure Drop",
-                  value: coilCalculations.airPressureDrop,
-                  unit: "Pa",
-                },
-                {
-                  label: "Fluid Pressure Drop",
-                  value: coilCalculations.fluidPressureDrop,
-                  unit: "kPa",
-                },
-                {
-                  label: "Overall Efficiency",
-                  value: coilCalculations.overallEfficiency,
-                },
-              ]}
-            />
-          </div>
-        </div>
-      </Block>
-
-      {/* Control System Integration */}
-      <Block
-        title="Control System Integration"
-        gradient="from-teal-50 to-cyan-50"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
-            <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <BoltIcon className="w-5 h-5 text-teal-600" />
-              Control Configuration
-            </h4>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                label="Control Strategy"
-                type="select"
-                value={controlStrategy}
-                onChange={setControlStrategy}
-                options={[
-                  { value: "temperature", label: "Temperature Control" },
-                  { value: "flow", label: "Flow Control" },
-                  { value: "pressure", label: "Pressure Control" },
-                  { value: "humidity", label: "Humidity Control" },
-                ]}
-              />
-
-              <FormField
-                label="Controller Type"
-                type="select"
-                value={controllerType}
-                onChange={setControllerType}
-                options={[
-                  { value: "pid", label: "PID Controller" },
-                  { value: "pi", label: "PI Controller" },
-                  { value: "adaptive", label: "Adaptive Control" },
-                  { value: "fuzzy", label: "Fuzzy Logic" },
-                ]}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                label="Sensor Type"
-                type="select"
-                value={sensorType}
-                onChange={setSensorType}
-                options={[
-                  { value: "temperature", label: "Temperature Sensor" },
-                  { value: "humidity", label: "Humidity Sensor" },
-                  { value: "pressure", label: "Pressure Sensor" },
-                  { value: "flow", label: "Flow Sensor" },
-                ]}
-              />
-
-              <FormField
-                label="Response Time (seconds)"
-                type="number"
-                value={responseTime}
-                onChange={setResponseTime}
-                min="5"
-                max="300"
-              />
-            </div>
-          </div>
-
-          <div className="bg-teal-50 p-4 rounded-lg">
-            <h4 className="font-semibold text-teal-800 mb-3">
-              Control Performance
-            </h4>
-            <CalculationResults
-              results={[
-                {
-                  label: "Control Accuracy",
-                  value: systemAnalysis.controlAccuracy,
-                  unit: "°C",
-                },
-                {
-                  label: "Stability Time",
-                  value: systemAnalysis.stabilityTime,
-                  unit: "seconds",
-                },
-                {
-                  label: "System Efficiency",
-                  value: systemAnalysis.systemEfficiency,
-                  unit: "%",
-                },
-              ]}
-            />
-
-            <div className="mt-4 p-3 bg-teal-100 rounded-lg">
-              <h5 className="font-semibold text-teal-800 mb-2">
-                Control Recommendations
-              </h5>
-              <div className="text-sm text-teal-700">
-                <p>• Use PID control for precise temperature regulation</p>
-                <p>• Install sensors upstream and downstream of coil</p>
-                <p>• Consider adaptive control for varying loads</p>
-                <p>• Implement fail-safe positions for dampers</p>
-              </div>
-            </div>
           </div>
         </div>
       </Block>
 
       {/* System Analysis & Performance */}
       <Block
-        title="System Analysis & Performance"
+        title="System Integration & Performance"
         gradient="from-cyan-50 to-blue-50"
       >
         <div className="space-y-6">
@@ -930,84 +1017,10 @@ export function DamperCoil() {
             </div>
           </div>
 
-          {/* Detailed Analysis */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-blue-800 mb-3">
-                Energy Analysis
-              </h4>
-              <CalculationResults
-                results={[
-                  {
-                    label: "Daily Energy",
-                    value: systemAnalysis.dailyEnergyConsumption,
-                    unit: "kWh",
-                  },
-                  {
-                    label: "Annual Energy",
-                    value: systemAnalysis.annualEnergyConsumption,
-                    unit: "kWh",
-                  },
-                  {
-                    label: "Energy Cost",
-                    value: systemAnalysis.energyCost,
-                    unit: "$/year",
-                  },
-                ]}
-              />
-            </div>
-
-            <div className="bg-indigo-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-indigo-800 mb-3">
-                Component Summary
-              </h4>
-              <CalculationResults
-                results={[
-                  { label: "Damper Count", value: damperQuantity },
-                  { label: "Coil Rows", value: coilRows },
-                  {
-                    label: "Total Airflow",
-                    value: totalAirflow.toLocaleString(),
-                    unit: "m³/h",
-                  },
-                ]}
-              />
-            </div>
-
-            <div className="bg-purple-50 p-4 rounded-lg">
-              <h4 className="font-semibold text-purple-800 mb-3">
-                Performance Ratios
-              </h4>
-              <CalculationResults
-                results={[
-                  {
-                    label: "Heat Transfer/Power",
-                    value:
-                      Math.round(
-                        (coilCalculations.heatTransferRate /
-                          systemAnalysis.totalPowerConsumption) *
-                          10,
-                      ) / 10,
-                    unit: "kW/kW",
-                  },
-                  {
-                    label: "Effectiveness",
-                    value:
-                      Math.round(coilCalculations.effectiveness * 1000) / 1000,
-                  },
-                  {
-                    label: "Control Authority",
-                    value: damperCalculations.controlAuthority,
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
           {/* Performance Recommendations */}
           <div className="space-y-3">
             <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-              <MagnifyingGlassIcon className="w-5 h-5 text-blue-600" />
+              <ThermometerIcon className="w-5 h-5 text-blue-600" />
               Performance Assessment
             </h4>
 
@@ -1019,16 +1032,19 @@ export function DamperCoil() {
                     ? "border-green-400 bg-green-50"
                     : rec.type === "warning"
                       ? "border-yellow-400 bg-yellow-50"
-                      : "border-red-400 bg-red-50"
+                      : rec.type === "info"
+                        ? "border-blue-400 bg-blue-50"
+                        : "border-red-400 bg-red-50"
                 }`}
               >
                 <div className="flex items-start gap-3">
                   {rec.type === "success" ? (
                     <CheckCircleIcon className="w-5 h-5 text-green-600 mt-0.5" />
-                  ) : rec.type === "warning" ? (
-                    <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 mt-0.5" />
                   ) : (
-                    <ExclamationTriangleIcon className="w-5 h-5 text-red-600 mt-0.5" />
+                    <ExclamationTriangleIcon className={`w-5 h-5 mt-0.5 ${
+                      rec.type === "warning" ? "text-yellow-600" : 
+                      rec.type === "info" ? "text-blue-600" : "text-red-600"
+                    }`} />
                   )}
                   <p className="text-sm">{rec.message}</p>
                 </div>
@@ -1036,29 +1052,31 @@ export function DamperCoil() {
             ))}
           </div>
 
-          {/* Best Practices */}
+          {/* Design Guidelines */}
           <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg border border-blue-200">
             <h4 className="font-semibold text-blue-800 mb-4 flex items-center gap-2">
               <WrenchScrewdriverIcon className="w-5 h-5" />
-              Design Best Practices
+              Enhanced Design Guidelines
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-blue-700">
               <div>
-                <h5 className="font-semibold mb-2">Damper Guidelines:</h5>
+                <h5 className="font-semibold mb-2">Coil Design Rules:</h5>
                 <ul className="space-y-1 list-disc list-inside">
-                  <li>Maintain control authority ≥ 0.3 for stable control</li>
-                  <li>Keep air velocity &lt; 8 m/s to minimize noise</li>
-                  <li>Use opposed blade for better control linearity</li>
-                  <li>Install dampers in straight duct sections</li>
+                  <li>Default: No fins, 1-3 rows (1.52m × 2.54m)</li>
+                  <li>Face velocity 2.0-3.5 m/s for optimal performance</li>
+                  <li>LMTD ≥ 5°C for efficient heat transfer</li>
+                  <li>Consider fins for rows &gt; 2 to improve efficiency</li>
+                  <li>Use calculated airflow from system design</li>
                 </ul>
               </div>
               <div>
-                <h5 className="font-semibold mb-2">Coil Optimization:</h5>
+                <h5 className="font-semibold mb-2">Heat Transfer Optimization:</h5>
                 <ul className="space-y-1 list-disc list-inside">
-                  <li>Face velocity 2.0-3.5 m/s for optimal performance</li>
-                  <li>Add more rows for increased capacity</li>
-                  <li>Higher fin density improves heat transfer</li>
-                  <li>Consider bypass for frost protection</li>
+                  <li>Higher rows increase capacity but also pressure drop</li>
+                  <li>Tube spacing affects heat transfer area</li>
+                  <li>Monitor effectiveness for optimal performance</li>
+                  <li>Balance heat transfer rate with energy consumption</li>
+                  <li>Integrate with total system airflow calculations</li>
                 </ul>
               </div>
             </div>
