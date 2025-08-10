@@ -88,6 +88,8 @@ export function MainContent() {
         return <MRCreator />;
       case "3d-view":
         return <HVACView3D />;
+      case "3d-visualization":
+        return <HVAC3DVisualization />;
       case "optional-features":
       case "optional-features-main":
         return <OptionalFeatures />;
