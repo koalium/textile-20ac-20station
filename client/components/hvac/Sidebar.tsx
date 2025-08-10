@@ -172,6 +172,12 @@ const menuItems = [
     color: "from-pink-500 to-rose-500",
   },
   {
+    id: "mto",
+    icon: ListBulletIcon,
+    label: "Material Take-Off",
+    color: "from-green-500 to-blue-500",
+  },
+  {
     id: "file-database",
     icon: CircleStackIcon,
     label: "File & Database",
