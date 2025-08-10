@@ -87,7 +87,7 @@ export function MainContent() {
       case "mto":
         return <EnhancedMTO />;
       case "mr-creator":
-        return <MRCreator />;
+        return <EnhancedMRCreator />;
       case "3d-view":
         return <HVACView3D />;
       case "3d-visualization":
