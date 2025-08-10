@@ -124,6 +124,12 @@ const menuItems = [
     color: "from-purple-500 to-blue-500",
   },
   {
+    id: "3d-visualization",
+    icon: Square3Stack3DIcon,
+    label: "3D Visualization",
+    color: "from-blue-500 to-purple-500",
+  },
+  {
     id: "report",
     icon: DocumentTextIcon,
     label: "Report",
