@@ -1111,7 +1111,7 @@ export function TechnicalDrawings() {
                     variant="outline"
                     onClick={() => setGeneratedDrawings([])}
                   >
-                    <Trash2 className="w-4 h-4 mr-2" />
+                    <TrashIcon className="w-4 h-4 mr-2" />
                     Clear All
                   </Button>
                 </div>
