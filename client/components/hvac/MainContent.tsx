@@ -29,6 +29,7 @@ import { OptionalFeatures } from "./sections/OptionalFeatures";
 import { AdditionalFeatures } from "./sections/AdditionalFeatures";
 import { HVAC3DVisualization } from "./sections/HVAC3DVisualization";
 import { AIEnergyOptimization } from "./sections/AIEnergyOptimization";
+import { EnhancedMRCreator } from "./sections/EnhancedMRCreator";
 
 export function MainContent() {
   const { state } = useHVAC();
