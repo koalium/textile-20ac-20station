@@ -444,3 +444,38 @@ class AIEnergyOptimizer {
 }
 
 export const energyOptimizer = new AIEnergyOptimizer();
+
+// Legacy function exports for backward compatibility
+export const analyzeEnergyPerformance = (state: HVACState): Promise<OptimizationAnalysis> => {
+  return Promise.resolve(energyOptimizer.analyzeSystem(state));
+};
+
+export const generateEnergyReport = (analysis: OptimizationAnalysis): string => {
+  return JSON.stringify({
+    timestamp: new Date().toISOString(),
+    systemEfficiency: {
+      current: analysis.currentEfficiency,
+      potential: analysis.potentialEfficiency
+    },
+    recommendations: analysis.recommendations,
+    totalSavings: analysis.totalSavings,
+    scores: analysis.score
+  }, null, 2);
+};
+
+// Additional legacy exports that might be needed
+export class EnergyOptimizer extends AIEnergyOptimizer {}
+
+export interface EnergyMetrics extends RealTimeMetrics {}
+export interface OptimizationRecommendation extends EnergyOptimizationRule {}
+export interface OptimizationScenario {
+  id: string;
+  name: string;
+  description: string;
+  appliedOptimizations: string[];
+  projectedSavings: {
+    energy: number;
+    cost: number;
+    co2: number;
+  };
+}
