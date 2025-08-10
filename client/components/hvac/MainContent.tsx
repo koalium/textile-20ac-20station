@@ -27,6 +27,7 @@ import { EnhancedMTO } from "./sections/EnhancedMTO";
 import { MRCreator } from "./sections/MRCreator";
 import { OptionalFeatures } from "./sections/OptionalFeatures";
 import { AdditionalFeatures } from "./sections/AdditionalFeatures";
+import { HVAC3DVisualization } from "./sections/HVAC3DVisualization";
 
 export function MainContent() {
   const { state } = useHVAC();
