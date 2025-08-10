@@ -683,7 +683,7 @@ export function DamperCoil() {
               Coil Configuration
             </h4>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <FormField
                 label="Coil Type"
                 type="select"
@@ -712,7 +712,7 @@ export function DamperCoil() {
               <h5 className="font-semibold text-blue-800 mb-3">
                 Default Configuration
               </h5>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <FormField
                   label="Number of Rows (1-3)"
                   type="select"
