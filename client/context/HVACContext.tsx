@@ -650,6 +650,52 @@ const HVACContext = createContext<{
 export function HVACProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(hvacReducer, initialState);
 
+  // System integration effect - propagate changes to system integration layer
+  useEffect(() => {
+    // Notify system integration of state changes
+    const handleStateChange = () => {
+      // Building dimensions changes
+      if (state.buildingDimensions.length && state.buildingDimensions.width) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.BUILDING_DIMENSION,
+          state.buildingDimensions,
+          state
+        );
+      }
+
+      // Load estimation changes
+      if (state.loadEstimation.sunlightPower) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.LOAD_ESTIMATION,
+          state.loadEstimation,
+          state
+        );
+      }
+
+      // Airflow calculation changes
+      if (state.currentDesign?.airflow?.totalAirflow) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.AIRFLOW_CALCULATION,
+          state.currentDesign.airflow,
+          state
+        );
+      }
+
+      // Equipment selection changes
+      if (state.selectedEquipment.length > 0) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.FAN_MOTORS,
+          { selectedEquipment: state.selectedEquipment },
+          state
+        );
+      }
+    };
+
+    // Debounce state changes to avoid too many propagations
+    const timeoutId = setTimeout(handleStateChange, 500);
+    return () => clearTimeout(timeoutId);
+  }, [state]);
+
   return (
     <HVACContext.Provider value={{ state, dispatch }}>
       {children}
