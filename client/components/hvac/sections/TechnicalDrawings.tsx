@@ -971,7 +971,7 @@ export function TechnicalDrawings() {
                   >
                     {isGenerating ? (
                       <>
-                        <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                        <ArrowPathIcon className="w-4 h-4 mr-2 animate-spin" />
                         Generating...
                       </>
                     ) : (
@@ -1005,7 +1005,7 @@ export function TechnicalDrawings() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Settings className="w-5 h-5" />
+                  <CogIcon className="w-5 h-5" />
                   Generation Settings
                 </CardTitle>
               </CardHeader>
