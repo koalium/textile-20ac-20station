@@ -1547,23 +1547,23 @@ export function HVACView3D({ className }: HVACView3DProps) {
             <div className="space-y-2">
               <h4 className="font-medium">System Status</h4>
               <div className="text-sm space-y-1">
-                <p
+                <div
                   className={`flex items-center gap-2 ${animationPlaying ? "text-green-600" : "text-gray-600"}`}
                 >
                   <div
                     className={`w-2 h-2 rounded-full ${animationPlaying ? "bg-green-500" : "bg-gray-400"}`}
                   ></div>
                   Animation: {animationPlaying ? "Running" : "Stopped"}
-                </p>
-                <p
+                </div>
+                <div
                   className={`flex items-center gap-2 ${controls.airflow ? "text-blue-600" : "text-gray-600"}`}
                 >
                   <div
                     className={`w-2 h-2 rounded-full ${controls.airflow ? "bg-blue-500" : "bg-gray-400"}`}
                   ></div>
                   Airflow: {controls.airflow ? "Active" : "Inactive"}
-                </p>
-                <p
+                </div>
+                <div
                   className={`flex items-center gap-2 ${controls.showFogger1 || controls.showFogger2 ? "text-cyan-600" : "text-gray-600"}`}
                 >
                   <div
@@ -1573,7 +1573,7 @@ export function HVACView3D({ className }: HVACView3DProps) {
                   {controls.showFogger1 || controls.showFogger2
                     ? "Active"
                     : "Inactive"}
-                </p>
+                </div>
               </div>
             </div>
 
