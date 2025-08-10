@@ -781,18 +781,7 @@ export function TechnicalDrawings() {
     return "rgba(204, 204, 204, 0.3)";
   };
 
-  // System overview data from HVAC state
-  const systemOverview = useMemo(
-    () => ({
-      totalDrawings: technicalDrawings.length + generatedDrawings.length,
-      generatedDrawings: generatedDrawings.length,
-      dataIntegrity: calculateDataIntegrity(),
-      lastGenerated:
-        generatedDrawings.length > 0 ? generatedDrawings[0].timestamp : null,
-    }),
-    [generatedDrawings, state],
-  );
-
+  // Function to calculate data integrity
   const calculateDataIntegrity = () => {
     let score = 0;
     let maxScore = 5;
@@ -806,6 +795,18 @@ export function TechnicalDrawings() {
 
     return Math.round((score / maxScore) * 100);
   };
+
+  // System overview data from HVAC state
+  const systemOverview = useMemo(
+    () => ({
+      totalDrawings: technicalDrawings.length + generatedDrawings.length,
+      generatedDrawings: generatedDrawings.length,
+      dataIntegrity: calculateDataIntegrity(),
+      lastGenerated:
+        generatedDrawings.length > 0 ? generatedDrawings[0].timestamp : null,
+    }),
+    [generatedDrawings, state],
+  );
 
   // Export generated drawing as SVG
   const exportDrawingAsSVG = (drawing: GeneratedDrawing) => {
