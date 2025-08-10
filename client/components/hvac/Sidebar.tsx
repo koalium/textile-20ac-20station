@@ -118,6 +118,12 @@ const menuItems = [
     color: "from-yellow-500 to-orange-500",
   },
   {
+    id: "ai-energy-optimization",
+    icon: SparklesIcon,
+    label: "AI Energy Optimization",
+    color: "from-purple-500 to-pink-500",
+  },
+  {
     id: "3d-view",
     icon: CubeTransparentIcon,
     label: "3D View",
