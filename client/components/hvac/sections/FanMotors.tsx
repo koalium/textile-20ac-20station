@@ -265,10 +265,10 @@ export function FanMotors() {
   // Calculate fan performance
   const calculateFanPerformance = () => {
     // Update chart info to show current calculations
-    const supplyFan = luwaFans[supplyFan.model];
-    const returnFan = luwaFans[returnFan.model];
-    
-    if (supplyFan) {
+    const selectedSupplyFan = luwaFans[supplyFan.model];
+    const selectedReturnFan = luwaFans[returnFan.model];
+
+    if (selectedSupplyFan) {
       setSupplyChartInfo(`
         <strong>Fan Model:</strong> ${supplyFan.model}<br>
         <strong>Flow per fan:</strong> ${supplyFanFlow.toFixed(3)} m³/s<br>
@@ -277,7 +277,7 @@ export function FanMotors() {
       `);
     }
 
-    if (returnFan) {
+    if (selectedReturnFan) {
       setReturnChartInfo(`
         <strong>Fan Model:</strong> ${returnFan.model}<br>
         <strong>Flow per fan:</strong> ${returnFanFlow.toFixed(3)} m³/s<br>
