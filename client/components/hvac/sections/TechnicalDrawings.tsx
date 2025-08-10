@@ -1158,7 +1158,7 @@ export function TechnicalDrawings() {
                         Copy
                       </Button>
                       <Button size="sm" variant="outline">
-                        <Share2 className="w-3 h-3 mr-1" />
+                        <ShareIcon className="w-3 h-3 mr-1" />
                         Share
                       </Button>
                     </div>
@@ -1377,7 +1377,7 @@ export function TechnicalDrawings() {
                       Generate
                     </Button>
                     <Button size="sm" variant="outline">
-                      <Eye className="w-3 h-3 mr-1" />
+                      <EyeIcon className="w-3 h-3 mr-1" />
                       Preview
                     </Button>
                   </div>
