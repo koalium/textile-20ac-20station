@@ -75,27 +75,36 @@ export function FanMotors() {
 
   // Chart info
   const [supplyChartInfo, setSupplyChartInfo] = useState<string>(
-    "(Click on chart points for data)"
+    "(Click on chart points for data)",
   );
   const [returnChartInfo, setReturnChartInfo] = useState<string>(
-    "(Click on chart points for data)"
+    "(Click on chart points for data)",
   );
 
   // Calculate fan flow per unit
-  const supplyFanFlow = supplyFan.count > 0 ? supplyFan.airflow / supplyFan.count : 0;
-  const returnFanFlow = returnFan.count > 0 ? returnFan.airflow / returnFan.count : 0;
+  const supplyFanFlow =
+    supplyFan.count > 0 ? supplyFan.airflow / supplyFan.count : 0;
+  const returnFanFlow =
+    returnFan.count > 0 ? returnFan.airflow / returnFan.count : 0;
 
   // Update chart data when fan model changes
-  const updateFanChart = (fanModel: string, setChartData: React.Dispatch<React.SetStateAction<FanChartData>>) => {
+  const updateFanChart = (
+    fanModel: string,
+    setChartData: React.Dispatch<React.SetStateAction<FanChartData>>,
+  ) => {
     const selectedFan = luwaFans[fanModel];
-    
+
     if (selectedFan && selectedFan.performanceCurve) {
-      const airflowDataCFM = selectedFan.performanceCurve.map(p => p.airflowCFM);
-      const pressureDataPa = selectedFan.performanceCurve.map(p => p.staticPressurePa);
-      const powerDataKW = selectedFan.performanceCurve.map(p => p.powerKW);
+      const airflowDataCFM = selectedFan.performanceCurve.map(
+        (p) => p.airflowCFM,
+      );
+      const pressureDataPa = selectedFan.performanceCurve.map(
+        (p) => p.staticPressurePa,
+      );
+      const powerDataKW = selectedFan.performanceCurve.map((p) => p.powerKW);
 
       // Convert CFM to m³/s: CFM * 0.0004719
-      const airflowDataM3S = airflowDataCFM.map(cfm => cfm * 0.0004719);
+      const airflowDataM3S = airflowDataCFM.map((cfm) => cfm * 0.0004719);
 
       setChartData({
         airflow: airflowDataM3S,
@@ -125,12 +134,12 @@ export function FanMotors() {
   const createChartOptions = (
     title: string,
     yAxisLabel: string,
-    onPointClick: (datasetIndex: number, index: number, chart: any) => void
-  ): ChartOptions<'line'> => ({
+    onPointClick: (datasetIndex: number, index: number, chart: any) => void,
+  ): ChartOptions<"line"> => ({
     responsive: true,
     maintainAspectRatio: false,
     interaction: {
-      mode: 'index',
+      mode: "index",
       intersect: false,
     },
     plugins: {
@@ -141,102 +150,111 @@ export function FanMotors() {
       },
       tooltip: {
         callbacks: {
-          title: function(context) {
+          title: function (context) {
             const airflow = context[0]?.parsed?.x || 0;
             return `Airflow: ${airflow.toFixed(3)} m³/s`;
           },
-          label: function(context) {
+          label: function (context) {
             const value = context.parsed.y;
             return `${context.dataset.label}: ${value.toFixed(3)}`;
-          }
-        }
-      }
+          },
+        },
+      },
     },
     scales: {
       x: {
         title: {
           display: true,
-          text: 'Airflow (m³/s)'
-        }
+          text: "Airflow (m³/s)",
+        },
       },
       y: {
-        type: 'linear',
+        type: "linear",
         display: true,
-        position: 'left',
+        position: "left",
         title: {
           display: true,
-          text: yAxisLabel
-        }
-      },
-      y1: yAxisLabel.includes('Static Pressure') ? {
-        type: 'linear',
-        display: true,
-        position: 'right',
-        title: {
-          display: true,
-          text: 'Power Input (kW)'
+          text: yAxisLabel,
         },
-        grid: {
-          drawOnChartArea: false
-        }
-      } : undefined
+      },
+      y1: yAxisLabel.includes("Static Pressure")
+        ? {
+            type: "linear",
+            display: true,
+            position: "right",
+            title: {
+              display: true,
+              text: "Power Input (kW)",
+            },
+            grid: {
+              drawOnChartArea: false,
+            },
+          }
+        : undefined,
     },
     onClick: (event, elements, chart) => {
       if (elements.length > 0) {
         const element = elements[0];
         onPointClick(element.datasetIndex, element.index, chart);
       }
-    }
+    },
   });
 
   // Generate chart data for display
-  const generateChartDisplayData = (chartData: FanChartData, fanModel: string) => {
+  const generateChartDisplayData = (
+    chartData: FanChartData,
+    fanModel: string,
+  ) => {
     const selectedFan = luwaFans[fanModel];
-    
+
     if (!selectedFan || chartData.airflow.length === 0) {
       return {
         labels: [],
-        datasets: []
+        datasets: [],
       };
     }
 
     const datasets = [
       {
-        label: 'Static Pressure (Pa)',
+        label: "Static Pressure (Pa)",
         data: chartData.airflow.map((airflow, index) => ({
           x: airflow,
-          y: chartData.pressure[index]
+          y: chartData.pressure[index],
         })),
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        borderColor: "rgb(75, 192, 192)",
+        backgroundColor: "rgba(75, 192, 192, 0.2)",
         tension: 0.3,
-        yAxisID: 'y',
+        yAxisID: "y",
         pointRadius: 4,
         pointHoverRadius: 6,
       },
       {
-        label: 'Power Input (kW)',
+        label: "Power Input (kW)",
         data: chartData.airflow.map((airflow, index) => ({
           x: airflow,
-          y: chartData.power[index]
+          y: chartData.power[index],
         })),
-        borderColor: 'rgb(255, 99, 132)',
-        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+        borderColor: "rgb(255, 99, 132)",
+        backgroundColor: "rgba(255, 99, 132, 0.2)",
         tension: 0.3,
-        yAxisID: 'y1',
+        yAxisID: "y1",
         pointRadius: 4,
         pointHoverRadius: 6,
-      }
+      },
     ];
 
     return {
       labels: chartData.airflow,
-      datasets
+      datasets,
     };
   };
 
   // Handle chart point clicks
-  const handleSupplyChartClick = (datasetIndex: number, index: number, chart: any) => {
+  const handleSupplyChartClick = (
+    datasetIndex: number,
+    index: number,
+    chart: any,
+  ) => {
     const airflow = supplyChartData.airflow[index];
     const pressure = supplyChartData.pressure[index];
     const power = supplyChartData.power[index];
@@ -249,7 +267,11 @@ export function FanMotors() {
     `);
   };
 
-  const handleReturnChartClick = (datasetIndex: number, index: number, chart: any) => {
+  const handleReturnChartClick = (
+    datasetIndex: number,
+    index: number,
+    chart: any,
+  ) => {
     const airflow = returnChartData.airflow[index];
     const pressure = returnChartData.pressure[index];
     const power = returnChartData.power[index];
@@ -288,9 +310,9 @@ export function FanMotors() {
   };
 
   // Get available fan models
-  const fanModelOptions = Object.keys(luwaFans).map(key => ({
+  const fanModelOptions = Object.keys(luwaFans).map((key) => ({
     value: key,
-    label: `${key} (${luwaFans[key].series} series, ${luwaFans[key].type})`
+    label: `${key} (${luwaFans[key].series} series, ${luwaFans[key].type})`,
   }));
 
   return (
@@ -309,23 +331,27 @@ export function FanMotors() {
           <h3 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-2">
             Supply Fan Parameters
           </h3>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormField
               label="Airflow (m³/s)"
               type="number"
               value={supplyFan.airflow.toString()}
-              onChange={(value) => setSupplyFan({...supplyFan, airflow: parseFloat(value) || 0})}
+              onChange={(value) =>
+                setSupplyFan({ ...supplyFan, airflow: parseFloat(value) || 0 })
+              }
               placeholder="Calculated airflow or default"
             />
-            
+
             <FormField
               label="Fan Count"
               type="number"
               value={supplyFan.count.toString()}
-              onChange={(value) => setSupplyFan({...supplyFan, count: parseInt(value) || 1})}
+              onChange={(value) =>
+                setSupplyFan({ ...supplyFan, count: parseInt(value) || 1 })
+              }
             />
-            
+
             <div className="flex flex-col">
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Fan Flow (m³/s/fan)
@@ -341,32 +367,40 @@ export function FanMotors() {
               label="Fan Model"
               type="select"
               value={supplyFan.model}
-              onChange={(value) => setSupplyFan({...supplyFan, model: value})}
+              onChange={(value) => setSupplyFan({ ...supplyFan, model: value })}
               options={fanModelOptions}
             />
-            
+
             <FormField
               label="Blade Angle (°)"
               type="number"
               value={supplyFan.bladeAngle.toString()}
-              onChange={(value) => setSupplyFan({...supplyFan, bladeAngle: parseFloat(value) || 0})}
+              onChange={(value) =>
+                setSupplyFan({
+                  ...supplyFan,
+                  bladeAngle: parseFloat(value) || 0,
+                })
+              }
             />
-            
+
             <FormField
               label="Delta P (Pa)"
               type="number"
               value={supplyFan.deltaP.toString()}
-              onChange={(value) => setSupplyFan({...supplyFan, deltaP: parseFloat(value) || 0})}
+              onChange={(value) =>
+                setSupplyFan({ ...supplyFan, deltaP: parseFloat(value) || 0 })
+              }
             />
           </div>
 
           <div className="flex gap-4">
-            <Button onClick={calculateFanPerformance} className="bg-blue-600 hover:bg-blue-700">
+            <Button
+              onClick={calculateFanPerformance}
+              className="bg-blue-600 hover:bg-blue-700"
+            >
               Calculate
             </Button>
-            <Button variant="secondary">
-              Save
-            </Button>
+            <Button variant="secondary">Save</Button>
           </div>
 
           {/* Supply Fan Chart */}
@@ -376,16 +410,19 @@ export function FanMotors() {
             </CardHeader>
             <CardContent>
               <div className="h-96 mb-4">
-                <Line 
-                  data={generateChartDisplayData(supplyChartData, supplyFan.model)}
+                <Line
+                  data={generateChartDisplayData(
+                    supplyChartData,
+                    supplyFan.model,
+                  )}
                   options={createChartOptions(
-                    'Supply Fan Performance',
-                    'Static Pressure (Pa)',
-                    handleSupplyChartClick
+                    "Supply Fan Performance",
+                    "Static Pressure (Pa)",
+                    handleSupplyChartClick,
                   )}
                 />
               </div>
-              <div 
+              <div
                 className="text-sm text-gray-600 p-3 bg-gray-50 rounded"
                 dangerouslySetInnerHTML={{ __html: supplyChartInfo }}
               />
@@ -404,23 +441,27 @@ export function FanMotors() {
           <h3 className="text-lg font-semibold text-gray-800 border-b border-gray-200 pb-2">
             Return Fan Parameters
           </h3>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormField
               label="Airflow (m³/s)"
               type="number"
               value={returnFan.airflow.toString()}
-              onChange={(value) => setReturnFan({...returnFan, airflow: parseFloat(value) || 0})}
+              onChange={(value) =>
+                setReturnFan({ ...returnFan, airflow: parseFloat(value) || 0 })
+              }
               placeholder="Calculated airflow or default"
             />
-            
+
             <FormField
               label="Fan Count"
               type="number"
               value={returnFan.count.toString()}
-              onChange={(value) => setReturnFan({...returnFan, count: parseInt(value) || 1})}
+              onChange={(value) =>
+                setReturnFan({ ...returnFan, count: parseInt(value) || 1 })
+              }
             />
-            
+
             <div className="flex flex-col">
               <label className="text-sm font-medium text-gray-700 mb-1">
                 Fan Flow (m³/s/fan)
@@ -436,32 +477,40 @@ export function FanMotors() {
               label="Fan Model"
               type="select"
               value={returnFan.model}
-              onChange={(value) => setReturnFan({...returnFan, model: value})}
+              onChange={(value) => setReturnFan({ ...returnFan, model: value })}
               options={fanModelOptions}
             />
-            
+
             <FormField
               label="Blade Angle (°)"
               type="number"
               value={returnFan.bladeAngle.toString()}
-              onChange={(value) => setReturnFan({...returnFan, bladeAngle: parseFloat(value) || 0})}
+              onChange={(value) =>
+                setReturnFan({
+                  ...returnFan,
+                  bladeAngle: parseFloat(value) || 0,
+                })
+              }
             />
-            
+
             <FormField
               label="Delta P (Pa)"
               type="number"
               value={returnFan.deltaP.toString()}
-              onChange={(value) => setReturnFan({...returnFan, deltaP: parseFloat(value) || 0})}
+              onChange={(value) =>
+                setReturnFan({ ...returnFan, deltaP: parseFloat(value) || 0 })
+              }
             />
           </div>
 
           <div className="flex gap-4">
-            <Button onClick={calculateFanPerformance} className="bg-green-600 hover:bg-green-700">
+            <Button
+              onClick={calculateFanPerformance}
+              className="bg-green-600 hover:bg-green-700"
+            >
               Calculate
             </Button>
-            <Button variant="secondary">
-              Save
-            </Button>
+            <Button variant="secondary">Save</Button>
           </div>
 
           {/* Return Fan Chart */}
@@ -471,16 +520,19 @@ export function FanMotors() {
             </CardHeader>
             <CardContent>
               <div className="h-96 mb-4">
-                <Line 
-                  data={generateChartDisplayData(returnChartData, returnFan.model)}
+                <Line
+                  data={generateChartDisplayData(
+                    returnChartData,
+                    returnFan.model,
+                  )}
                   options={createChartOptions(
-                    'Return Fan Performance',
-                    'Static Pressure (Pa)',
-                    handleReturnChartClick
+                    "Return Fan Performance",
+                    "Static Pressure (Pa)",
+                    handleReturnChartClick,
                   )}
                 />
               </div>
-              <div 
+              <div
                 className="text-sm text-gray-600 p-3 bg-gray-50 rounded"
                 dangerouslySetInnerHTML={{ __html: returnChartInfo }}
               />
@@ -499,7 +551,9 @@ export function FanMotors() {
           {/* Supply Fan Specs */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg text-blue-600">Supply Fan: {supplyFan.model}</CardTitle>
+              <CardTitle className="text-lg text-blue-600">
+                Supply Fan: {supplyFan.model}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {luwaFans[supplyFan.model] && (
@@ -530,7 +584,9 @@ export function FanMotors() {
                   </div>
                   <div className="flex justify-between">
                     <span className="font-medium">Max Pressure:</span>
-                    <span>{luwaFans[supplyFan.model].maxStaticPressurePa} Pa</span>
+                    <span>
+                      {luwaFans[supplyFan.model].maxStaticPressurePa} Pa
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-medium">Weight:</span>
@@ -544,7 +600,9 @@ export function FanMotors() {
           {/* Return Fan Specs */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg text-green-600">Return Fan: {returnFan.model}</CardTitle>
+              <CardTitle className="text-lg text-green-600">
+                Return Fan: {returnFan.model}
+              </CardTitle>
             </CardHeader>
             <CardContent>
               {luwaFans[returnFan.model] && (
@@ -575,7 +633,9 @@ export function FanMotors() {
                   </div>
                   <div className="flex justify-between">
                     <span className="font-medium">Max Pressure:</span>
-                    <span>{luwaFans[returnFan.model].maxStaticPressurePa} Pa</span>
+                    <span>
+                      {luwaFans[returnFan.model].maxStaticPressurePa} Pa
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="font-medium">Weight:</span>
@@ -615,7 +675,13 @@ export function FanMotors() {
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Total Power:</span>
-                  <span>{(luwaFans[supplyFan.model]?.motorPowerKW * supplyFan.count || 0).toFixed(1)} kW</span>
+                  <span>
+                    {(
+                      luwaFans[supplyFan.model]?.motorPowerKW *
+                        supplyFan.count || 0
+                    ).toFixed(1)}{" "}
+                    kW
+                  </span>
                 </div>
               </div>
             </CardContent>
@@ -641,7 +707,13 @@ export function FanMotors() {
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Total Power:</span>
-                  <span>{(luwaFans[returnFan.model]?.motorPowerKW * returnFan.count || 0).toFixed(1)} kW</span>
+                  <span>
+                    {(
+                      luwaFans[returnFan.model]?.motorPowerKW *
+                        returnFan.count || 0
+                    ).toFixed(1)}{" "}
+                    kW
+                  </span>
                 </div>
               </div>
             </CardContent>
