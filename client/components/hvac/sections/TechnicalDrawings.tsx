@@ -1496,7 +1496,7 @@ export function TechnicalDrawings() {
                 </div>
 
                 <Button className="w-full" variant="outline">
-                  <RefreshCw className="w-4 h-4 mr-2" />
+                  <ArrowPathIcon className="w-4 h-4 mr-2" />
                   Refresh Data Sources
                 </Button>
               </CardContent>
