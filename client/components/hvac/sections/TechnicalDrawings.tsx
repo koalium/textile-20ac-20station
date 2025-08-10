@@ -1154,7 +1154,7 @@ export function TechnicalDrawings() {
                         SVG
                       </Button>
                       <Button size="sm" variant="outline">
-                        <Copy className="w-3 h-3 mr-1" />
+                        <DocumentDuplicateIcon className="w-3 h-3 mr-1" />
                         Copy
                       </Button>
                       <Button size="sm" variant="outline">
