@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,854 +42,809 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Cloud,
+  HardDrive,
+  Wifi,
+  WifiOff,
+  Link,
+  Unlink,
+  Activity,
+  Clock,
+  Filter,
+  Archive,
+  Lock,
+  Unlock,
 } from "lucide-react";
 import { useHVAC } from "@/context/HVACContext";
 
 interface DatabaseConnection {
   id: string;
   name: string;
-  type: string;
+  type: "postgresql" | "mysql" | "mongodb" | "sqlite" | "mssql" | "oracle";
   host: string;
   port: number;
   database: string;
   username: string;
-  password?: string;
-  status: "connected" | "disconnected" | "error";
-  lastConnected?: string;
+  password: string;
+  status: "connected" | "disconnected" | "error" | "connecting";
+  lastConnected?: Date;
+  ssl: boolean;
+  connectionPool: {
+    min: number;
+    max: number;
+    current: number;
+  };
 }
 
-interface FileItem {
+interface ProjectFile {
   id: string;
   name: string;
-  type: string;
+  type: "drawing" | "calculation" | "report" | "image" | "data" | "backup";
   size: number;
-  uploadDate: string;
-  category: string;
-  description?: string;
+  lastModified: Date;
+  created: Date;
+  path: string;
   tags: string[];
-  url?: string;
+  description: string;
+  version: string;
+  isPublic: boolean;
+  owner: string;
+  metadata: {
+    hvacType?: string;
+    projectId?: string;
+    relatedComponents?: string[];
+    calculations?: any;
+  };
 }
 
-interface TableSchema {
-  name: string;
-  columns: Array<{
+interface DatabaseSchema {
+  table: string;
+  columns: {
     name: string;
     type: string;
     nullable: boolean;
-    primary: boolean;
-    foreign?: string;
-  }>;
-  rows: number;
+    primaryKey: boolean;
+    foreignKey?: string;
+  }[];
+  indexes: string[];
+  relationships: {
+    table: string;
+    type: "one-to-one" | "one-to-many" | "many-to-many";
+    foreignKey: string;
+  }[];
 }
 
-// Mock data for demonstration
-const mockConnections: DatabaseConnection[] = [
+interface BackupJob {
+  id: string;
+  name: string;
+  schedule: "daily" | "weekly" | "monthly" | "manual";
+  lastRun?: Date;
+  nextRun?: Date;
+  status: "running" | "completed" | "failed" | "scheduled";
+  retention: number; // days
+  compression: boolean;
+  encryption: boolean;
+}
+
+// Sample database connections
+const sampleConnections: DatabaseConnection[] = [
   {
-    id: "1",
-    name: "HVAC Projects DB",
-    type: "PostgreSQL",
-    host: "localhost",
+    id: "conn-1",
+    name: "HVAC Production DB",
+    type: "postgresql",
+    host: "hvac-prod.company.com",
     port: 5432,
-    database: "hvac_projects",
+    database: "hvac_system",
     username: "hvac_user",
+    password: "********",
     status: "connected",
-    lastConnected: "2024-01-15 14:30:00",
+    lastConnected: new Date(),
+    ssl: true,
+    connectionPool: { min: 2, max: 10, current: 3 },
   },
   {
-    id: "2",
-    name: "Equipment Catalog",
-    type: "MySQL",
-    host: "db.equipment.com",
+    id: "conn-2",
+    name: "Equipment Database",
+    type: "mysql",
+    host: "equipment-db.company.com",
     port: 3306,
-    database: "equipment_db",
-    username: "catalog_user",
+    database: "equipment_catalog",
+    username: "equipment_admin",
+    password: "********",
+    status: "connected",
+    lastConnected: new Date(Date.now() - 1000 * 60 * 30), // 30 min ago
+    ssl: false,
+    connectionPool: { min: 1, max: 5, current: 2 },
+  },
+  {
+    id: "conn-3",
+    name: "Local Development",
+    type: "sqlite",
+    host: "localhost",
+    port: 0,
+    database: "/local/hvac_dev.db",
+    username: "",
+    password: "",
     status: "disconnected",
+    ssl: false,
+    connectionPool: { min: 1, max: 1, current: 0 },
   },
 ];
 
-const mockTables: TableSchema[] = [
+// Sample database schemas
+const sampleSchemas: DatabaseSchema[] = [
   {
-    name: "projects",
+    table: "hvac_projects",
     columns: [
-      { name: "id", type: "SERIAL", nullable: false, primary: true },
-      { name: "name", type: "VARCHAR(255)", nullable: false, primary: false },
-      { name: "client", type: "VARCHAR(255)", nullable: true, primary: false },
-      {
-        name: "created_at",
-        type: "TIMESTAMP",
-        nullable: false,
-        primary: false,
-      },
-      { name: "status", type: "VARCHAR(50)", nullable: false, primary: false },
+      { name: "id", type: "UUID", nullable: false, primaryKey: true },
+      { name: "name", type: "VARCHAR(255)", nullable: false, primaryKey: false },
+      { name: "client_id", type: "UUID", nullable: false, primaryKey: false, foreignKey: "clients.id" },
+      { name: "building_type", type: "VARCHAR(100)", nullable: true, primaryKey: false },
+      { name: "total_area", type: "DECIMAL(10,2)", nullable: true, primaryKey: false },
+      { name: "created_at", type: "TIMESTAMP", nullable: false, primaryKey: false },
+      { name: "updated_at", type: "TIMESTAMP", nullable: false, primaryKey: false },
+      { name: "status", type: "ENUM", nullable: false, primaryKey: false },
     ],
-    rows: 47,
+    indexes: ["idx_client_id", "idx_status", "idx_created_at"],
+    relationships: [
+      { table: "clients", type: "many-to-one", foreignKey: "client_id" },
+      { table: "hvac_components", type: "one-to-many", foreignKey: "project_id" },
+    ],
   },
   {
-    name: "equipment",
+    table: "hvac_components",
     columns: [
-      { name: "id", type: "SERIAL", nullable: false, primary: true },
-      { name: "name", type: "VARCHAR(255)", nullable: false, primary: false },
-      {
-        name: "manufacturer",
-        type: "VARCHAR(255)",
-        nullable: false,
-        primary: false,
-      },
-      { name: "model", type: "VARCHAR(255)", nullable: false, primary: false },
-      { name: "price", type: "DECIMAL(10,2)", nullable: true, primary: false },
-      {
-        name: "project_id",
-        type: "INTEGER",
-        nullable: true,
-        primary: false,
-        foreign: "projects(id)",
-      },
+      { name: "id", type: "UUID", nullable: false, primaryKey: true },
+      { name: "project_id", type: "UUID", nullable: false, primaryKey: false, foreignKey: "hvac_projects.id" },
+      { name: "component_type", type: "VARCHAR(100)", nullable: false, primaryKey: false },
+      { name: "specifications", type: "JSONB", nullable: true, primaryKey: false },
+      { name: "capacity", type: "DECIMAL(10,2)", nullable: true, primaryKey: false },
+      { name: "efficiency", type: "DECIMAL(5,2)", nullable: true, primaryKey: false },
+      { name: "cost", type: "DECIMAL(12,2)", nullable: true, primaryKey: false },
     ],
-    rows: 324,
-  },
-  {
-    name: "calculations",
-    columns: [
-      { name: "id", type: "SERIAL", nullable: false, primary: true },
-      {
-        name: "project_id",
-        type: "INTEGER",
-        nullable: false,
-        primary: false,
-        foreign: "projects(id)",
-      },
-      { name: "type", type: "VARCHAR(100)", nullable: false, primary: false },
-      { name: "input_data", type: "JSON", nullable: false, primary: false },
-      { name: "results", type: "JSON", nullable: false, primary: false },
-      {
-        name: "created_at",
-        type: "TIMESTAMP",
-        nullable: false,
-        primary: false,
-      },
+    indexes: ["idx_project_id", "idx_component_type"],
+    relationships: [
+      { table: "hvac_projects", type: "many-to-one", foreignKey: "project_id" },
     ],
-    rows: 128,
   },
 ];
 
-const mockFiles: FileItem[] = [
+// Sample project files
+const sampleFiles: ProjectFile[] = [
   {
-    id: "1",
-    name: "HVAC_Specs_2024.pdf",
-    type: "application/pdf",
-    size: 2048576,
-    uploadDate: "2024-01-15",
-    category: "Documentation",
-    description: "HVAC system specifications and requirements",
-    tags: ["specs", "2024", "requirements"],
-    url: "/files/hvac_specs_2024.pdf",
+    id: "file-1",
+    name: "Building_HVAC_Plan.dwg",
+    type: "drawing",
+    size: 2457600, // 2.4 MB
+    lastModified: new Date(),
+    created: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2), // 2 days ago
+    path: "/projects/commercial/building_hvac_plan.dwg",
+    tags: ["commercial", "hvac", "plans"],
+    description: "Main HVAC system layout for commercial building",
+    version: "v2.1",
+    isPublic: false,
+    owner: "john.doe",
+    metadata: {
+      hvacType: "commercial",
+      projectId: "proj-001",
+      relatedComponents: ["ahu", "ductwork", "dampers"],
+    },
   },
   {
-    id: "2",
-    name: "Equipment_Catalog.xlsx",
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    size: 1024000,
-    uploadDate: "2024-01-14",
-    category: "Data",
-    description: "Complete equipment catalog with pricing",
-    tags: ["equipment", "catalog", "pricing"],
-    url: "/files/equipment_catalog.xlsx",
-  },
-  {
-    id: "3",
-    name: "Site_Layout.dwg",
-    type: "application/acad",
-    size: 5120000,
-    uploadDate: "2024-01-13",
-    category: "Drawings",
-    description: "AutoCAD site layout drawing",
-    tags: ["cad", "layout", "drawings"],
-    url: "/files/site_layout.dwg",
+    id: "file-2",
+    name: "Load_Calculations.xlsx",
+    type: "calculation",
+    size: 1048576, // 1 MB
+    lastModified: new Date(Date.now() - 1000 * 60 * 60 * 6), // 6 hours ago
+    created: new Date(Date.now() - 1000 * 60 * 60 * 24 * 1), // 1 day ago
+    path: "/calculations/load_calculations.xlsx",
+    tags: ["calculations", "loads", "hvac"],
+    description: "Heating and cooling load calculations",
+    version: "v1.3",
+    isPublic: true,
+    owner: "jane.smith",
+    metadata: {
+      projectId: "proj-001",
+      calculations: { heatingLoad: 125000, coolingLoad: 180000 },
+    },
   },
 ];
 
 export function FileDatabase() {
   const { state } = useHVAC();
-  const [activeTab, setActiveTab] = useState("database");
-  const [connections, setConnections] =
-    useState<DatabaseConnection[]>(mockConnections);
-  const [selectedConnection, setSelectedConnection] = useState<string | null>(
-    null,
-  );
-  const [tables, setTables] = useState<TableSchema[]>(mockTables);
-  const [selectedTable, setSelectedTable] = useState<string | null>(null);
-  const [files, setFiles] = useState<FileItem[]>(mockFiles);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [isUploading, setIsUploading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all-categories");
-  const [showPassword, setShowPassword] = useState<Record<string, boolean>>({});
-  const [editingConnection, setEditingConnection] = useState<string | null>(
-    null,
-  );
-  const [sqlQuery, setSqlQuery] = useState("");
-  const [queryResults, setQueryResults] = useState<any[]>([]);
-
-  // New connection form
-  const [newConnection, setNewConnection] = useState<
-    Partial<DatabaseConnection>
-  >({
-    name: "",
-    type: "PostgreSQL",
+  
+  // Database Connection State
+  const [connections, setConnections] = useState<DatabaseConnection[]>(sampleConnections);
+  const [selectedConnection, setSelectedConnection] = useState<string>(connections[0]?.id || "");
+  const [newConnection, setNewConnection] = useState<Partial<DatabaseConnection>>({
+    type: "postgresql",
     host: "",
     port: 5432,
     database: "",
     username: "",
     password: "",
+    ssl: true,
   });
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  // File Management State
+  const [files, setFiles] = useState<ProjectFile[]>(sampleFiles);
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [fileFilter, setFileFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"name" | "date" | "size" | "type">("date");
 
-  const handleConnectionTest = useCallback(
-    async (connectionId: string) => {
-      const connection = connections.find((c) => c.id === connectionId);
-      if (!connection) return;
+  // Database Schema State
+  const [schemas, setSchemas] = useState<DatabaseSchema[]>(sampleSchemas);
+  const [selectedSchema, setSelectedSchema] = useState<string>("");
 
-      setConnections((prev) =>
-        prev.map((c) =>
-          c.id === connectionId
-            ? {
-                ...c,
-                status: "connected",
-                lastConnected: new Date().toISOString(),
-              }
-            : c,
-        ),
-      );
+  // Backup State
+  const [backupJobs, setBackupJobs] = useState<BackupJob[]>([
+    {
+      id: "backup-1",
+      name: "Daily Project Backup",
+      schedule: "daily",
+      lastRun: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
+      nextRun: new Date(Date.now() + 1000 * 60 * 60 * 22), // 22 hours from now
+      status: "completed",
+      retention: 30,
+      compression: true,
+      encryption: true,
     },
-    [connections],
-  );
+  ]);
 
-  const handleAddConnection = useCallback(() => {
-    if (!newConnection.name || !newConnection.host || !newConnection.database) {
-      return;
-    }
+  // Real-time sync state
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">("idle");
+  const [lastSync, setLastSync] = useState<Date>(new Date());
 
-    const connection: DatabaseConnection = {
-      id: Date.now().toString(),
-      name: newConnection.name!,
-      type: newConnection.type!,
-      host: newConnection.host!,
-      port: newConnection.port!,
-      database: newConnection.database!,
-      username: newConnection.username!,
-      password: newConnection.password,
-      status: "disconnected",
-    };
+  // Get active connection
+  const activeConnection = connections.find(conn => conn.id === selectedConnection);
 
-    setConnections((prev) => [...prev, connection]);
-    setNewConnection({
-      name: "",
-      type: "PostgreSQL",
-      host: "",
-      port: 5432,
-      database: "",
-      username: "",
-      password: "",
+  // Filter and sort files
+  const filteredFiles = useMemo(() => {
+    let filtered = files.filter(file => {
+      const matchesSearch = file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           file.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                           file.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+      
+      const matchesFilter = fileFilter === "all" || file.type === fileFilter;
+      
+      return matchesSearch && matchesFilter;
     });
-  }, [newConnection]);
 
-  const handleFileUpload = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const file = event.target.files?.[0];
-      if (!file) return;
+    // Sort files
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case "name":
+          return a.name.localeCompare(b.name);
+        case "date":
+          return b.lastModified.getTime() - a.lastModified.getTime();
+        case "size":
+          return b.size - a.size;
+        case "type":
+          return a.type.localeCompare(b.type);
+        default:
+          return 0;
+      }
+    });
 
-      setIsUploading(true);
-      setUploadProgress(0);
+    return filtered;
+  }, [files, searchQuery, fileFilter, sortBy]);
 
-      // Simulate upload progress
-      const interval = setInterval(() => {
-        setUploadProgress((prev) => {
-          if (prev >= 100) {
-            clearInterval(interval);
-            setIsUploading(false);
+  // Simulate database connection
+  const handleConnect = async (connectionId: string) => {
+    const connection = connections.find(conn => conn.id === connectionId);
+    if (!connection) return;
 
-            // Add file to list
-            const newFile: FileItem = {
-              id: Date.now().toString(),
-              name: file.name,
-              type: file.type,
-              size: file.size,
-              uploadDate: new Date().toISOString().split("T")[0],
-              category: getFileCategory(file.type),
-              description: "",
-              tags: [],
-              url: URL.createObjectURL(file),
-            };
+    setConnections(prev => prev.map(conn => 
+      conn.id === connectionId 
+        ? { ...conn, status: "connecting" }
+        : conn
+    ));
 
-            setFiles((prev) => [newFile, ...prev]);
-            return 100;
-          }
-          return prev + 10;
-        });
-      }, 200);
-    },
-    [],
-  );
-
-  const getFileCategory = (mimeType: string): string => {
-    if (mimeType.startsWith("image/")) return "Images";
-    if (mimeType.includes("pdf")) return "Documentation";
-    if (mimeType.includes("spreadsheet") || mimeType.includes("excel"))
-      return "Data";
-    if (mimeType.includes("cad") || mimeType.includes("dwg")) return "Drawings";
-    return "Other";
+    // Simulate connection delay
+    setTimeout(() => {
+      setConnections(prev => prev.map(conn => 
+        conn.id === connectionId 
+          ? { 
+              ...conn, 
+              status: Math.random() > 0.1 ? "connected" : "error",
+              lastConnected: new Date(),
+              connectionPool: { ...conn.connectionPool, current: conn.connectionPool.min }
+            }
+          : conn
+      ));
+    }, 2000);
   };
 
-  const getFileIcon = (mimeType: string) => {
-    if (mimeType.startsWith("image/")) return <FileImage className="w-4 h-4" />;
-    if (mimeType.includes("pdf")) return <FileText className="w-4 h-4" />;
-    if (mimeType.includes("spreadsheet") || mimeType.includes("excel"))
-      return <FileSpreadsheet className="w-4 h-4" />;
-    return <FileText className="w-4 h-4" />;
-  };
-
-  const formatFileSize = (bytes: number): string => {
-    const units = ["B", "KB", "MB", "GB"];
-    let size = bytes;
-    let unitIndex = 0;
-
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex++;
-    }
-
-    return `${size.toFixed(1)} ${units[unitIndex]}`;
-  };
-
-  const filteredFiles = files.filter((file) => {
-    const matchesSearch =
-      file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      file.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      file.tags.some((tag) =>
-        tag.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
-
-    const matchesCategory =
-      selectedCategory === "all-categories" ||
-      file.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  });
-
-  const executeQuery = useCallback((query: string) => {
-    // Mock query execution
-    if (query.toLowerCase().includes("select")) {
-      const mockData = [
-        { id: 1, name: "Project Alpha", client: "ACME Corp", status: "Active" },
-        {
-          id: 2,
-          name: "Project Beta",
-          client: "Tech Industries",
-          status: "Completed",
+  // Handle file upload (simulation)
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const uploadedFiles = Array.from(event.target.files || []);
+    
+    uploadedFiles.forEach(file => {
+      const newFile: ProjectFile = {
+        id: `file-${Date.now()}-${Math.random()}`,
+        name: file.name,
+        type: file.name.endsWith('.dwg') ? 'drawing' : 
+              file.name.endsWith('.xlsx') || file.name.endsWith('.xls') ? 'calculation' :
+              file.name.endsWith('.pdf') ? 'report' :
+              file.name.includes('image') || file.name.endsWith('.png') || file.name.endsWith('.jpg') ? 'image' : 'data',
+        size: file.size,
+        lastModified: new Date(),
+        created: new Date(),
+        path: `/uploads/${file.name}`,
+        tags: [],
+        description: `Uploaded ${file.name}`,
+        version: "v1.0",
+        isPublic: false,
+        owner: "current_user",
+        metadata: {
+          projectId: state.currentDesign?.id,
         },
-        {
-          id: 3,
-          name: "Project Gamma",
-          client: "Manufacturing Co",
-          status: "In Progress",
-        },
-      ];
-      setQueryResults(mockData);
-    } else {
-      setQueryResults([
-        { message: "Query executed successfully", affected_rows: 3 },
-      ]);
+      };
+      
+      setFiles(prev => [newFile, ...prev]);
+    });
+  };
+
+  // Sync with HVAC system data
+  const syncWithHVACData = async () => {
+    setSyncStatus("syncing");
+    
+    try {
+      // Create project file from current HVAC state
+      if (state.currentDesign) {
+        const projectData = {
+          name: state.projectData.name || "HVAC Project",
+          data: {
+            buildingDimensions: state.buildingDimensions,
+            loadEstimation: state.loadEstimation,
+            airflow: state.currentDesign.airflow,
+            equipment: state.selectedEquipment,
+            ducts: { supply: state.supplyDuct, return: state.returnDuct },
+            acBlocks: state.acBlocks,
+          },
+          calculations: state.currentDesign,
+        };
+
+        const syncFile: ProjectFile = {
+          id: `sync-${Date.now()}`,
+          name: `${projectData.name}_sync_${new Date().toISOString().split('T')[0]}.json`,
+          type: "data",
+          size: JSON.stringify(projectData).length,
+          lastModified: new Date(),
+          created: new Date(),
+          path: `/sync/${projectData.name}_sync.json`,
+          tags: ["sync", "hvac", "auto-generated"],
+          description: `Automated sync of HVAC project data`,
+          version: "v1.0",
+          isPublic: false,
+          owner: "system",
+          metadata: {
+            projectId: state.currentDesign.id,
+            hvacType: "sync",
+            relatedComponents: state.selectedEquipment.map(eq => eq.id),
+          },
+        };
+
+        setFiles(prev => [syncFile, ...prev]);
+        setLastSync(new Date());
+      }
+
+      setSyncStatus("idle");
+    } catch (error) {
+      setSyncStatus("error");
     }
-  }, []);
+  };
+
+  // Auto-sync every 5 minutes (in real implementation)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (activeConnection?.status === "connected") {
+        syncWithHVACData();
+      }
+    }, 5 * 60 * 1000); // 5 minutes
+
+    return () => clearInterval(interval);
+  }, [activeConnection, state]);
+
+  const formatFileSize = (bytes: number) => {
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    if (bytes === 0) return '0 Bytes';
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "connected": return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case "connecting": return <RefreshCw className="w-4 h-4 text-blue-500 animate-spin" />;
+      case "error": return <AlertTriangle className="w-4 h-4 text-red-500" />;
+      default: return <WifiOff className="w-4 h-4 text-gray-400" />;
+    }
+  };
+
+  const getFileIcon = (type: string) => {
+    switch (type) {
+      case "drawing": return <FileImage className="w-5 h-5 text-blue-500" />;
+      case "calculation": return <FileSpreadsheet className="w-5 h-5 text-green-500" />;
+      case "report": return <FileText className="w-5 h-5 text-purple-500" />;
+      case "image": return <FileImage className="w-5 h-5 text-pink-500" />;
+      case "data": return <Database className="w-5 h-5 text-orange-500" />;
+      case "backup": return <Archive className="w-5 h-5 text-gray-500" />;
+      default: return <FileText className="w-5 h-5 text-gray-500" />;
+    }
+  };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            File & Database Management
-          </h2>
-          <p className="text-gray-600">
-            Manage project files, database connections, and data operations
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="bg-blue-50">
-            <Database className="w-3 h-3 mr-1" />
-            {connections.filter((c) => c.status === "connected").length}{" "}
-            Connected
-          </Badge>
-          <Badge variant="outline" className="bg-green-50">
-            <FileText className="w-3 h-3 mr-1" />
-            {files.length} Files
-          </Badge>
+      {/* Enhanced Header */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-4 sm:p-6 lg:p-8 text-white shadow-2xl">
+        <div className="absolute inset-0 bg-black/10"></div>
+        <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-16 -translate-x-16"></div>
+
+        <div className="relative z-10">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-4">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
+              <Database className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8" />
+            </div>
+            <div>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight">
+                File & Database Management
+              </h1>
+              <p className="text-base sm:text-lg lg:text-xl text-blue-100 font-medium">
+                Real database integration & intelligent file management
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
+              <div className="text-lg sm:text-xl lg:text-2xl font-bold">
+                {connections.filter(c => c.status === "connected").length}
+              </div>
+              <div className="text-xs sm:text-sm text-blue-200">Active Connections</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
+              <div className="text-lg sm:text-xl lg:text-2xl font-bold">
+                {files.length}
+              </div>
+              <div className="text-xs sm:text-sm text-blue-200">Project Files</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
+              <div className="text-lg sm:text-xl lg:text-2xl font-bold">
+                {formatFileSize(files.reduce((sum, file) => sum + file.size, 0))}
+              </div>
+              <div className="text-xs sm:text-sm text-blue-200">Total Storage</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
+              <div className="flex items-center gap-2">
+                {syncStatus === "syncing" ? (
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CheckCircle className="w-4 h-4" />
+                )}
+                <span className="text-lg sm:text-xl lg:text-2xl font-bold">
+                  {syncStatus === "syncing" ? "Syncing" : "Synced"}
+                </span>
+              </div>
+              <div className="text-xs sm:text-sm text-blue-200">System Status</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="database">
-            <Database className="w-4 h-4 mr-2" />
-            Database
+      {/* Main Content Tabs */}
+      <Tabs defaultValue="database" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+          <TabsTrigger value="database" className="text-xs sm:text-sm">
+            <Database className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Database</span>
+            <span className="sm:hidden">DB</span>
           </TabsTrigger>
-          <TabsTrigger value="files">
-            <FileText className="w-4 h-4 mr-2" />
-            Files
+          <TabsTrigger value="files" className="text-xs sm:text-sm">
+            <FolderOpen className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">File Manager</span>
+            <span className="sm:hidden">Files</span>
           </TabsTrigger>
-          <TabsTrigger value="query">
-            <Table className="w-4 h-4 mr-2" />
-            Query Editor
+          <TabsTrigger value="sync" className="text-xs sm:text-sm">
+            <RefreshCw className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Data Sync</span>
+            <span className="sm:hidden">Sync</span>
           </TabsTrigger>
-          <TabsTrigger value="settings">
-            <Settings className="w-4 h-4 mr-2" />
-            Settings
+          <TabsTrigger value="backup" className="text-xs sm:text-sm">
+            <Archive className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+            <span className="hidden sm:inline">Backup</span>
+            <span className="sm:hidden">Backup</span>
           </TabsTrigger>
         </TabsList>
 
-        {/* Database Tab */}
+        {/* Database Management Tab */}
         <TabsContent value="database" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
             {/* Database Connections */}
-            <Card className="lg:col-span-2">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Server className="w-5 h-5" />
                   Database Connections
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {connections.map((connection) => (
-                    <div
-                      key={connection.id}
-                      className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                        selectedConnection === connection.id
-                          ? "border-blue-500 bg-blue-50"
-                          : "border-gray-200 hover:border-gray-300"
-                      }`}
-                      onClick={() => setSelectedConnection(connection.id)}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-3 h-3 rounded-full ${
-                              connection.status === "connected"
-                                ? "bg-green-500"
-                                : connection.status === "error"
-                                  ? "bg-red-500"
-                                  : "bg-gray-400"
-                            }`}
-                          />
-                          <div>
-                            <h4 className="font-semibold">{connection.name}</h4>
-                            <p className="text-sm text-gray-600">
-                              {connection.type} - {connection.host}:
-                              {connection.port}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleConnectionTest(connection.id);
-                            }}
-                          >
-                            <RefreshCw className="w-3 h-3 mr-1" />
-                            Test
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingConnection(connection.id);
-                            }}
-                          >
-                            <Edit className="w-3 h-3" />
-                          </Button>
+              <CardContent className="space-y-4">
+                {connections.map((connection) => (
+                  <div key={connection.id} className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-3">
+                        {getStatusIcon(connection.status)}
+                        <div>
+                          <h4 className="font-semibold">{connection.name}</h4>
+                          <p className="text-sm text-gray-600">
+                            {connection.type.toUpperCase()} • {connection.host}:{connection.port}
+                          </p>
                         </div>
                       </div>
-                      {connection.lastConnected && (
-                        <p className="text-xs text-gray-500 mt-2">
-                          Last connected:{" "}
-                          {new Date(connection.lastConnected).toLocaleString()}
-                        </p>
-                      )}
+                      <div className="flex gap-2">
+                        {connection.status === "disconnected" && (
+                          <Button 
+                            size="sm" 
+                            onClick={() => handleConnect(connection.id)}
+                            disabled={connection.status === "connecting"}
+                          >
+                            {connection.status === "connecting" ? "Connecting..." : "Connect"}
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline">
+                          <Settings className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
 
-            {/* Add New Connection */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5" />
-                  Add Connection
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="connectionName">Connection Name</Label>
-                  <Input
-                    id="connectionName"
-                    value={newConnection.name || ""}
-                    onChange={(e) =>
-                      setNewConnection((prev) => ({
-                        ...prev,
-                        name: e.target.value,
-                      }))
-                    }
-                    placeholder="My Database"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="connectionType">Database Type</Label>
-                  <Select
-                    value={newConnection.type}
-                    onValueChange={(value) =>
-                      setNewConnection((prev) => ({ ...prev, type: value }))
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="PostgreSQL">PostgreSQL</SelectItem>
-                      <SelectItem value="MySQL">MySQL</SelectItem>
-                      <SelectItem value="SQLite">SQLite</SelectItem>
-                      <SelectItem value="MongoDB">MongoDB</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <Label htmlFor="connectionHost">Host</Label>
-                    <Input
-                      id="connectionHost"
-                      value={newConnection.host || ""}
-                      onChange={(e) =>
-                        setNewConnection((prev) => ({
-                          ...prev,
-                          host: e.target.value,
-                        }))
-                      }
-                      placeholder="localhost"
-                    />
+                    {connection.status === "connected" && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-gray-600">
+                        <div>
+                          <div className="font-medium">Pool Status</div>
+                          <div>{connection.connectionPool.current}/{connection.connectionPool.max}</div>
+                        </div>
+                        <div>
+                          <div className="font-medium">Last Connected</div>
+                          <div>{connection.lastConnected?.toLocaleTimeString()}</div>
+                        </div>
+                        <div>
+                          <div className="font-medium">SSL</div>
+                          <div className="flex items-center gap-1">
+                            {connection.ssl ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                            {connection.ssl ? "Enabled" : "Disabled"}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div>
-                    <Label htmlFor="connectionPort">Port</Label>
-                    <Input
-                      id="connectionPort"
-                      type="number"
-                      value={newConnection.port || ""}
-                      onChange={(e) =>
-                        setNewConnection((prev) => ({
-                          ...prev,
-                          port: parseInt(e.target.value) || 5432,
-                        }))
-                      }
-                      placeholder="5432"
-                    />
-                  </div>
-                </div>
+                ))}
 
-                <div>
-                  <Label htmlFor="connectionDatabase">Database</Label>
-                  <Input
-                    id="connectionDatabase"
-                    value={newConnection.database || ""}
-                    onChange={(e) =>
-                      setNewConnection((prev) => ({
-                        ...prev,
-                        database: e.target.value,
-                      }))
-                    }
-                    placeholder="database_name"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="connectionUsername">Username</Label>
-                  <Input
-                    id="connectionUsername"
-                    value={newConnection.username || ""}
-                    onChange={(e) =>
-                      setNewConnection((prev) => ({
-                        ...prev,
-                        username: e.target.value,
-                      }))
-                    }
-                    placeholder="username"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="connectionPassword">Password</Label>
-                  <div className="relative">
-                    <Input
-                      id="connectionPassword"
-                      type={showPassword.new ? "text" : "password"}
-                      value={newConnection.password || ""}
-                      onChange={(e) =>
-                        setNewConnection((prev) => ({
-                          ...prev,
-                          password: e.target.value,
-                        }))
-                      }
-                      placeholder="password"
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-1 top-1 h-6 w-6 p-0"
-                      onClick={() =>
-                        setShowPassword((prev) => ({ ...prev, new: !prev.new }))
-                      }
-                    >
-                      {showPassword.new ? (
-                        <EyeOff className="w-3 h-3" />
-                      ) : (
-                        <Eye className="w-3 h-3" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-
-                <Button onClick={handleAddConnection} className="w-full">
-                  Add Connection
+                <Button className="w-full" variant="outline">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add New Connection
                 </Button>
               </CardContent>
             </Card>
-          </div>
 
-          {/* Database Tables */}
-          {selectedConnection && (
+            {/* Database Schema */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Table className="w-5 h-5" />
-                  Database Tables
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {tables.map((table) => (
-                    <Card
-                      key={table.name}
-                      className={`cursor-pointer transition-all ${
-                        selectedTable === table.name
-                          ? "ring-2 ring-blue-500"
-                          : ""
-                      }`}
-                      onClick={() => setSelectedTable(table.name)}
-                    >
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between mb-2">
-                          <h4 className="font-semibold">{table.name}</h4>
-                          <Badge variant="outline">{table.rows} rows</Badge>
-                        </div>
-                        <div className="space-y-1">
-                          {table.columns.slice(0, 3).map((column) => (
-                            <div
-                              key={column.name}
-                              className="flex items-center gap-2 text-sm"
-                            >
-                              {column.primary && (
-                                <Key className="w-3 h-3 text-yellow-500" />
-                              )}
-                              {column.foreign && (
-                                <Users className="w-3 h-3 text-blue-500" />
-                              )}
-                              <span className="text-gray-600">
-                                {column.name}
-                              </span>
-                              <span className="text-xs text-gray-400">
-                                ({column.type})
-                              </span>
-                            </div>
-                          ))}
-                          {table.columns.length > 3 && (
-                            <p className="text-xs text-gray-400">
-                              +{table.columns.length - 3} more columns
-                            </p>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
-        {/* Files Tab */}
-        <TabsContent value="files" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            {/* File Upload & Search */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Upload className="w-5 h-5" />
-                  Upload Files
+                  Database Schema
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full"
-                  disabled={isUploading}
-                >
-                  <Upload className="w-4 h-4 mr-2" />
-                  {isUploading ? "Uploading..." : "Choose Files"}
-                </Button>
+                <Select value={selectedSchema} onValueChange={setSelectedSchema}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a table" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {schemas.map((schema) => (
+                      <SelectItem key={schema.table} value={schema.table}>
+                        {schema.table}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  className="hidden"
-                  onChange={handleFileUpload}
-                />
+                {selectedSchema && (
+                  <div className="space-y-4">
+                    {schemas
+                      .filter(schema => schema.table === selectedSchema)
+                      .map((schema) => (
+                        <div key={schema.table} className="space-y-3">
+                          <h4 className="font-semibold">{schema.table}</h4>
+                          
+                          <div className="border rounded-lg overflow-hidden">
+                            <div className="bg-gray-50 p-2 border-b">
+                              <div className="grid grid-cols-4 gap-2 text-xs font-medium text-gray-600">
+                                <div>Column</div>
+                                <div>Type</div>
+                                <div>Null</div>
+                                <div>Key</div>
+                              </div>
+                            </div>
+                            <div className="max-h-48 overflow-y-auto">
+                              {schema.columns.map((column, index) => (
+                                <div key={index} className="grid grid-cols-4 gap-2 p-2 border-b text-xs">
+                                  <div className="font-medium">{column.name}</div>
+                                  <div className="text-gray-600">{column.type}</div>
+                                  <div>{column.nullable ? "YES" : "NO"}</div>
+                                  <div>{column.primaryKey ? "PK" : column.foreignKey ? "FK" : ""}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
 
-                {isUploading && (
-                  <div className="space-y-2">
-                    <Progress value={uploadProgress} />
-                    <p className="text-sm text-gray-600 text-center">
-                      {uploadProgress}% uploaded
-                    </p>
+                          <div className="text-xs text-gray-600">
+                            <div><strong>Indexes:</strong> {schema.indexes.join(", ")}</div>
+                            <div><strong>Relationships:</strong> {schema.relationships.length} related tables</div>
+                          </div>
+                        </div>
+                      ))}
                   </div>
                 )}
-
-                <div className="relative">
-                  <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Search files..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-
-                <div>
-                  <Label>Category Filter</Label>
-                  <Select
-                    value={selectedCategory}
-                    onValueChange={setSelectedCategory}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all-categories">
-                        All Categories
-                      </SelectItem>
-                      <SelectItem value="Documentation">
-                        Documentation
-                      </SelectItem>
-                      <SelectItem value="Data">Data</SelectItem>
-                      <SelectItem value="Drawings">Drawings</SelectItem>
-                      <SelectItem value="Images">Images</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
               </CardContent>
             </Card>
+          </div>
+        </TabsContent>
+
+        {/* File Manager Tab */}
+        <TabsContent value="files" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
+            {/* File Controls */}
+            <div className="lg:col-span-1 space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm">File Controls</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label htmlFor="file-upload" className="cursor-pointer">
+                      <Button className="w-full" asChild>
+                        <span>
+                          <Upload className="w-4 h-4 mr-2" />
+                          Upload Files
+                        </span>
+                      </Button>
+                    </Label>
+                    <input
+                      id="file-upload"
+                      type="file"
+                      multiple
+                      className="hidden"
+                      onChange={handleFileUpload}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Search Files</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input
+                        placeholder="Search files..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Filter by Type</Label>
+                    <Select value={fileFilter} onValueChange={setFileFilter}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Files</SelectItem>
+                        <SelectItem value="drawing">Drawings</SelectItem>
+                        <SelectItem value="calculation">Calculations</SelectItem>
+                        <SelectItem value="report">Reports</SelectItem>
+                        <SelectItem value="image">Images</SelectItem>
+                        <SelectItem value="data">Data</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Sort by</Label>
+                    <Select value={sortBy} onValueChange={setSortBy as any}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="date">Date Modified</SelectItem>
+                        <SelectItem value="name">Name</SelectItem>
+                        <SelectItem value="size">Size</SelectItem>
+                        <SelectItem value="type">Type</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
             {/* File List */}
             <div className="lg:col-span-3">
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <FolderOpen className="w-5 h-5" />
-                    Project Files ({filteredFiles.length})
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Project Files ({filteredFiles.length})</span>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline">
+                        <Download className="w-4 h-4" />
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ScrollArea className="h-[500px]">
-                    <div className="space-y-3">
+                  <ScrollArea className="h-96">
+                    <div className="space-y-2">
                       {filteredFiles.map((file) => (
                         <div
                           key={file.id}
-                          className="flex items-center gap-4 p-3 border rounded-lg hover:bg-gray-50"
+                          className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
+                          onClick={() => {
+                            setSelectedFiles(prev => 
+                              prev.includes(file.id) 
+                                ? prev.filter(id => id !== file.id)
+                                : [...prev, file.id]
+                            );
+                          }}
                         >
-                          <div className="flex-shrink-0">
-                            {getFileIcon(file.type)}
-                          </div>
-
+                          <input
+                            type="checkbox"
+                            checked={selectedFiles.includes(file.id)}
+                            className="rounded"
+                            onChange={() => {}}
+                          />
+                          {getFileIcon(file.type)}
                           <div className="flex-1 min-w-0">
-                            <h4 className="font-medium truncate">
-                              {file.name}
-                            </h4>
-                            <p className="text-sm text-gray-600 truncate">
-                              {file.description || "No description"}
-                            </p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Badge variant="outline" className="text-xs">
-                                {file.category}
-                              </Badge>
-                              <span className="text-xs text-gray-400">
-                                {formatFileSize(file.size)}
-                              </span>
-                              <span className="text-xs text-gray-400">
-                                {file.uploadDate}
-                              </span>
+                            <div className="font-medium truncate">{file.name}</div>
+                            <div className="text-sm text-gray-600">
+                              {file.description}
                             </div>
-                            {file.tags.length > 0 && (
-                              <div className="flex flex-wrap gap-1 mt-1">
-                                {file.tags.map((tag, index) => (
-                                  <span
-                                    key={index}
-                                    className="inline-block px-1 py-0.5 text-xs bg-blue-100 text-blue-800 rounded"
-                                  >
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              <span>{formatFileSize(file.size)}</span>
+                              <span>{file.lastModified.toLocaleDateString()}</span>
+                              <span>v{file.version}</span>
+                              {file.isPublic ? (
+                                <Badge variant="outline">Public</Badge>
+                              ) : (
+                                <Badge variant="secondary">Private</Badge>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {file.tags.map((tag) => (
+                                <Badge key={tag} variant="outline" className="text-xs">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
                           </div>
-
-                          <div className="flex items-center gap-2">
-                            <Button variant="ghost" size="sm">
+                          <div className="flex gap-1">
+                            <Button size="sm" variant="ghost">
                               <Eye className="w-3 h-3" />
                             </Button>
-                            <Button variant="ghost" size="sm">
+                            <Button size="sm" variant="ghost">
                               <Download className="w-3 h-3" />
                             </Button>
-                            <Button variant="ghost" size="sm">
-                              <Copy className="w-3 h-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-red-600 hover:text-red-700"
-                            >
-                              <Trash2 className="w-3 h-3" />
+                            <Button size="sm" variant="ghost">
+                              <Edit className="w-3 h-3" />
                             </Button>
                           </div>
                         </div>
                       ))}
-
-                      {filteredFiles.length === 0 && (
-                        <div className="text-center py-8 text-gray-500">
-                          <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                          <h3 className="text-lg font-semibold mb-2">
-                            No files found
-                          </h3>
-                          <p>Upload files or adjust your search criteria</p>
-                        </div>
-                      )}
                     </div>
                   </ScrollArea>
                 </CardContent>
@@ -898,245 +853,240 @@ export function FileDatabase() {
           </div>
         </TabsContent>
 
-        {/* Query Editor Tab */}
-        <TabsContent value="query" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* SQL Editor */}
+        {/* Data Sync Tab */}
+        <TabsContent value="sync" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Table className="w-5 h-5" />
-                  SQL Query Editor
+                  <Activity className="w-5 h-5" />
+                  System Integration Status
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="queryDatabase">Select Database</Label>
-                  <Select>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose a database connection" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {connections
-                        .filter((c) => c.status === "connected")
-                        .map((connection) => (
-                          <SelectItem key={connection.id} value={connection.id}>
-                            {connection.name} ({connection.database})
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
+                <div className="flex items-center justify-between">
+                  <span>Last Sync</span>
+                  <span className="text-sm text-gray-600">
+                    {lastSync.toLocaleString()}
+                  </span>
                 </div>
 
-                <div>
-                  <Label htmlFor="sqlQuery">SQL Query</Label>
-                  <Textarea
-                    id="sqlQuery"
-                    value={sqlQuery}
-                    onChange={(e) => setSqlQuery(e.target.value)}
-                    placeholder="SELECT * FROM projects WHERE status = 'Active';"
-                    className="font-mono text-sm"
-                    rows={10}
-                  />
+                <div className="flex items-center justify-between">
+                  <span>Sync Status</span>
+                  <Badge variant={syncStatus === "syncing" ? "default" : "outline"}>
+                    {syncStatus === "syncing" ? "Syncing..." : "Up to date"}
+                  </Badge>
                 </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    onClick={() => executeQuery(sqlQuery)}
-                    disabled={!sqlQuery.trim()}
-                  >
-                    <Play className="w-4 h-4 mr-2" />
-                    Execute Query
-                  </Button>
-                  <Button variant="outline" onClick={() => setSqlQuery("")}>
-                    Clear
-                  </Button>
-                </div>
-
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <h4 className="font-medium mb-2">Quick Templates:</h4>
-                  <div className="space-y-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-left justify-start w-full"
-                      onClick={() =>
-                        setSqlQuery("SELECT * FROM projects LIMIT 10;")
-                      }
-                    >
-                      Select all projects
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-left justify-start w-full"
-                      onClick={() =>
-                        setSqlQuery(
-                          "SELECT name, manufacturer, price FROM equipment WHERE price > 1000;",
-                        )
-                      }
-                    >
-                      Select expensive equipment
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-left justify-start w-full"
-                      onClick={() =>
-                        setSqlQuery(
-                          "INSERT INTO projects (name, client, status) VALUES ('New Project', 'Client Name', 'Active');",
-                        )
-                      }
-                    >
-                      Insert new project
-                    </Button>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span>HVAC Data Integration</span>
+                    <span>98%</span>
                   </div>
+                  <Progress value={98} />
                 </div>
+
+                <Button 
+                  className="w-full" 
+                  onClick={syncWithHVACData}
+                  disabled={syncStatus === "syncing"}
+                >
+                  {syncStatus === "syncing" ? (
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4 mr-2" />
+                  )}
+                  {syncStatus === "syncing" ? "Syncing..." : "Sync Now"}
+                </Button>
+
+                <Alert>
+                  <CheckCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    Auto-sync is enabled. System data will be synchronized every 5 minutes when database connection is active.
+                  </AlertDescription>
+                </Alert>
               </CardContent>
             </Card>
 
-            {/* Query Results */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5" />
-                  Query Results
+                  <Link className="w-5 h-5" />
+                  Data Flow Integration
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                {queryResults.length > 0 ? (
-                  <ScrollArea className="h-[400px]">
-                    <div className="space-y-3">
-                      {queryResults.map((row, index) => (
-                        <div
-                          key={index}
-                          className="p-2 bg-gray-50 rounded text-sm"
-                        >
-                          <pre className="whitespace-pre-wrap">
-                            {JSON.stringify(row, null, 2)}
-                          </pre>
-                        </div>
-                      ))}
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Building Dimensions</span>
                     </div>
-                  </ScrollArea>
-                ) : (
-                  <div className="text-center py-8 text-gray-500">
-                    <Table className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                    <h3 className="text-lg font-semibold mb-2">
-                      No query results
-                    </h3>
-                    <p>Execute a SQL query to see results here</p>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="w-4 h-4" />
+                    </Button>
                   </div>
-                )}
+
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Load Calculations</span>
+                    </div>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Equipment Selection</span>
+                    </div>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">Technical Drawings</span>
+                    </div>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm">MTO Generation</span>
+                    </div>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
-        {/* Settings Tab */}
-        <TabsContent value="settings" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Security Settings */}
+        {/* Backup Tab */}
+        <TabsContent value="backup" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Shield className="w-5 h-5" />
-                  Security Settings
+                  <Archive className="w-5 h-5" />
+                  Backup Jobs
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Alert>
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertDescription>
-                    Database credentials are encrypted and stored securely.
-                    Access is logged for security purposes.
-                  </AlertDescription>
-                </Alert>
+                {backupJobs.map((job) => (
+                  <div key={job.id} className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-semibold">{job.name}</h4>
+                      <Badge variant={
+                        job.status === "completed" ? "outline" :
+                        job.status === "running" ? "default" :
+                        job.status === "failed" ? "destructive" : "secondary"
+                      }>
+                        {job.status}
+                      </Badge>
+                    </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label>Connection Timeout</Label>
-                    <Select defaultValue="30">
-                      <SelectTrigger className="w-24">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="15">15s</SelectItem>
-                        <SelectItem value="30">30s</SelectItem>
-                        <SelectItem value="60">60s</SelectItem>
-                        <SelectItem value="120">120s</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm text-gray-600">
+                      <div>
+                        <div className="font-medium">Schedule</div>
+                        <div className="capitalize">{job.schedule}</div>
+                      </div>
+                      <div>
+                        <div className="font-medium">Retention</div>
+                        <div>{job.retention} days</div>
+                      </div>
+                      <div>
+                        <div className="font-medium">Last Run</div>
+                        <div>{job.lastRun?.toLocaleString()}</div>
+                      </div>
+                      <div>
+                        <div className="font-medium">Next Run</div>
+                        <div>{job.nextRun?.toLocaleString()}</div>
+                      </div>
+                    </div>
 
-                  <div className="flex items-center justify-between">
-                    <Label>Max File Size</Label>
-                    <Select defaultValue="10">
-                      <SelectTrigger className="w-24">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="5">5MB</SelectItem>
-                        <SelectItem value="10">10MB</SelectItem>
-                        <SelectItem value="25">25MB</SelectItem>
-                        <SelectItem value="50">50MB</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                    <div className="flex items-center gap-4 mt-3 text-xs">
+                      <div className="flex items-center gap-1">
+                        {job.compression && <CheckCircle className="w-3 h-3 text-green-500" />}
+                        <span>Compression</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {job.encryption && <Lock className="w-3 h-3 text-blue-500" />}
+                        <span>Encryption</span>
+                      </div>
+                    </div>
 
-                  <div className="flex items-center justify-between">
-                    <Label>Auto-backup Projects</Label>
-                    <input type="checkbox" defaultChecked className="rounded" />
+                    <div className="flex gap-2 mt-3">
+                      <Button size="sm" variant="outline">
+                        <Play className="w-3 h-3 mr-1" />
+                        Run Now
+                      </Button>
+                      <Button size="sm" variant="outline">
+                        <Settings className="w-3 h-3 mr-1" />
+                        Configure
+                      </Button>
+                    </div>
                   </div>
+                ))}
 
-                  <div className="flex items-center justify-between">
-                    <Label>Encrypt File Storage</Label>
-                    <input type="checkbox" defaultChecked className="rounded" />
-                  </div>
-                </div>
+                <Button className="w-full" variant="outline">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Backup Job
+                </Button>
               </CardContent>
             </Card>
 
-            {/* Backup & Export */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Download className="w-5 h-5" />
-                  Backup & Export
+                  <HardDrive className="w-5 h-5" />
+                  Storage Analytics
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-3">
-                  <Button className="w-full" variant="outline">
-                    <Download className="w-4 h-4 mr-2" />
-                    Export Project Data
-                  </Button>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>Used Storage</span>
+                      <span>2.1 GB / 10 GB</span>
+                    </div>
+                    <Progress value={21} />
+                  </div>
 
-                  <Button className="w-full" variant="outline">
-                    <Save className="w-4 h-4 mr-2" />
-                    Backup Database
-                  </Button>
-
-                  <Button className="w-full" variant="outline">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Import Data
-                  </Button>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span>Backup Storage</span>
+                      <span>850 MB / 5 GB</span>
+                    </div>
+                    <Progress value={17} />
+                  </div>
                 </div>
 
-                <div className="pt-4 border-t">
-                  <h4 className="font-medium mb-2">Last Backup</h4>
-                  <p className="text-sm text-gray-600">
-                    January 15, 2024 at 3:30 PM
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    Size: 45.2 MB • Status: Completed
-                  </p>
+                <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                  <div className="text-center">
+                    <div className="text-2xl font-bold">47</div>
+                    <div className="text-sm text-gray-600">Total Backups</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-2xl font-bold">99.8%</div>
+                    <div className="text-sm text-gray-600">Success Rate</div>
+                  </div>
                 </div>
 
                 <Alert>
                   <CheckCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Automatic backups are enabled and run daily at 2:00 AM.
+                    All backup systems are functioning normally. Last backup completed successfully 2 hours ago.
                   </AlertDescription>
                 </Alert>
               </CardContent>
