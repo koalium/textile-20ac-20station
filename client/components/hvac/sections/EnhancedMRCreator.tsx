@@ -18,7 +18,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import {
   DocumentPlusIcon,
@@ -61,7 +67,12 @@ interface MRSection {
   name: string;
   description: string;
   priority: "critical" | "high" | "medium" | "low";
-  category: "structure" | "mechanical" | "electrical" | "instrumentation" | "misc";
+  category:
+    | "structure"
+    | "mechanical"
+    | "electrical"
+    | "instrumentation"
+    | "misc";
   leadTime: number; // days
   approvalRequired: boolean;
   items: MaterialRequestItem[];
@@ -109,7 +120,13 @@ interface MaterialRequestItem {
     actual?: string;
     leadTime: number;
   };
-  status: "pending" | "quoted" | "approved" | "ordered" | "delivered" | "rejected";
+  status:
+    | "pending"
+    | "quoted"
+    | "approved"
+    | "ordered"
+    | "delivered"
+    | "rejected";
   priority: "urgent" | "high" | "medium" | "low";
   notes?: string;
   attachments?: string[];
@@ -145,7 +162,14 @@ interface EnhancedMaterialRequest {
     approved?: string;
     completed?: string;
   };
-  status: "draft" | "review" | "submitted" | "approved" | "rejected" | "ordered" | "completed";
+  status:
+    | "draft"
+    | "review"
+    | "submitted"
+    | "approved"
+    | "rejected"
+    | "ordered"
+    | "completed";
   priority: "urgent" | "high" | "medium" | "low";
   type: "standard" | "emergency" | "change-order" | "maintenance";
   budget: {
@@ -185,11 +209,26 @@ const workflowSteps = [
 ];
 
 const sectionCategories = [
-  { id: "structure", name: "Structural", icon: BuildingOfficeIcon, color: "blue" },
+  {
+    id: "structure",
+    name: "Structural",
+    icon: BuildingOfficeIcon,
+    color: "blue",
+  },
   { id: "mechanical", name: "Mechanical", icon: CubeIcon, color: "green" },
   { id: "electrical", name: "Electrical", icon: BoltIcon, color: "yellow" },
-  { id: "instrumentation", name: "Instrumentation", icon: ChartBarIcon, color: "purple" },
-  { id: "misc", name: "Miscellaneous", icon: Square3Stack3DIcon, color: "gray" },
+  {
+    id: "instrumentation",
+    name: "Instrumentation",
+    icon: ChartBarIcon,
+    color: "purple",
+  },
+  {
+    id: "misc",
+    name: "Miscellaneous",
+    icon: Square3Stack3DIcon,
+    color: "gray",
+  },
 ];
 
 export function EnhancedMRCreator() {
@@ -211,38 +250,38 @@ export function EnhancedMRCreator() {
       name: state.projectData?.name || "HVAC System Project",
       code: "HVAC-2024-001",
       phase: "Installation",
-      location: "Main Building"
+      location: "Main Building",
     },
     requestor: {
       name: "Project Engineer",
       department: "Engineering",
       email: "engineer@company.com",
-      role: "Lead Engineer"
+      role: "Lead Engineer",
     },
     approver: {
-      level: 1
+      level: 1,
     },
     timeline: {
       created: new Date().toISOString().split("T")[0],
-      required: ""
+      required: "",
     },
     status: "draft",
     priority: "medium",
     type: "standard",
     budget: {
       estimated: 0,
-      currency: "USD"
+      currency: "USD",
     },
     sections: [],
     workflow: {
       currentStep: 0,
       steps: workflowSteps.map((step, index) => ({
         ...step,
-        status: index === 0 ? "active" : "pending"
-      }))
+        status: index === 0 ? "active" : "pending",
+      })),
     },
     revision: 1,
-    tags: ["hvac", "installation"]
+    tags: ["hvac", "installation"],
   });
 
   const [newSection, setNewSection] = useState<Partial<MRSection>>({
@@ -252,7 +291,7 @@ export function EnhancedMRCreator() {
     category: "mechanical",
     leadTime: 7,
     approvalRequired: false,
-    responsible: "Engineering Team"
+    responsible: "Engineering Team",
   });
 
   const [newItem, setNewItem] = useState<Partial<MaterialRequestItem>>({
@@ -260,89 +299,110 @@ export function EnhancedMRCreator() {
     description: "",
     specification: "",
     quantity: { requested: 1, unit: "pcs" },
-    cost: { unit: 0, total: 0, currency: "USD", lastUpdated: new Date().toISOString() },
+    cost: {
+      unit: 0,
+      total: 0,
+      currency: "USD",
+      lastUpdated: new Date().toISOString(),
+    },
     delivery: { required: "", leadTime: 7 },
     priority: "medium",
-    status: "pending"
+    status: "pending",
   });
 
   // Auto-generate sections from BOM data
   const generateSectionsFromBOM = useCallback(() => {
     setIsGeneratingFromBOM(true);
-    
+
     // Group BOM items by category
-    const categoryGroups = hvacSystemBOM.reduce((acc, item) => {
-      const category = item.category || 'misc';
-      if (!acc[category]) {
-        acc[category] = [];
-      }
-      acc[category].push(item);
-      return acc;
-    }, {} as Record<string, BOMItem[]>);
+    const categoryGroups = hvacSystemBOM.reduce(
+      (acc, item) => {
+        const category = item.category || "misc";
+        if (!acc[category]) {
+          acc[category] = [];
+        }
+        acc[category].push(item);
+        return acc;
+      },
+      {} as Record<string, BOMItem[]>,
+    );
 
     // Create sections for each category
-    const generatedSections: MRSection[] = Object.entries(categoryGroups).map(([category, items]) => {
-      const sectionId = `section-${category}-${Date.now()}`;
-      const sectionItems: MaterialRequestItem[] = items.map(bomItem => ({
-        id: `item-${bomItem.id}-${Date.now()}`,
-        bomId: bomItem.id,
-        sectionId,
-        partNumber: bomItem.partNumber || `PN-${bomItem.id}`,
-        description: bomItem.description,
-        specification: bomItem.specification,
-        technicalDetails: {
-          material: bomItem.material,
-          dimensions: bomItem.dimensions,
-          weight: bomItem.weight,
-          standard: bomItem.standard,
-          certification: bomItem.certification
-        },
-        quantity: {
-          requested: bomItem.quantity || 1,
-          unit: bomItem.unit
-        },
-        cost: {
-          unit: bomItem.unitCost || 0,
-          total: (bomItem.quantity || 1) * (bomItem.unitCost || 0),
-          currency: "USD",
-          lastUpdated: new Date().toISOString()
-        },
-        vendor: {
-          preferred: bomItem.supplier
-        },
-        delivery: {
-          required: "",
-          leadTime: bomItem.leadTime || 7
-        },
-        status: "pending",
-        priority: "medium",
-        selected: true
-      }));
+    const generatedSections: MRSection[] = Object.entries(categoryGroups).map(
+      ([category, items]) => {
+        const sectionId = `section-${category}-${Date.now()}`;
+        const sectionItems: MaterialRequestItem[] = items.map((bomItem) => ({
+          id: `item-${bomItem.id}-${Date.now()}`,
+          bomId: bomItem.id,
+          sectionId,
+          partNumber: bomItem.partNumber || `PN-${bomItem.id}`,
+          description: bomItem.description,
+          specification: bomItem.specification,
+          technicalDetails: {
+            material: bomItem.material,
+            dimensions: bomItem.dimensions,
+            weight: bomItem.weight,
+            standard: bomItem.standard,
+            certification: bomItem.certification,
+          },
+          quantity: {
+            requested: bomItem.quantity || 1,
+            unit: bomItem.unit,
+          },
+          cost: {
+            unit: bomItem.unitCost || 0,
+            total: (bomItem.quantity || 1) * (bomItem.unitCost || 0),
+            currency: "USD",
+            lastUpdated: new Date().toISOString(),
+          },
+          vendor: {
+            preferred: bomItem.supplier,
+          },
+          delivery: {
+            required: "",
+            leadTime: bomItem.leadTime || 7,
+          },
+          status: "pending",
+          priority: "medium",
+          selected: true,
+        }));
 
-      const totalCost = sectionItems.reduce((sum, item) => sum + item.cost.total, 0);
+        const totalCost = sectionItems.reduce(
+          (sum, item) => sum + item.cost.total,
+          0,
+        );
 
-      return {
-        id: sectionId,
-        name: sectionCategories.find(c => c.id === category)?.name || category.toUpperCase(),
-        description: `Auto-generated section for ${category} components`,
-        priority: totalCost > 50000 ? "high" : totalCost > 20000 ? "medium" : "low",
-        category: category as any,
-        leadTime: Math.max(...sectionItems.map(item => item.delivery.leadTime)),
-        approvalRequired: totalCost > 25000,
-        items: sectionItems,
-        totalCost,
-        responsible: "Engineering Team",
-        status: "pending"
-      };
-    });
+        return {
+          id: sectionId,
+          name:
+            sectionCategories.find((c) => c.id === category)?.name ||
+            category.toUpperCase(),
+          description: `Auto-generated section for ${category} components`,
+          priority:
+            totalCost > 50000 ? "high" : totalCost > 20000 ? "medium" : "low",
+          category: category as any,
+          leadTime: Math.max(
+            ...sectionItems.map((item) => item.delivery.leadTime),
+          ),
+          approvalRequired: totalCost > 25000,
+          items: sectionItems,
+          totalCost,
+          responsible: "Engineering Team",
+          status: "pending",
+        };
+      },
+    );
 
-    setCurrentMR(prev => ({
+    setCurrentMR((prev) => ({
       ...prev,
       sections: generatedSections,
       budget: {
         ...prev.budget,
-        estimated: generatedSections.reduce((sum, section) => sum + section.totalCost, 0)
-      }
+        estimated: generatedSections.reduce(
+          (sum, section) => sum + section.totalCost,
+          0,
+        ),
+      },
     }));
 
     setTimeout(() => setIsGeneratingFromBOM(false), 2000);
@@ -363,12 +423,12 @@ export function EnhancedMRCreator() {
       items: [],
       totalCost: 0,
       responsible: newSection.responsible || "Engineering Team",
-      status: "pending"
+      status: "pending",
     };
 
-    setCurrentMR(prev => ({
+    setCurrentMR((prev) => ({
       ...prev,
-      sections: [...prev.sections, section]
+      sections: [...prev.sections, section],
     }));
 
     setNewSection({
@@ -378,158 +438,177 @@ export function EnhancedMRCreator() {
       category: "mechanical",
       leadTime: 7,
       approvalRequired: false,
-      responsible: "Engineering Team"
+      responsible: "Engineering Team",
     });
     setShowSectionDialog(false);
   }, [newSection]);
 
   // Add item to section
-  const addItemToSection = useCallback((sectionId: string) => {
-    if (!newItem.description) return;
+  const addItemToSection = useCallback(
+    (sectionId: string) => {
+      if (!newItem.description) return;
 
-    const item: MaterialRequestItem = {
-      id: `item-${Date.now()}`,
-      bomId: "",
-      sectionId,
-      partNumber: newItem.partNumber || `PN-${Date.now()}`,
-      description: newItem.description,
-      specification: newItem.specification || "",
-      technicalDetails: {},
-      quantity: newItem.quantity || { requested: 1, unit: "pcs" },
-      cost: {
-        unit: newItem.cost?.unit || 0,
-        total: (newItem.quantity?.requested || 1) * (newItem.cost?.unit || 0),
-        currency: "USD",
-        lastUpdated: new Date().toISOString()
-      },
-      vendor: {},
-      delivery: {
-        required: newItem.delivery?.required || "",
-        leadTime: newItem.delivery?.leadTime || 7
-      },
-      status: "pending",
-      priority: newItem.priority || "medium",
-      selected: true
-    };
+      const item: MaterialRequestItem = {
+        id: `item-${Date.now()}`,
+        bomId: "",
+        sectionId,
+        partNumber: newItem.partNumber || `PN-${Date.now()}`,
+        description: newItem.description,
+        specification: newItem.specification || "",
+        technicalDetails: {},
+        quantity: newItem.quantity || { requested: 1, unit: "pcs" },
+        cost: {
+          unit: newItem.cost?.unit || 0,
+          total: (newItem.quantity?.requested || 1) * (newItem.cost?.unit || 0),
+          currency: "USD",
+          lastUpdated: new Date().toISOString(),
+        },
+        vendor: {},
+        delivery: {
+          required: newItem.delivery?.required || "",
+          leadTime: newItem.delivery?.leadTime || 7,
+        },
+        status: "pending",
+        priority: newItem.priority || "medium",
+        selected: true,
+      };
 
-    setCurrentMR(prev => ({
-      ...prev,
-      sections: prev.sections.map(section => 
-        section.id === sectionId 
-          ? {
-              ...section,
-              items: [...section.items, item],
-              totalCost: section.totalCost + item.cost.total
-            }
-          : section
-      ),
-      budget: {
-        ...prev.budget,
-        estimated: prev.budget.estimated + item.cost.total
-      }
-    }));
+      setCurrentMR((prev) => ({
+        ...prev,
+        sections: prev.sections.map((section) =>
+          section.id === sectionId
+            ? {
+                ...section,
+                items: [...section.items, item],
+                totalCost: section.totalCost + item.cost.total,
+              }
+            : section,
+        ),
+        budget: {
+          ...prev.budget,
+          estimated: prev.budget.estimated + item.cost.total,
+        },
+      }));
 
-    setNewItem({
-      partNumber: "",
-      description: "",
-      specification: "",
-      quantity: { requested: 1, unit: "pcs" },
-      cost: { unit: 0, total: 0, currency: "USD", lastUpdated: new Date().toISOString() },
-      delivery: { required: "", leadTime: 7 },
-      priority: "medium",
-      status: "pending"
-    });
-    setShowItemDialog(false);
-  }, [newItem]);
+      setNewItem({
+        partNumber: "",
+        description: "",
+        specification: "",
+        quantity: { requested: 1, unit: "pcs" },
+        cost: {
+          unit: 0,
+          total: 0,
+          currency: "USD",
+          lastUpdated: new Date().toISOString(),
+        },
+        delivery: { required: "", leadTime: 7 },
+        priority: "medium",
+        status: "pending",
+      });
+      setShowItemDialog(false);
+    },
+    [newItem],
+  );
 
   // Remove section
   const removeSection = useCallback((sectionId: string) => {
-    setCurrentMR(prev => {
-      const section = prev.sections.find(s => s.id === sectionId);
+    setCurrentMR((prev) => {
+      const section = prev.sections.find((s) => s.id === sectionId);
       return {
         ...prev,
-        sections: prev.sections.filter(s => s.id !== sectionId),
+        sections: prev.sections.filter((s) => s.id !== sectionId),
         budget: {
           ...prev.budget,
-          estimated: prev.budget.estimated - (section?.totalCost || 0)
-        }
+          estimated: prev.budget.estimated - (section?.totalCost || 0),
+        },
       };
     });
   }, []);
 
   // Remove item from section
-  const removeItemFromSection = useCallback((sectionId: string, itemId: string) => {
-    setCurrentMR(prev => {
-      let removedItemCost = 0;
-      const updatedSections = prev.sections.map(section => {
-        if (section.id === sectionId) {
-          const item = section.items.find(i => i.id === itemId);
-          removedItemCost = item?.cost.total || 0;
-          return {
-            ...section,
-            items: section.items.filter(i => i.id !== itemId),
-            totalCost: section.totalCost - removedItemCost
-          };
-        }
-        return section;
-      });
+  const removeItemFromSection = useCallback(
+    (sectionId: string, itemId: string) => {
+      setCurrentMR((prev) => {
+        let removedItemCost = 0;
+        const updatedSections = prev.sections.map((section) => {
+          if (section.id === sectionId) {
+            const item = section.items.find((i) => i.id === itemId);
+            removedItemCost = item?.cost.total || 0;
+            return {
+              ...section,
+              items: section.items.filter((i) => i.id !== itemId),
+              totalCost: section.totalCost - removedItemCost,
+            };
+          }
+          return section;
+        });
 
-      return {
-        ...prev,
-        sections: updatedSections,
-        budget: {
-          ...prev.budget,
-          estimated: prev.budget.estimated - removedItemCost
-        }
-      };
-    });
-  }, []);
+        return {
+          ...prev,
+          sections: updatedSections,
+          budget: {
+            ...prev.budget,
+            estimated: prev.budget.estimated - removedItemCost,
+          },
+        };
+      });
+    },
+    [],
+  );
 
   // Update item quantity
-  const updateItemQuantity = useCallback((sectionId: string, itemId: string, quantity: number) => {
-    setCurrentMR(prev => {
-      let costDifference = 0;
-      const updatedSections = prev.sections.map(section => {
-        if (section.id === sectionId) {
-          return {
-            ...section,
-            items: section.items.map(item => {
-              if (item.id === itemId) {
-                const oldCost = item.cost.total;
-                const newCost = quantity * item.cost.unit;
-                costDifference = newCost - oldCost;
-                return {
-                  ...item,
-                  quantity: { ...item.quantity, requested: quantity },
-                  cost: { ...item.cost, total: newCost }
-                };
-              }
-              return item;
-            }),
-            totalCost: section.totalCost + costDifference
-          };
-        }
-        return section;
-      });
+  const updateItemQuantity = useCallback(
+    (sectionId: string, itemId: string, quantity: number) => {
+      setCurrentMR((prev) => {
+        let costDifference = 0;
+        const updatedSections = prev.sections.map((section) => {
+          if (section.id === sectionId) {
+            return {
+              ...section,
+              items: section.items.map((item) => {
+                if (item.id === itemId) {
+                  const oldCost = item.cost.total;
+                  const newCost = quantity * item.cost.unit;
+                  costDifference = newCost - oldCost;
+                  return {
+                    ...item,
+                    quantity: { ...item.quantity, requested: quantity },
+                    cost: { ...item.cost, total: newCost },
+                  };
+                }
+                return item;
+              }),
+              totalCost: section.totalCost + costDifference,
+            };
+          }
+          return section;
+        });
 
-      return {
-        ...prev,
-        sections: updatedSections,
-        budget: {
-          ...prev.budget,
-          estimated: prev.budget.estimated + costDifference
-        }
-      };
-    });
-  }, []);
+        return {
+          ...prev,
+          sections: updatedSections,
+          budget: {
+            ...prev.budget,
+            estimated: prev.budget.estimated + costDifference,
+          },
+        };
+      });
+    },
+    [],
+  );
 
   // Move to next workflow step
   const advanceWorkflow = useCallback(() => {
-    setCurrentMR(prev => {
+    setCurrentMR((prev) => {
       const nextStep = prev.workflow.currentStep + 1;
       const updatedSteps = prev.workflow.steps.map((step, index) => {
         if (index === prev.workflow.currentStep) {
-          return { ...step, status: "completed", completedBy: "Current User", completedAt: new Date().toISOString() };
+          return {
+            ...step,
+            status: "completed",
+            completedBy: "Current User",
+            completedAt: new Date().toISOString(),
+          };
         }
         if (index === nextStep) {
           return { ...step, status: "active" };
@@ -547,9 +626,9 @@ export function EnhancedMRCreator() {
         workflow: {
           ...prev.workflow,
           currentStep: Math.min(nextStep, prev.workflow.steps.length - 1),
-          steps: updatedSteps
+          steps: updatedSteps,
         },
-        status: newStatus
+        status: newStatus,
       };
     });
   }, []);
@@ -562,7 +641,7 @@ export function EnhancedMRCreator() {
       approved: "bg-green-100 text-green-800",
       rejected: "bg-red-100 text-red-800",
       ordered: "bg-purple-100 text-purple-800",
-      completed: "bg-emerald-100 text-emerald-800"
+      completed: "bg-emerald-100 text-emerald-800",
     };
     return colors[status as keyof typeof colors] || colors.draft;
   };
@@ -572,7 +651,7 @@ export function EnhancedMRCreator() {
       urgent: "bg-red-100 text-red-800",
       high: "bg-orange-100 text-orange-800",
       medium: "bg-yellow-100 text-yellow-800",
-      low: "bg-green-100 text-green-800"
+      low: "bg-green-100 text-green-800",
     };
     return colors[priority as keyof typeof colors] || colors.medium;
   };
@@ -593,7 +672,8 @@ export function EnhancedMRCreator() {
               Enhanced Material Request Creator
             </h1>
             <p className="text-xl text-emerald-100 font-medium">
-              Professional MR management with sections, parts, and workflow automation
+              Professional MR management with sections, parts, and workflow
+              automation
             </p>
             <div className="mt-4 flex items-center gap-4 text-sm text-emerald-100">
               <div className="flex items-center gap-1">
@@ -624,19 +704,31 @@ export function EnhancedMRCreator() {
                 {currentMR.status.toUpperCase()}
               </Badge>
               <span className="text-sm text-gray-500">
-                Step {currentMR.workflow.currentStep + 1} of {currentMR.workflow.steps.length}
+                Step {currentMR.workflow.currentStep + 1} of{" "}
+                {currentMR.workflow.steps.length}
               </span>
             </div>
-            
-            <Progress value={(currentMR.workflow.currentStep / (currentMR.workflow.steps.length - 1)) * 100} />
-            
+
+            <Progress
+              value={
+                (currentMR.workflow.currentStep /
+                  (currentMR.workflow.steps.length - 1)) *
+                100
+              }
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
               {currentMR.workflow.steps.map((step, index) => (
-                <div key={index} className={`p-2 rounded text-xs text-center ${
-                  step.status === "completed" ? "bg-green-100 text-green-800" :
-                  step.status === "active" ? "bg-blue-100 text-blue-800" :
-                  "bg-gray-100 text-gray-600"
-                }`}>
+                <div
+                  key={index}
+                  className={`p-2 rounded text-xs text-center ${
+                    step.status === "completed"
+                      ? "bg-green-100 text-green-800"
+                      : step.status === "active"
+                        ? "bg-blue-100 text-blue-800"
+                        : "bg-gray-100 text-gray-600"
+                  }`}
+                >
                   <div className="font-medium">{step.name}</div>
                   <div className="text-xs mt-1">{step.assignedTo}</div>
                 </div>
@@ -678,7 +770,10 @@ export function EnhancedMRCreator() {
                   <Input
                     value={currentMR.title}
                     onChange={(e) =>
-                      setCurrentMR(prev => ({ ...prev, title: e.target.value }))
+                      setCurrentMR((prev) => ({
+                        ...prev,
+                        title: e.target.value,
+                      }))
                     }
                     placeholder="e.g., HVAC Components Package A"
                   />
@@ -689,7 +784,10 @@ export function EnhancedMRCreator() {
                   <Select
                     value={currentMR.priority}
                     onValueChange={(value) =>
-                      setCurrentMR(prev => ({ ...prev, priority: value as any }))
+                      setCurrentMR((prev) => ({
+                        ...prev,
+                        priority: value as any,
+                      }))
                     }
                   >
                     <SelectTrigger>
@@ -710,9 +808,12 @@ export function EnhancedMRCreator() {
                     type="date"
                     value={currentMR.timeline.required}
                     onChange={(e) =>
-                      setCurrentMR(prev => ({
+                      setCurrentMR((prev) => ({
                         ...prev,
-                        timeline: { ...prev.timeline, required: e.target.value }
+                        timeline: {
+                          ...prev.timeline,
+                          required: e.target.value,
+                        },
                       }))
                     }
                   />
@@ -723,7 +824,7 @@ export function EnhancedMRCreator() {
                   <Select
                     value={currentMR.type}
                     onValueChange={(value) =>
-                      setCurrentMR(prev => ({ ...prev, type: value as any }))
+                      setCurrentMR((prev) => ({ ...prev, type: value as any }))
                     }
                   >
                     <SelectTrigger>
@@ -758,8 +859,11 @@ export function EnhancedMRCreator() {
                       )}
                       Generate from BOM
                     </Button>
-                    
-                    <Dialog open={showSectionDialog} onOpenChange={setShowSectionDialog}>
+
+                    <Dialog
+                      open={showSectionDialog}
+                      onOpenChange={setShowSectionDialog}
+                    >
                       <DialogTrigger asChild>
                         <Button className="w-full" variant="outline">
                           <FolderPlusIcon className="w-4 h-4 mr-2" />
@@ -775,22 +879,32 @@ export function EnhancedMRCreator() {
                             <Label>Section Name *</Label>
                             <Input
                               value={newSection.name}
-                              onChange={(e) => setNewSection(prev => ({ ...prev, name: e.target.value }))}
+                              onChange={(e) =>
+                                setNewSection((prev) => ({
+                                  ...prev,
+                                  name: e.target.value,
+                                }))
+                              }
                               placeholder="e.g., Mechanical Components"
                             />
                           </div>
-                          
+
                           <div>
                             <Label>Category</Label>
                             <Select
                               value={newSection.category}
-                              onValueChange={(value) => setNewSection(prev => ({ ...prev, category: value as any }))}
+                              onValueChange={(value) =>
+                                setNewSection((prev) => ({
+                                  ...prev,
+                                  category: value as any,
+                                }))
+                              }
                             >
                               <SelectTrigger>
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                {sectionCategories.map(cat => (
+                                {sectionCategories.map((cat) => (
                                   <SelectItem key={cat.id} value={cat.id}>
                                     {cat.name}
                                   </SelectItem>
@@ -803,13 +917,20 @@ export function EnhancedMRCreator() {
                             <Label>Priority</Label>
                             <Select
                               value={newSection.priority}
-                              onValueChange={(value) => setNewSection(prev => ({ ...prev, priority: value as any }))}
+                              onValueChange={(value) =>
+                                setNewSection((prev) => ({
+                                  ...prev,
+                                  priority: value as any,
+                                }))
+                              }
                             >
                               <SelectTrigger>
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="critical">Critical</SelectItem>
+                                <SelectItem value="critical">
+                                  Critical
+                                </SelectItem>
                                 <SelectItem value="high">High</SelectItem>
                                 <SelectItem value="medium">Medium</SelectItem>
                                 <SelectItem value="low">Low</SelectItem>
@@ -821,18 +942,24 @@ export function EnhancedMRCreator() {
                             <Label>Description</Label>
                             <Textarea
                               value={newSection.description}
-                              onChange={(e) => setNewSection(prev => ({ ...prev, description: e.target.value }))}
+                              onChange={(e) =>
+                                setNewSection((prev) => ({
+                                  ...prev,
+                                  description: e.target.value,
+                                }))
+                              }
                               placeholder="Section description..."
                             />
                           </div>
 
                           <div className="flex justify-end gap-2">
-                            <Button variant="outline" onClick={() => setShowSectionDialog(false)}>
+                            <Button
+                              variant="outline"
+                              onClick={() => setShowSectionDialog(false)}
+                            >
                               Cancel
                             </Button>
-                            <Button onClick={addSection}>
-                              Add Section
-                            </Button>
+                            <Button onClick={addSection}>Add Section</Button>
                           </div>
                         </div>
                       </DialogContent>
@@ -841,16 +968,23 @@ export function EnhancedMRCreator() {
                 </div>
 
                 <div className="bg-blue-50 p-4 rounded-lg">
-                  <div className="text-sm font-medium text-blue-800 mb-2">Summary</div>
+                  <div className="text-sm font-medium text-blue-800 mb-2">
+                    Summary
+                  </div>
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
                       <span>Sections:</span>
-                      <span className="font-semibold">{currentMR.sections.length}</span>
+                      <span className="font-semibold">
+                        {currentMR.sections.length}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span>Total Items:</span>
                       <span className="font-semibold">
-                        {currentMR.sections.reduce((sum, section) => sum + section.items.length, 0)}
+                        {currentMR.sections.reduce(
+                          (sum, section) => sum + section.items.length,
+                          0,
+                        )}
                       </span>
                     </div>
                     <div className="flex justify-between">
@@ -879,22 +1013,22 @@ export function EnhancedMRCreator() {
                     <Input
                       value={currentMR.project.name}
                       onChange={(e) =>
-                        setCurrentMR(prev => ({
+                        setCurrentMR((prev) => ({
                           ...prev,
-                          project: { ...prev.project, name: e.target.value }
+                          project: { ...prev.project, name: e.target.value },
                         }))
                       }
                     />
                   </div>
-                  
+
                   <div>
                     <Label>Project Code</Label>
                     <Input
                       value={currentMR.project.code}
                       onChange={(e) =>
-                        setCurrentMR(prev => ({
+                        setCurrentMR((prev) => ({
                           ...prev,
-                          project: { ...prev.project, code: e.target.value }
+                          project: { ...prev.project, code: e.target.value },
                         }))
                       }
                     />
@@ -905,9 +1039,12 @@ export function EnhancedMRCreator() {
                     <Input
                       value={currentMR.requestor.name}
                       onChange={(e) =>
-                        setCurrentMR(prev => ({
+                        setCurrentMR((prev) => ({
                           ...prev,
-                          requestor: { ...prev.requestor, name: e.target.value }
+                          requestor: {
+                            ...prev.requestor,
+                            name: e.target.value,
+                          },
                         }))
                       }
                     />
@@ -918,9 +1055,12 @@ export function EnhancedMRCreator() {
                     <Input
                       value={currentMR.requestor.department}
                       onChange={(e) =>
-                        setCurrentMR(prev => ({
+                        setCurrentMR((prev) => ({
                           ...prev,
-                          requestor: { ...prev.requestor, department: e.target.value }
+                          requestor: {
+                            ...prev.requestor,
+                            department: e.target.value,
+                          },
                         }))
                       }
                     />
@@ -932,9 +1072,12 @@ export function EnhancedMRCreator() {
                       type="email"
                       value={currentMR.requestor.email}
                       onChange={(e) =>
-                        setCurrentMR(prev => ({
+                        setCurrentMR((prev) => ({
                           ...prev,
-                          requestor: { ...prev.requestor, email: e.target.value }
+                          requestor: {
+                            ...prev.requestor,
+                            email: e.target.value,
+                          },
                         }))
                       }
                     />
@@ -945,9 +1088,12 @@ export function EnhancedMRCreator() {
                     <Input
                       value={currentMR.requestor.role}
                       onChange={(e) =>
-                        setCurrentMR(prev => ({
+                        setCurrentMR((prev) => ({
                           ...prev,
-                          requestor: { ...prev.requestor, role: e.target.value }
+                          requestor: {
+                            ...prev.requestor,
+                            role: e.target.value,
+                          },
                         }))
                       }
                     />
@@ -966,14 +1112,17 @@ export function EnhancedMRCreator() {
                         placeholder="0"
                         value={currentMR.budget.allocated || ""}
                         onChange={(e) =>
-                          setCurrentMR(prev => ({
+                          setCurrentMR((prev) => ({
                             ...prev,
-                            budget: { ...prev.budget, allocated: parseFloat(e.target.value) || 0 }
+                            budget: {
+                              ...prev.budget,
+                              allocated: parseFloat(e.target.value) || 0,
+                            },
                           }))
                         }
                       />
                     </div>
-                    
+
                     <div>
                       <Label className="text-xs">Estimated Cost</Label>
                       <Input
@@ -988,9 +1137,9 @@ export function EnhancedMRCreator() {
                       <Select
                         value={currentMR.budget.currency}
                         onValueChange={(value) =>
-                          setCurrentMR(prev => ({
+                          setCurrentMR((prev) => ({
                             ...prev,
-                            budget: { ...prev.budget, currency: value }
+                            budget: { ...prev.budget, currency: value },
                           }))
                         }
                       >
@@ -1011,7 +1160,12 @@ export function EnhancedMRCreator() {
                   <Label>Notes</Label>
                   <Textarea
                     value={currentMR.notes}
-                    onChange={(e) => setCurrentMR(prev => ({ ...prev, notes: e.target.value }))}
+                    onChange={(e) =>
+                      setCurrentMR((prev) => ({
+                        ...prev,
+                        notes: e.target.value,
+                      }))
+                    }
                     placeholder="Additional notes or requirements..."
                     rows={3}
                   />
@@ -1027,12 +1181,18 @@ export function EnhancedMRCreator() {
             <Card>
               <CardContent className="text-center py-12">
                 <FolderPlusIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No Sections Created</h3>
+                <h3 className="text-lg font-semibold mb-2">
+                  No Sections Created
+                </h3>
                 <p className="text-gray-600 mb-4">
-                  Start by creating sections to organize your material request items.
+                  Start by creating sections to organize your material request
+                  items.
                 </p>
                 <div className="flex justify-center gap-2">
-                  <Button onClick={generateSectionsFromBOM} disabled={isGeneratingFromBOM}>
+                  <Button
+                    onClick={generateSectionsFromBOM}
+                    disabled={isGeneratingFromBOM}
+                  >
                     {isGeneratingFromBOM ? (
                       <ClockIcon className="w-4 h-4 mr-2 animate-spin" />
                     ) : (
@@ -1040,7 +1200,10 @@ export function EnhancedMRCreator() {
                     )}
                     Generate from BOM
                   </Button>
-                  <Dialog open={showSectionDialog} onOpenChange={setShowSectionDialog}>
+                  <Dialog
+                    open={showSectionDialog}
+                    onOpenChange={setShowSectionDialog}
+                  >
                     <DialogTrigger asChild>
                       <Button variant="outline">
                         <FolderPlusIcon className="w-4 h-4 mr-2" />
@@ -1056,22 +1219,32 @@ export function EnhancedMRCreator() {
                           <Label>Section Name *</Label>
                           <Input
                             value={newSection.name}
-                            onChange={(e) => setNewSection(prev => ({ ...prev, name: e.target.value }))}
+                            onChange={(e) =>
+                              setNewSection((prev) => ({
+                                ...prev,
+                                name: e.target.value,
+                              }))
+                            }
                             placeholder="e.g., Mechanical Components"
                           />
                         </div>
-                        
+
                         <div>
                           <Label>Category</Label>
                           <Select
                             value={newSection.category}
-                            onValueChange={(value) => setNewSection(prev => ({ ...prev, category: value as any }))}
+                            onValueChange={(value) =>
+                              setNewSection((prev) => ({
+                                ...prev,
+                                category: value as any,
+                              }))
+                            }
                           >
                             <SelectTrigger>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              {sectionCategories.map(cat => (
+                              {sectionCategories.map((cat) => (
                                 <SelectItem key={cat.id} value={cat.id}>
                                   {cat.name}
                                 </SelectItem>
@@ -1084,18 +1257,24 @@ export function EnhancedMRCreator() {
                           <Label>Description</Label>
                           <Textarea
                             value={newSection.description}
-                            onChange={(e) => setNewSection(prev => ({ ...prev, description: e.target.value }))}
+                            onChange={(e) =>
+                              setNewSection((prev) => ({
+                                ...prev,
+                                description: e.target.value,
+                              }))
+                            }
                             placeholder="Section description..."
                           />
                         </div>
 
                         <div className="flex justify-end gap-2">
-                          <Button variant="outline" onClick={() => setShowSectionDialog(false)}>
+                          <Button
+                            variant="outline"
+                            onClick={() => setShowSectionDialog(false)}
+                          >
                             Cancel
                           </Button>
-                          <Button onClick={addSection}>
-                            Add Section
-                          </Button>
+                          <Button onClick={addSection}>Add Section</Button>
                         </div>
                       </div>
                     </DialogContent>
@@ -1110,14 +1289,24 @@ export function EnhancedMRCreator() {
                   <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${
-                          section.priority === "critical" ? "bg-red-500" :
-                          section.priority === "high" ? "bg-orange-500" :
-                          section.priority === "medium" ? "bg-yellow-500" : "bg-green-500"
-                        }`}></div>
+                        <div
+                          className={`w-3 h-3 rounded-full ${
+                            section.priority === "critical"
+                              ? "bg-red-500"
+                              : section.priority === "high"
+                                ? "bg-orange-500"
+                                : section.priority === "medium"
+                                  ? "bg-yellow-500"
+                                  : "bg-green-500"
+                          }`}
+                        ></div>
                         <div>
-                          <CardTitle className="text-lg">{section.name}</CardTitle>
-                          <p className="text-sm text-gray-600">{section.description}</p>
+                          <CardTitle className="text-lg">
+                            {section.name}
+                          </CardTitle>
+                          <p className="text-sm text-gray-600">
+                            {section.description}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1125,7 +1314,11 @@ export function EnhancedMRCreator() {
                           {section.priority}
                         </Badge>
                         <Badge variant="outline">
-                          {sectionCategories.find(c => c.id === section.category)?.name}
+                          {
+                            sectionCategories.find(
+                              (c) => c.id === section.category,
+                            )?.name
+                          }
                         </Badge>
                         <Badge variant="outline">
                           {section.items.length} items
@@ -1134,15 +1327,24 @@ export function EnhancedMRCreator() {
                           ${section.totalCost.toLocaleString()}
                         </Badge>
                         <div className="flex gap-1">
-                          <Dialog open={showItemDialog} onOpenChange={setShowItemDialog}>
+                          <Dialog
+                            open={showItemDialog}
+                            onOpenChange={setShowItemDialog}
+                          >
                             <DialogTrigger asChild>
-                              <Button size="sm" variant="outline" onClick={() => setSelectedSection(section.id)}>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setSelectedSection(section.id)}
+                              >
                                 <PlusIcon className="w-4 h-4" />
                               </Button>
                             </DialogTrigger>
                             <DialogContent className="max-w-2xl">
                               <DialogHeader>
-                                <DialogTitle>Add Item to {section.name}</DialogTitle>
+                                <DialogTitle>
+                                  Add Item to {section.name}
+                                </DialogTitle>
                               </DialogHeader>
                               <div className="space-y-4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1150,24 +1352,40 @@ export function EnhancedMRCreator() {
                                     <Label>Part Number</Label>
                                     <Input
                                       value={newItem.partNumber}
-                                      onChange={(e) => setNewItem(prev => ({ ...prev, partNumber: e.target.value }))}
+                                      onChange={(e) =>
+                                        setNewItem((prev) => ({
+                                          ...prev,
+                                          partNumber: e.target.value,
+                                        }))
+                                      }
                                       placeholder="PN-001"
                                     />
                                   </div>
-                                  
+
                                   <div>
                                     <Label>Priority</Label>
                                     <Select
                                       value={newItem.priority}
-                                      onValueChange={(value) => setNewItem(prev => ({ ...prev, priority: value as any }))}
+                                      onValueChange={(value) =>
+                                        setNewItem((prev) => ({
+                                          ...prev,
+                                          priority: value as any,
+                                        }))
+                                      }
                                     >
                                       <SelectTrigger>
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="urgent">Urgent</SelectItem>
-                                        <SelectItem value="high">High</SelectItem>
-                                        <SelectItem value="medium">Medium</SelectItem>
+                                        <SelectItem value="urgent">
+                                          Urgent
+                                        </SelectItem>
+                                        <SelectItem value="high">
+                                          High
+                                        </SelectItem>
+                                        <SelectItem value="medium">
+                                          Medium
+                                        </SelectItem>
                                         <SelectItem value="low">Low</SelectItem>
                                       </SelectContent>
                                     </Select>
@@ -1178,7 +1396,12 @@ export function EnhancedMRCreator() {
                                   <Label>Description *</Label>
                                   <Input
                                     value={newItem.description}
-                                    onChange={(e) => setNewItem(prev => ({ ...prev, description: e.target.value }))}
+                                    onChange={(e) =>
+                                      setNewItem((prev) => ({
+                                        ...prev,
+                                        description: e.target.value,
+                                      }))
+                                    }
                                     placeholder="Item description..."
                                   />
                                 </div>
@@ -1187,7 +1410,12 @@ export function EnhancedMRCreator() {
                                   <Label>Specification</Label>
                                   <Textarea
                                     value={newItem.specification}
-                                    onChange={(e) => setNewItem(prev => ({ ...prev, specification: e.target.value }))}
+                                    onChange={(e) =>
+                                      setNewItem((prev) => ({
+                                        ...prev,
+                                        specification: e.target.value,
+                                      }))
+                                    }
                                     placeholder="Technical specifications..."
                                     rows={2}
                                   />
@@ -1199,30 +1427,49 @@ export function EnhancedMRCreator() {
                                     <Input
                                       type="number"
                                       value={newItem.quantity?.requested}
-                                      onChange={(e) => setNewItem(prev => ({ 
-                                        ...prev, 
-                                        quantity: { ...prev.quantity!, requested: parseInt(e.target.value) || 1 }
-                                      }))}
+                                      onChange={(e) =>
+                                        setNewItem((prev) => ({
+                                          ...prev,
+                                          quantity: {
+                                            ...prev.quantity!,
+                                            requested:
+                                              parseInt(e.target.value) || 1,
+                                          },
+                                        }))
+                                      }
                                     />
                                   </div>
-                                  
+
                                   <div>
                                     <Label>Unit</Label>
                                     <Select
                                       value={newItem.quantity?.unit}
-                                      onValueChange={(value) => setNewItem(prev => ({ 
-                                        ...prev, 
-                                        quantity: { ...prev.quantity!, unit: value }
-                                      }))}
+                                      onValueChange={(value) =>
+                                        setNewItem((prev) => ({
+                                          ...prev,
+                                          quantity: {
+                                            ...prev.quantity!,
+                                            unit: value,
+                                          },
+                                        }))
+                                      }
                                     >
                                       <SelectTrigger>
                                         <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="pcs">Pieces</SelectItem>
-                                        <SelectItem value="m">Meters</SelectItem>
-                                        <SelectItem value="kg">Kilograms</SelectItem>
-                                        <SelectItem value="l">Liters</SelectItem>
+                                        <SelectItem value="pcs">
+                                          Pieces
+                                        </SelectItem>
+                                        <SelectItem value="m">
+                                          Meters
+                                        </SelectItem>
+                                        <SelectItem value="kg">
+                                          Kilograms
+                                        </SelectItem>
+                                        <SelectItem value="l">
+                                          Liters
+                                        </SelectItem>
                                         <SelectItem value="set">Set</SelectItem>
                                       </SelectContent>
                                     </Select>
@@ -1233,10 +1480,16 @@ export function EnhancedMRCreator() {
                                     <Input
                                       type="number"
                                       value={newItem.cost?.unit}
-                                      onChange={(e) => setNewItem(prev => ({ 
-                                        ...prev, 
-                                        cost: { ...prev.cost!, unit: parseFloat(e.target.value) || 0 }
-                                      }))}
+                                      onChange={(e) =>
+                                        setNewItem((prev) => ({
+                                          ...prev,
+                                          cost: {
+                                            ...prev.cost!,
+                                            unit:
+                                              parseFloat(e.target.value) || 0,
+                                          },
+                                        }))
+                                      }
                                     />
                                   </div>
                                 </div>
@@ -1246,33 +1499,47 @@ export function EnhancedMRCreator() {
                                   <Input
                                     type="date"
                                     value={newItem.delivery?.required}
-                                    onChange={(e) => setNewItem(prev => ({ 
-                                      ...prev, 
-                                      delivery: { ...prev.delivery!, required: e.target.value }
-                                    }))}
+                                    onChange={(e) =>
+                                      setNewItem((prev) => ({
+                                        ...prev,
+                                        delivery: {
+                                          ...prev.delivery!,
+                                          required: e.target.value,
+                                        },
+                                      }))
+                                    }
                                   />
                                 </div>
 
                                 <div className="flex justify-end gap-2">
-                                  <Button variant="outline" onClick={() => setShowItemDialog(false)}>
+                                  <Button
+                                    variant="outline"
+                                    onClick={() => setShowItemDialog(false)}
+                                  >
                                     Cancel
                                   </Button>
-                                  <Button onClick={() => addItemToSection(section.id)}>
+                                  <Button
+                                    onClick={() => addItemToSection(section.id)}
+                                  >
                                     Add Item
                                   </Button>
                                 </div>
                               </div>
                             </DialogContent>
                           </Dialog>
-                          
-                          <Button size="sm" variant="outline" onClick={() => removeSection(section.id)}>
+
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => removeSection(section.id)}
+                          >
                             <TrashIcon className="w-4 h-4" />
                           </Button>
                         </div>
                       </div>
                     </div>
                   </CardHeader>
-                  
+
                   <CardContent className="p-0">
                     {section.items.length === 0 ? (
                       <div className="text-center py-8 text-gray-500">
@@ -1283,14 +1550,30 @@ export function EnhancedMRCreator() {
                         <table className="w-full">
                           <thead className="bg-gray-50">
                             <tr>
-                              <th className="px-4 py-2 text-left text-sm font-medium">Part</th>
-                              <th className="px-4 py-2 text-left text-sm font-medium">Description</th>
-                              <th className="px-4 py-2 text-center text-sm font-medium">Qty</th>
-                              <th className="px-4 py-2 text-center text-sm font-medium">Unit</th>
-                              <th className="px-4 py-2 text-right text-sm font-medium">Unit Cost</th>
-                              <th className="px-4 py-2 text-right text-sm font-medium">Total</th>
-                              <th className="px-4 py-2 text-center text-sm font-medium">Status</th>
-                              <th className="px-4 py-2 text-center text-sm font-medium">Actions</th>
+                              <th className="px-4 py-2 text-left text-sm font-medium">
+                                Part
+                              </th>
+                              <th className="px-4 py-2 text-left text-sm font-medium">
+                                Description
+                              </th>
+                              <th className="px-4 py-2 text-center text-sm font-medium">
+                                Qty
+                              </th>
+                              <th className="px-4 py-2 text-center text-sm font-medium">
+                                Unit
+                              </th>
+                              <th className="px-4 py-2 text-right text-sm font-medium">
+                                Unit Cost
+                              </th>
+                              <th className="px-4 py-2 text-right text-sm font-medium">
+                                Total
+                              </th>
+                              <th className="px-4 py-2 text-center text-sm font-medium">
+                                Status
+                              </th>
+                              <th className="px-4 py-2 text-center text-sm font-medium">
+                                Actions
+                              </th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-200">
@@ -1300,7 +1583,9 @@ export function EnhancedMRCreator() {
                                   {item.partNumber}
                                 </td>
                                 <td className="px-4 py-3">
-                                  <div className="text-sm font-medium">{item.description}</div>
+                                  <div className="text-sm font-medium">
+                                    {item.description}
+                                  </div>
                                   {item.specification && (
                                     <div className="text-xs text-gray-500 mt-1">
                                       {item.specification}
@@ -1312,7 +1597,11 @@ export function EnhancedMRCreator() {
                                     type="number"
                                     value={item.quantity.requested}
                                     onChange={(e) =>
-                                      updateItemQuantity(section.id, item.id, parseInt(e.target.value) || 0)
+                                      updateItemQuantity(
+                                        section.id,
+                                        item.id,
+                                        parseInt(e.target.value) || 0,
+                                      )
                                     }
                                     className="w-20 text-center"
                                   />
@@ -1327,7 +1616,9 @@ export function EnhancedMRCreator() {
                                   ${item.cost.total.toLocaleString()}
                                 </td>
                                 <td className="px-4 py-3 text-center">
-                                  <Badge className={getStatusColor(item.status)}>
+                                  <Badge
+                                    className={getStatusColor(item.status)}
+                                  >
                                     {item.status}
                                   </Badge>
                                 </td>
@@ -1335,7 +1626,9 @@ export function EnhancedMRCreator() {
                                   <Button
                                     size="sm"
                                     variant="outline"
-                                    onClick={() => removeItemFromSection(section.id, item.id)}
+                                    onClick={() =>
+                                      removeItemFromSection(section.id, item.id)
+                                    }
                                   >
                                     <TrashIcon className="w-4 h-4" />
                                   </Button>
@@ -1358,7 +1651,8 @@ export function EnhancedMRCreator() {
           <Alert>
             <CheckCircleIcon className="w-4 h-4" />
             <AlertDescription>
-              Review all sections and items before proceeding with the approval workflow.
+              Review all sections and items before proceeding with the approval
+              workflow.
             </AlertDescription>
           </Alert>
 
@@ -1371,11 +1665,15 @@ export function EnhancedMRCreator() {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="text-gray-600">Request Number:</span>
-                    <div className="font-semibold">{currentMR.requestNumber}</div>
+                    <div className="font-semibold">
+                      {currentMR.requestNumber}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600">Title:</span>
-                    <div className="font-semibold">{currentMR.title || "Not specified"}</div>
+                    <div className="font-semibold">
+                      {currentMR.title || "Not specified"}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600">Priority:</span>
@@ -1389,12 +1687,17 @@ export function EnhancedMRCreator() {
                   </div>
                   <div>
                     <span className="text-gray-600">Total Sections:</span>
-                    <div className="font-semibold">{currentMR.sections.length}</div>
+                    <div className="font-semibold">
+                      {currentMR.sections.length}
+                    </div>
                   </div>
                   <div>
                     <span className="text-gray-600">Total Items:</span>
                     <div className="font-semibold">
-                      {currentMR.sections.reduce((sum, section) => sum + section.items.length, 0)}
+                      {currentMR.sections.reduce(
+                        (sum, section) => sum + section.items.length,
+                        0,
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1410,16 +1713,20 @@ export function EnhancedMRCreator() {
                   <div className="text-3xl font-bold text-green-600">
                     ${currentMR.budget.estimated.toLocaleString()}
                   </div>
-                  <div className="text-sm text-gray-600">Total Estimated Cost</div>
+                  <div className="text-sm text-gray-600">
+                    Total Estimated Cost
+                  </div>
                 </div>
 
                 <Separator />
 
                 <div className="space-y-2 text-sm">
-                  {currentMR.sections.map(section => (
+                  {currentMR.sections.map((section) => (
                     <div key={section.id} className="flex justify-between">
                       <span>{section.name}:</span>
-                      <span className="font-semibold">${section.totalCost.toLocaleString()}</span>
+                      <span className="font-semibold">
+                        ${section.totalCost.toLocaleString()}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -1429,11 +1736,20 @@ export function EnhancedMRCreator() {
                     <Separator />
                     <div className="flex justify-between text-sm">
                       <span>Budget Utilization:</span>
-                      <span className={`font-semibold ${
-                        currentMR.budget.estimated > currentMR.budget.allocated 
-                          ? "text-red-600" : "text-green-600"
-                      }`}>
-                        {((currentMR.budget.estimated / currentMR.budget.allocated) * 100).toFixed(1)}%
+                      <span
+                        className={`font-semibold ${
+                          currentMR.budget.estimated >
+                          currentMR.budget.allocated
+                            ? "text-red-600"
+                            : "text-green-600"
+                        }`}
+                      >
+                        {(
+                          (currentMR.budget.estimated /
+                            currentMR.budget.allocated) *
+                          100
+                        ).toFixed(1)}
+                        %
                       </span>
                     </div>
                   </>
@@ -1459,7 +1775,10 @@ export function EnhancedMRCreator() {
             </div>
 
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setActiveTab("sections")}>
+              <Button
+                variant="outline"
+                onClick={() => setActiveTab("sections")}
+              >
                 Back to Edit
               </Button>
               <Button
@@ -1468,10 +1787,13 @@ export function EnhancedMRCreator() {
                 className="bg-emerald-600 hover:bg-emerald-700"
               >
                 <PaperAirplaneIcon className="w-4 h-4 mr-2" />
-                {currentMR.workflow.currentStep === 0 ? "Submit for Review" :
-                 currentMR.workflow.currentStep === 1 ? "Technical Approval" :
-                 currentMR.workflow.currentStep === 2 ? "Budget Approval" :
-                 "Advance Workflow"}
+                {currentMR.workflow.currentStep === 0
+                  ? "Submit for Review"
+                  : currentMR.workflow.currentStep === 1
+                    ? "Technical Approval"
+                    : currentMR.workflow.currentStep === 2
+                      ? "Budget Approval"
+                      : "Advance Workflow"}
               </Button>
             </div>
           </div>
@@ -1480,24 +1802,38 @@ export function EnhancedMRCreator() {
         {/* Analytics Tab */}
         <TabsContent value="analytics" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {sectionCategories.map(category => {
-              const categoryItems = currentMR.sections.filter(s => s.category === category.id);
-              const totalCost = categoryItems.reduce((sum, section) => sum + section.totalCost, 0);
-              const itemCount = categoryItems.reduce((sum, section) => sum + section.items.length, 0);
-              
+            {sectionCategories.map((category) => {
+              const categoryItems = currentMR.sections.filter(
+                (s) => s.category === category.id,
+              );
+              const totalCost = categoryItems.reduce(
+                (sum, section) => sum + section.totalCost,
+                0,
+              );
+              const itemCount = categoryItems.reduce(
+                (sum, section) => sum + section.items.length,
+                0,
+              );
+
               return (
                 <Card key={category.id}>
                   <CardContent className="p-6">
                     <div className="flex items-center gap-3 mb-4">
-                      <div className={`w-10 h-10 rounded-lg bg-${category.color}-100 flex items-center justify-center`}>
-                        <category.icon className={`w-5 h-5 text-${category.color}-600`} />
+                      <div
+                        className={`w-10 h-10 rounded-lg bg-${category.color}-100 flex items-center justify-center`}
+                      >
+                        <category.icon
+                          className={`w-5 h-5 text-${category.color}-600`}
+                        />
                       </div>
                       <div>
                         <h3 className="font-semibold">{category.name}</h3>
-                        <p className="text-sm text-gray-600">{categoryItems.length} sections</p>
+                        <p className="text-sm text-gray-600">
+                          {categoryItems.length} sections
+                        </p>
                       </div>
                     </div>
-                    
+
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span>Items:</span>
@@ -1512,9 +1848,13 @@ export function EnhancedMRCreator() {
                       <div className="flex justify-between text-sm">
                         <span>% of Total:</span>
                         <span className="font-semibold">
-                          {currentMR.budget.estimated > 0 
-                            ? ((totalCost / currentMR.budget.estimated) * 100).toFixed(1)
-                            : "0"}%
+                          {currentMR.budget.estimated > 0
+                            ? (
+                                (totalCost / currentMR.budget.estimated) *
+                                100
+                              ).toFixed(1)
+                            : "0"}
+                          %
                         </span>
                       </div>
                     </div>
@@ -1530,18 +1870,28 @@ export function EnhancedMRCreator() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {["urgent", "high", "medium", "low"].map(priority => {
-                  const priorityItems = currentMR.sections.flatMap(s => s.items.filter(i => i.priority === priority));
-                  const totalCost = priorityItems.reduce((sum, item) => sum + item.cost.total, 0);
-                  const percentage = currentMR.budget.estimated > 0 ? (totalCost / currentMR.budget.estimated) * 100 : 0;
-                  
+                {["urgent", "high", "medium", "low"].map((priority) => {
+                  const priorityItems = currentMR.sections.flatMap((s) =>
+                    s.items.filter((i) => i.priority === priority),
+                  );
+                  const totalCost = priorityItems.reduce(
+                    (sum, item) => sum + item.cost.total,
+                    0,
+                  );
+                  const percentage =
+                    currentMR.budget.estimated > 0
+                      ? (totalCost / currentMR.budget.estimated) * 100
+                      : 0;
+
                   return (
                     <div key={priority} className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <Badge className={getPriorityColor(priority)}>
                           {priority.toUpperCase()}
                         </Badge>
-                        <span className="font-semibold">${totalCost.toLocaleString()}</span>
+                        <span className="font-semibold">
+                          ${totalCost.toLocaleString()}
+                        </span>
                       </div>
                       <Progress value={percentage} className="h-2" />
                       <div className="flex justify-between text-xs text-gray-500">
@@ -1566,18 +1916,40 @@ export function EnhancedMRCreator() {
               <CardContent>
                 <div className="space-y-3">
                   {[
-                    { id: "MR-2024-0012", title: "Electrical Components Package", status: "approved", cost: 45000 },
-                    { id: "MR-2024-0011", title: "Mechanical Parts - Phase 1", status: "completed", cost: 78000 },
-                    { id: "MR-2024-0010", title: "Emergency Repairs", status: "ordered", cost: 12000 },
-                  ].map(mr => (
-                    <div key={mr.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    {
+                      id: "MR-2024-0012",
+                      title: "Electrical Components Package",
+                      status: "approved",
+                      cost: 45000,
+                    },
+                    {
+                      id: "MR-2024-0011",
+                      title: "Mechanical Parts - Phase 1",
+                      status: "completed",
+                      cost: 78000,
+                    },
+                    {
+                      id: "MR-2024-0010",
+                      title: "Emergency Repairs",
+                      status: "ordered",
+                      cost: 12000,
+                    },
+                  ].map((mr) => (
+                    <div
+                      key={mr.id}
+                      className="flex items-center justify-between p-3 border rounded-lg"
+                    >
                       <div>
                         <div className="font-medium">{mr.id}</div>
                         <div className="text-sm text-gray-600">{mr.title}</div>
                       </div>
                       <div className="text-right">
-                        <Badge className={getStatusColor(mr.status)}>{mr.status}</Badge>
-                        <div className="text-sm font-semibold">${mr.cost.toLocaleString()}</div>
+                        <Badge className={getStatusColor(mr.status)}>
+                          {mr.status}
+                        </Badge>
+                        <div className="text-sm font-semibold">
+                          ${mr.cost.toLocaleString()}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -1592,9 +1964,24 @@ export function EnhancedMRCreator() {
               <CardContent>
                 <div className="space-y-3">
                   {[
-                    { name: "Standard HVAC Package", sections: 5, items: 45, cost: 125000 },
-                    { name: "Electrical Controls", sections: 3, items: 28, cost: 45000 },
-                    { name: "Emergency Maintenance", sections: 2, items: 15, cost: 8500 },
+                    {
+                      name: "Standard HVAC Package",
+                      sections: 5,
+                      items: 45,
+                      cost: 125000,
+                    },
+                    {
+                      name: "Electrical Controls",
+                      sections: 3,
+                      items: 28,
+                      cost: 45000,
+                    },
+                    {
+                      name: "Emergency Maintenance",
+                      sections: 2,
+                      items: 15,
+                      cost: 8500,
+                    },
                   ].map((template, index) => (
                     <div key={index} className="p-3 border rounded-lg">
                       <div className="flex items-center justify-between mb-2">
@@ -1605,7 +1992,8 @@ export function EnhancedMRCreator() {
                         </Button>
                       </div>
                       <div className="text-sm text-gray-600">
-                        {template.sections} sections �� {template.items} items • ${template.cost.toLocaleString()}
+                        {template.sections} sections �� {template.items} items •
+                        ${template.cost.toLocaleString()}
                       </div>
                     </div>
                   ))}
