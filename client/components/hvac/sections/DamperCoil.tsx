@@ -676,7 +676,7 @@ export function DamperCoil() {
         defaultExpanded
         gradient="from-emerald-50 to-teal-50"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
               <CubeIcon className="w-5 h-5 text-emerald-600" />
@@ -896,7 +896,7 @@ export function DamperCoil() {
         title="Damper Configuration & Sizing"
         gradient="from-green-50 to-emerald-50"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
               <AdjustmentsHorizontalIcon className="w-5 h-5 text-green-600" />
