@@ -23,7 +23,7 @@ import { CostEstimation } from "./sections/CostEstimation";
 import { EnergyAnalysis } from "./sections/EnergyAnalysis";
 import { HVACView3D } from "./sections/HVACView3D";
 import { TechnicalDrawings } from "./sections/TechnicalDrawings";
-import { MTO } from "./sections/MTO";
+import { EnhancedMTO } from "./sections/EnhancedMTO";
 import { MRCreator } from "./sections/MRCreator";
 import { OptionalFeatures } from "./sections/OptionalFeatures";
 import { AdditionalFeatures } from "./sections/AdditionalFeatures";
@@ -82,7 +82,7 @@ export function MainContent() {
       case "cost-estimation-main":
         return <CostEstimation />;
       case "mto":
-        return <MTO />;
+        return <EnhancedMTO />;
       case "mr-creator":
         return <MRCreator />;
       case "3d-view":
