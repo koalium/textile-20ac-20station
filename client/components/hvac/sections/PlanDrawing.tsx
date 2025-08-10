@@ -1108,7 +1108,7 @@ export function PlanDrawing() {
       </div>
 
       <Tabs defaultValue="drawing" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="drawing">Drawing Canvas</TabsTrigger>
           <TabsTrigger value="auto-gen">Auto Generation</TabsTrigger>
           <TabsTrigger value="projects">Projects</TabsTrigger>
@@ -1117,9 +1117,9 @@ export function PlanDrawing() {
 
         {/* Main Drawing Canvas */}
         <TabsContent value="drawing" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 sm:gap-6">
             {/* Left Panel - Tools and Properties */}
-            <div className="lg:col-span-1 space-y-4">
+            <div className="xl:col-span-1 space-y-3 sm:space-y-4">
               {/* Drawing Tools */}
               <Card>
                 <CardHeader>
