@@ -50,6 +50,7 @@ import {
   ShoppingCartIcon,
   UserGroupIcon,
   ChartBarIcon,
+  BoltIcon,
 } from "@heroicons/react/24/outline";
 import { hvacSystemBOM, type BOMItem } from "@/data/technicalDrawings";
 import { useHVAC } from "@/context/HVACContext";
