@@ -16,7 +16,7 @@ import {
   DocumentTextIcon, DocumentChartBarIcon, CubeIcon, BuildingOffice2Icon, CogIcon,
   MagnifyingGlassPlusIcon, PrinterIcon, ArrowDownTrayIcon, ViewColumnsIcon,
   Square3Stack3DIcon, RectangleStackIcon, PencilSquareIcon, InformationCircleIcon,
-  MapIcon, PlayIcon, ArrowPathIcon, ArrowDownTrayIcon, DocumentTextIcon, Squares2X2Icon, CogIcon, CircleStackIcon,
+  MapIcon, PlayIcon, ArrowPathIcon, Squares2X2Icon, CircleStackIcon,
   PencilIcon, CalculatorIcon, BoltIcon, EyeIcon, ShareIcon, DocumentDuplicateIcon, BookmarkIcon
 } from "@heroicons/react/24/outline";
 import { useHVAC } from "@/context/HVACContext";
