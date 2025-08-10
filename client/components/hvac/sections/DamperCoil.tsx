@@ -646,7 +646,9 @@ export function DamperCoil() {
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
                 {Math.round(totalAirflow / 1000)}k
               </div>
-              <div className="text-xs sm:text-sm text-green-200">m³/h Airflow</div>
+              <div className="text-xs sm:text-sm text-green-200">
+                m³/h Airflow
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">

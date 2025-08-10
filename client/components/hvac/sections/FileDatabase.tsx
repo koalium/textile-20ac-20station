@@ -177,30 +177,96 @@ const sampleSchemas: DatabaseSchema[] = [
     table: "hvac_projects",
     columns: [
       { name: "id", type: "UUID", nullable: false, primaryKey: true },
-      { name: "name", type: "VARCHAR(255)", nullable: false, primaryKey: false },
-      { name: "client_id", type: "UUID", nullable: false, primaryKey: false, foreignKey: "clients.id" },
-      { name: "building_type", type: "VARCHAR(100)", nullable: true, primaryKey: false },
-      { name: "total_area", type: "DECIMAL(10,2)", nullable: true, primaryKey: false },
-      { name: "created_at", type: "TIMESTAMP", nullable: false, primaryKey: false },
-      { name: "updated_at", type: "TIMESTAMP", nullable: false, primaryKey: false },
+      {
+        name: "name",
+        type: "VARCHAR(255)",
+        nullable: false,
+        primaryKey: false,
+      },
+      {
+        name: "client_id",
+        type: "UUID",
+        nullable: false,
+        primaryKey: false,
+        foreignKey: "clients.id",
+      },
+      {
+        name: "building_type",
+        type: "VARCHAR(100)",
+        nullable: true,
+        primaryKey: false,
+      },
+      {
+        name: "total_area",
+        type: "DECIMAL(10,2)",
+        nullable: true,
+        primaryKey: false,
+      },
+      {
+        name: "created_at",
+        type: "TIMESTAMP",
+        nullable: false,
+        primaryKey: false,
+      },
+      {
+        name: "updated_at",
+        type: "TIMESTAMP",
+        nullable: false,
+        primaryKey: false,
+      },
       { name: "status", type: "ENUM", nullable: false, primaryKey: false },
     ],
     indexes: ["idx_client_id", "idx_status", "idx_created_at"],
     relationships: [
       { table: "clients", type: "many-to-one", foreignKey: "client_id" },
-      { table: "hvac_components", type: "one-to-many", foreignKey: "project_id" },
+      {
+        table: "hvac_components",
+        type: "one-to-many",
+        foreignKey: "project_id",
+      },
     ],
   },
   {
     table: "hvac_components",
     columns: [
       { name: "id", type: "UUID", nullable: false, primaryKey: true },
-      { name: "project_id", type: "UUID", nullable: false, primaryKey: false, foreignKey: "hvac_projects.id" },
-      { name: "component_type", type: "VARCHAR(100)", nullable: false, primaryKey: false },
-      { name: "specifications", type: "JSONB", nullable: true, primaryKey: false },
-      { name: "capacity", type: "DECIMAL(10,2)", nullable: true, primaryKey: false },
-      { name: "efficiency", type: "DECIMAL(5,2)", nullable: true, primaryKey: false },
-      { name: "cost", type: "DECIMAL(12,2)", nullable: true, primaryKey: false },
+      {
+        name: "project_id",
+        type: "UUID",
+        nullable: false,
+        primaryKey: false,
+        foreignKey: "hvac_projects.id",
+      },
+      {
+        name: "component_type",
+        type: "VARCHAR(100)",
+        nullable: false,
+        primaryKey: false,
+      },
+      {
+        name: "specifications",
+        type: "JSONB",
+        nullable: true,
+        primaryKey: false,
+      },
+      {
+        name: "capacity",
+        type: "DECIMAL(10,2)",
+        nullable: true,
+        primaryKey: false,
+      },
+      {
+        name: "efficiency",
+        type: "DECIMAL(5,2)",
+        nullable: true,
+        primaryKey: false,
+      },
+      {
+        name: "cost",
+        type: "DECIMAL(12,2)",
+        nullable: true,
+        primaryKey: false,
+      },
     ],
     indexes: ["idx_project_id", "idx_component_type"],
     relationships: [
@@ -252,11 +318,16 @@ const sampleFiles: ProjectFile[] = [
 
 export function FileDatabase() {
   const { state } = useHVAC();
-  
+
   // Database Connection State
-  const [connections, setConnections] = useState<DatabaseConnection[]>(sampleConnections);
-  const [selectedConnection, setSelectedConnection] = useState<string>(connections[0]?.id || "");
-  const [newConnection, setNewConnection] = useState<Partial<DatabaseConnection>>({
+  const [connections, setConnections] =
+    useState<DatabaseConnection[]>(sampleConnections);
+  const [selectedConnection, setSelectedConnection] = useState<string>(
+    connections[0]?.id || "",
+  );
+  const [newConnection, setNewConnection] = useState<
+    Partial<DatabaseConnection>
+  >({
     type: "postgresql",
     host: "",
     port: 5432,
@@ -271,7 +342,9 @@ export function FileDatabase() {
   const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [fileFilter, setFileFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<"name" | "date" | "size" | "type">("date");
+  const [sortBy, setSortBy] = useState<"name" | "date" | "size" | "type">(
+    "date",
+  );
 
   // Database Schema State
   const [schemas, setSchemas] = useState<DatabaseSchema[]>(sampleSchemas);
@@ -293,21 +366,28 @@ export function FileDatabase() {
   ]);
 
   // Real-time sync state
-  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">("idle");
+  const [syncStatus, setSyncStatus] = useState<"idle" | "syncing" | "error">(
+    "idle",
+  );
   const [lastSync, setLastSync] = useState<Date>(new Date());
 
   // Get active connection
-  const activeConnection = connections.find(conn => conn.id === selectedConnection);
+  const activeConnection = connections.find(
+    (conn) => conn.id === selectedConnection,
+  );
 
   // Filter and sort files
   const filteredFiles = useMemo(() => {
-    let filtered = files.filter(file => {
-      const matchesSearch = file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           file.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                           file.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-      
+    let filtered = files.filter((file) => {
+      const matchesSearch =
+        file.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        file.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        file.tags.some((tag) =>
+          tag.toLowerCase().includes(searchQuery.toLowerCase()),
+        );
+
       const matchesFilter = fileFilter === "all" || file.type === fileFilter;
-      
+
       return matchesSearch && matchesFilter;
     });
 
@@ -332,42 +412,54 @@ export function FileDatabase() {
 
   // Simulate database connection
   const handleConnect = async (connectionId: string) => {
-    const connection = connections.find(conn => conn.id === connectionId);
+    const connection = connections.find((conn) => conn.id === connectionId);
     if (!connection) return;
 
-    setConnections(prev => prev.map(conn => 
-      conn.id === connectionId 
-        ? { ...conn, status: "connecting" }
-        : conn
-    ));
+    setConnections((prev) =>
+      prev.map((conn) =>
+        conn.id === connectionId ? { ...conn, status: "connecting" } : conn,
+      ),
+    );
 
     // Simulate connection delay
     setTimeout(() => {
-      setConnections(prev => prev.map(conn => 
-        conn.id === connectionId 
-          ? { 
-              ...conn, 
-              status: Math.random() > 0.1 ? "connected" : "error",
-              lastConnected: new Date(),
-              connectionPool: { ...conn.connectionPool, current: conn.connectionPool.min }
-            }
-          : conn
-      ));
+      setConnections((prev) =>
+        prev.map((conn) =>
+          conn.id === connectionId
+            ? {
+                ...conn,
+                status: Math.random() > 0.1 ? "connected" : "error",
+                lastConnected: new Date(),
+                connectionPool: {
+                  ...conn.connectionPool,
+                  current: conn.connectionPool.min,
+                },
+              }
+            : conn,
+        ),
+      );
     }, 2000);
   };
 
   // Handle file upload (simulation)
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const uploadedFiles = Array.from(event.target.files || []);
-    
-    uploadedFiles.forEach(file => {
+
+    uploadedFiles.forEach((file) => {
       const newFile: ProjectFile = {
         id: `file-${Date.now()}-${Math.random()}`,
         name: file.name,
-        type: file.name.endsWith('.dwg') ? 'drawing' : 
-              file.name.endsWith('.xlsx') || file.name.endsWith('.xls') ? 'calculation' :
-              file.name.endsWith('.pdf') ? 'report' :
-              file.name.includes('image') || file.name.endsWith('.png') || file.name.endsWith('.jpg') ? 'image' : 'data',
+        type: file.name.endsWith(".dwg")
+          ? "drawing"
+          : file.name.endsWith(".xlsx") || file.name.endsWith(".xls")
+            ? "calculation"
+            : file.name.endsWith(".pdf")
+              ? "report"
+              : file.name.includes("image") ||
+                  file.name.endsWith(".png") ||
+                  file.name.endsWith(".jpg")
+                ? "image"
+                : "data",
         size: file.size,
         lastModified: new Date(),
         created: new Date(),
@@ -381,15 +473,15 @@ export function FileDatabase() {
           projectId: state.currentDesign?.id,
         },
       };
-      
-      setFiles(prev => [newFile, ...prev]);
+
+      setFiles((prev) => [newFile, ...prev]);
     });
   };
 
   // Sync with HVAC system data
   const syncWithHVACData = async () => {
     setSyncStatus("syncing");
-    
+
     try {
       // Create project file from current HVAC state
       if (state.currentDesign) {
@@ -408,7 +500,7 @@ export function FileDatabase() {
 
         const syncFile: ProjectFile = {
           id: `sync-${Date.now()}`,
-          name: `${projectData.name}_sync_${new Date().toISOString().split('T')[0]}.json`,
+          name: `${projectData.name}_sync_${new Date().toISOString().split("T")[0]}.json`,
           type: "data",
           size: JSON.stringify(projectData).length,
           lastModified: new Date(),
@@ -422,11 +514,11 @@ export function FileDatabase() {
           metadata: {
             projectId: state.currentDesign.id,
             hvacType: "sync",
-            relatedComponents: state.selectedEquipment.map(eq => eq.id),
+            relatedComponents: state.selectedEquipment.map((eq) => eq.id),
           },
         };
 
-        setFiles(prev => [syncFile, ...prev]);
+        setFiles((prev) => [syncFile, ...prev]);
         setLastSync(new Date());
       }
 
@@ -438,40 +530,54 @@ export function FileDatabase() {
 
   // Auto-sync every 5 minutes (in real implementation)
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (activeConnection?.status === "connected") {
-        syncWithHVACData();
-      }
-    }, 5 * 60 * 1000); // 5 minutes
+    const interval = setInterval(
+      () => {
+        if (activeConnection?.status === "connected") {
+          syncWithHVACData();
+        }
+      },
+      5 * 60 * 1000,
+    ); // 5 minutes
 
     return () => clearInterval(interval);
   }, [activeConnection, state]);
 
   const formatFileSize = (bytes: number) => {
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    if (bytes === 0) return '0 Bytes';
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    if (bytes === 0) return "0 Bytes";
     const i = Math.floor(Math.log(bytes) / Math.log(1024));
-    return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+    return Math.round((bytes / Math.pow(1024, i)) * 100) / 100 + " " + sizes[i];
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case "connected": return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case "connecting": return <RefreshCw className="w-4 h-4 text-blue-500 animate-spin" />;
-      case "error": return <AlertTriangle className="w-4 h-4 text-red-500" />;
-      default: return <WifiOff className="w-4 h-4 text-gray-400" />;
+      case "connected":
+        return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case "connecting":
+        return <RefreshCw className="w-4 h-4 text-blue-500 animate-spin" />;
+      case "error":
+        return <AlertTriangle className="w-4 h-4 text-red-500" />;
+      default:
+        return <WifiOff className="w-4 h-4 text-gray-400" />;
     }
   };
 
   const getFileIcon = (type: string) => {
     switch (type) {
-      case "drawing": return <FileImage className="w-5 h-5 text-blue-500" />;
-      case "calculation": return <FileSpreadsheet className="w-5 h-5 text-green-500" />;
-      case "report": return <FileText className="w-5 h-5 text-purple-500" />;
-      case "image": return <FileImage className="w-5 h-5 text-pink-500" />;
-      case "data": return <Database className="w-5 h-5 text-orange-500" />;
-      case "backup": return <Archive className="w-5 h-5 text-gray-500" />;
-      default: return <FileText className="w-5 h-5 text-gray-500" />;
+      case "drawing":
+        return <FileImage className="w-5 h-5 text-blue-500" />;
+      case "calculation":
+        return <FileSpreadsheet className="w-5 h-5 text-green-500" />;
+      case "report":
+        return <FileText className="w-5 h-5 text-purple-500" />;
+      case "image":
+        return <FileImage className="w-5 h-5 text-pink-500" />;
+      case "data":
+        return <Database className="w-5 h-5 text-orange-500" />;
+      case "backup":
+        return <Archive className="w-5 h-5 text-gray-500" />;
+      default:
+        return <FileText className="w-5 h-5 text-gray-500" />;
     }
   };
 
@@ -501,21 +607,29 @@ export function FileDatabase() {
           <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
-                {connections.filter(c => c.status === "connected").length}
+                {connections.filter((c) => c.status === "connected").length}
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Active Connections</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Active Connections
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
                 {files.length}
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Project Files</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Project Files
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="text-lg sm:text-xl lg:text-2xl font-bold">
-                {formatFileSize(files.reduce((sum, file) => sum + file.size, 0))}
+                {formatFileSize(
+                  files.reduce((sum, file) => sum + file.size, 0),
+                )}
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">Total Storage</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                Total Storage
+              </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-white/20">
               <div className="flex items-center gap-2">
@@ -528,7 +642,9 @@ export function FileDatabase() {
                   {syncStatus === "syncing" ? "Syncing" : "Synced"}
                 </span>
               </div>
-              <div className="text-xs sm:text-sm text-blue-200">System Status</div>
+              <div className="text-xs sm:text-sm text-blue-200">
+                System Status
+              </div>
             </div>
           </div>
         </div>
@@ -579,18 +695,21 @@ export function FileDatabase() {
                         <div>
                           <h4 className="font-semibold">{connection.name}</h4>
                           <p className="text-sm text-gray-600">
-                            {connection.type.toUpperCase()} • {connection.host}:{connection.port}
+                            {connection.type.toUpperCase()} • {connection.host}:
+                            {connection.port}
                           </p>
                         </div>
                       </div>
                       <div className="flex gap-2">
                         {connection.status === "disconnected" && (
-                          <Button 
-                            size="sm" 
+                          <Button
+                            size="sm"
                             onClick={() => handleConnect(connection.id)}
                             disabled={connection.status === "connecting"}
                           >
-                            {connection.status === "connecting" ? "Connecting..." : "Connect"}
+                            {connection.status === "connecting"
+                              ? "Connecting..."
+                              : "Connect"}
                           </Button>
                         )}
                         <Button size="sm" variant="outline">
@@ -603,16 +722,25 @@ export function FileDatabase() {
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-gray-600">
                         <div>
                           <div className="font-medium">Pool Status</div>
-                          <div>{connection.connectionPool.current}/{connection.connectionPool.max}</div>
+                          <div>
+                            {connection.connectionPool.current}/
+                            {connection.connectionPool.max}
+                          </div>
                         </div>
                         <div>
                           <div className="font-medium">Last Connected</div>
-                          <div>{connection.lastConnected?.toLocaleTimeString()}</div>
+                          <div>
+                            {connection.lastConnected?.toLocaleTimeString()}
+                          </div>
                         </div>
                         <div>
                           <div className="font-medium">SSL</div>
                           <div className="flex items-center gap-1">
-                            {connection.ssl ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
+                            {connection.ssl ? (
+                              <Lock className="w-3 h-3" />
+                            ) : (
+                              <Unlock className="w-3 h-3" />
+                            )}
                             {connection.ssl ? "Enabled" : "Disabled"}
                           </div>
                         </div>
@@ -637,7 +765,10 @@ export function FileDatabase() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Select value={selectedSchema} onValueChange={setSelectedSchema}>
+                <Select
+                  value={selectedSchema}
+                  onValueChange={setSelectedSchema}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select a table" />
                   </SelectTrigger>
@@ -653,11 +784,11 @@ export function FileDatabase() {
                 {selectedSchema && (
                   <div className="space-y-4">
                     {schemas
-                      .filter(schema => schema.table === selectedSchema)
+                      .filter((schema) => schema.table === selectedSchema)
                       .map((schema) => (
                         <div key={schema.table} className="space-y-3">
                           <h4 className="font-semibold">{schema.table}</h4>
-                          
+
                           <div className="border rounded-lg overflow-hidden">
                             <div className="bg-gray-50 p-2 border-b">
                               <div className="grid grid-cols-4 gap-2 text-xs font-medium text-gray-600">
@@ -669,19 +800,38 @@ export function FileDatabase() {
                             </div>
                             <div className="max-h-48 overflow-y-auto">
                               {schema.columns.map((column, index) => (
-                                <div key={index} className="grid grid-cols-4 gap-2 p-2 border-b text-xs">
-                                  <div className="font-medium">{column.name}</div>
-                                  <div className="text-gray-600">{column.type}</div>
+                                <div
+                                  key={index}
+                                  className="grid grid-cols-4 gap-2 p-2 border-b text-xs"
+                                >
+                                  <div className="font-medium">
+                                    {column.name}
+                                  </div>
+                                  <div className="text-gray-600">
+                                    {column.type}
+                                  </div>
                                   <div>{column.nullable ? "YES" : "NO"}</div>
-                                  <div>{column.primaryKey ? "PK" : column.foreignKey ? "FK" : ""}</div>
+                                  <div>
+                                    {column.primaryKey
+                                      ? "PK"
+                                      : column.foreignKey
+                                        ? "FK"
+                                        : ""}
+                                  </div>
                                 </div>
                               ))}
                             </div>
                           </div>
 
                           <div className="text-xs text-gray-600">
-                            <div><strong>Indexes:</strong> {schema.indexes.join(", ")}</div>
-                            <div><strong>Relationships:</strong> {schema.relationships.length} related tables</div>
+                            <div>
+                              <strong>Indexes:</strong>{" "}
+                              {schema.indexes.join(", ")}
+                            </div>
+                            <div>
+                              <strong>Relationships:</strong>{" "}
+                              {schema.relationships.length} related tables
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -742,7 +892,9 @@ export function FileDatabase() {
                       <SelectContent>
                         <SelectItem value="all">All Files</SelectItem>
                         <SelectItem value="drawing">Drawings</SelectItem>
-                        <SelectItem value="calculation">Calculations</SelectItem>
+                        <SelectItem value="calculation">
+                          Calculations
+                        </SelectItem>
                         <SelectItem value="report">Reports</SelectItem>
                         <SelectItem value="image">Images</SelectItem>
                         <SelectItem value="data">Data</SelectItem>
@@ -795,10 +947,10 @@ export function FileDatabase() {
                           key={file.id}
                           className="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
                           onClick={() => {
-                            setSelectedFiles(prev => 
-                              prev.includes(file.id) 
-                                ? prev.filter(id => id !== file.id)
-                                : [...prev, file.id]
+                            setSelectedFiles((prev) =>
+                              prev.includes(file.id)
+                                ? prev.filter((id) => id !== file.id)
+                                : [...prev, file.id],
                             );
                           }}
                         >
@@ -810,13 +962,17 @@ export function FileDatabase() {
                           />
                           {getFileIcon(file.type)}
                           <div className="flex-1 min-w-0">
-                            <div className="font-medium truncate">{file.name}</div>
+                            <div className="font-medium truncate">
+                              {file.name}
+                            </div>
                             <div className="text-sm text-gray-600">
                               {file.description}
                             </div>
                             <div className="flex items-center gap-4 text-xs text-gray-500">
                               <span>{formatFileSize(file.size)}</span>
-                              <span>{file.lastModified.toLocaleDateString()}</span>
+                              <span>
+                                {file.lastModified.toLocaleDateString()}
+                              </span>
                               <span>v{file.version}</span>
                               {file.isPublic ? (
                                 <Badge variant="outline">Public</Badge>
@@ -826,7 +982,11 @@ export function FileDatabase() {
                             </div>
                             <div className="flex flex-wrap gap-1 mt-1">
                               {file.tags.map((tag) => (
-                                <Badge key={tag} variant="outline" className="text-xs">
+                                <Badge
+                                  key={tag}
+                                  variant="outline"
+                                  className="text-xs"
+                                >
                                   {tag}
                                 </Badge>
                               ))}
@@ -873,7 +1033,9 @@ export function FileDatabase() {
 
                 <div className="flex items-center justify-between">
                   <span>Sync Status</span>
-                  <Badge variant={syncStatus === "syncing" ? "default" : "outline"}>
+                  <Badge
+                    variant={syncStatus === "syncing" ? "default" : "outline"}
+                  >
                     {syncStatus === "syncing" ? "Syncing..." : "Up to date"}
                   </Badge>
                 </div>
@@ -886,8 +1048,8 @@ export function FileDatabase() {
                   <Progress value={98} />
                 </div>
 
-                <Button 
-                  className="w-full" 
+                <Button
+                  className="w-full"
                   onClick={syncWithHVACData}
                   disabled={syncStatus === "syncing"}
                 >
@@ -902,7 +1064,8 @@ export function FileDatabase() {
                 <Alert>
                   <CheckCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Auto-sync is enabled. System data will be synchronized every 5 minutes when database connection is active.
+                    Auto-sync is enabled. System data will be synchronized every
+                    5 minutes when database connection is active.
                   </AlertDescription>
                 </Alert>
               </CardContent>
@@ -987,11 +1150,17 @@ export function FileDatabase() {
                   <div key={job.id} className="p-4 border rounded-lg">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-semibold">{job.name}</h4>
-                      <Badge variant={
-                        job.status === "completed" ? "outline" :
-                        job.status === "running" ? "default" :
-                        job.status === "failed" ? "destructive" : "secondary"
-                      }>
+                      <Badge
+                        variant={
+                          job.status === "completed"
+                            ? "outline"
+                            : job.status === "running"
+                              ? "default"
+                              : job.status === "failed"
+                                ? "destructive"
+                                : "secondary"
+                        }
+                      >
                         {job.status}
                       </Badge>
                     </div>
@@ -1017,11 +1186,15 @@ export function FileDatabase() {
 
                     <div className="flex items-center gap-4 mt-3 text-xs">
                       <div className="flex items-center gap-1">
-                        {job.compression && <CheckCircle className="w-3 h-3 text-green-500" />}
+                        {job.compression && (
+                          <CheckCircle className="w-3 h-3 text-green-500" />
+                        )}
                         <span>Compression</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        {job.encryption && <Lock className="w-3 h-3 text-blue-500" />}
+                        {job.encryption && (
+                          <Lock className="w-3 h-3 text-blue-500" />
+                        )}
                         <span>Encryption</span>
                       </div>
                     </div>
@@ -1086,7 +1259,8 @@ export function FileDatabase() {
                 <Alert>
                   <CheckCircle className="h-4 w-4" />
                   <AlertDescription>
-                    All backup systems are functioning normally. Last backup completed successfully 2 hours ago.
+                    All backup systems are functioning normally. Last backup
+                    completed successfully 2 hours ago.
                   </AlertDescription>
                 </Alert>
               </CardContent>
