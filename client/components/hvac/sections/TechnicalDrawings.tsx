@@ -7,20 +7,50 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import {
-  DocumentTextIcon, DocumentChartBarIcon, CubeIcon, BuildingOffice2Icon, CogIcon,
-  MagnifyingGlassPlusIcon, PrinterIcon, ArrowDownTrayIcon, ViewColumnsIcon,
-  Square3Stack3DIcon, RectangleStackIcon, PencilSquareIcon, InformationCircleIcon,
-  MapIcon, PlayIcon, ArrowPathIcon, Squares2X2Icon, CircleStackIcon,
-  PencilIcon, CalculatorIcon, BoltIcon, EyeIcon, ShareIcon, DocumentDuplicateIcon, BookmarkIcon
+  DocumentTextIcon,
+  DocumentChartBarIcon,
+  CubeIcon,
+  BuildingOffice2Icon,
+  CogIcon,
+  MagnifyingGlassPlusIcon,
+  PrinterIcon,
+  ArrowDownTrayIcon,
+  ViewColumnsIcon,
+  Square3Stack3DIcon,
+  RectangleStackIcon,
+  PencilSquareIcon,
+  InformationCircleIcon,
+  MapIcon,
+  PlayIcon,
+  ArrowPathIcon,
+  Squares2X2Icon,
+  CircleStackIcon,
+  PencilIcon,
+  CalculatorIcon,
+  BoltIcon,
+  EyeIcon,
+  ShareIcon,
+  DocumentDuplicateIcon,
+  BookmarkIcon,
 } from "@heroicons/react/24/outline";
 import { useHVAC } from "@/context/HVACContext";
-import { technicalDrawings, drawingReferences, type TechnicalDrawing } from "@/data/technicalDrawings";
+import {
+  technicalDrawings,
+  drawingReferences,
+  type TechnicalDrawing,
+} from "@/data/technicalDrawings";
 
 interface GeneratedDrawing {
   id: string;
@@ -96,7 +126,7 @@ const drawingTemplates: DrawingTemplate[] = [
     type: "plan",
     description: "Top view of HVAC equipment layout and ductwork distribution",
     applicableFor: ["building", "equipment", "ducts"],
-    autoGenerate: true
+    autoGenerate: true,
   },
   {
     id: "duct-section",
@@ -104,7 +134,7 @@ const drawingTemplates: DrawingTemplate[] = [
     type: "section",
     description: "Cross-sectional views of ductwork with dimensions",
     applicableFor: ["ducts", "ventilation"],
-    autoGenerate: true
+    autoGenerate: true,
   },
   {
     id: "equipment-details",
@@ -112,7 +142,7 @@ const drawingTemplates: DrawingTemplate[] = [
     type: "detail",
     description: "Detailed drawings of HVAC equipment with specifications",
     applicableFor: ["equipment", "fans", "filters"],
-    autoGenerate: true
+    autoGenerate: true,
   },
   {
     id: "electrical-schematic",
@@ -120,7 +150,7 @@ const drawingTemplates: DrawingTemplate[] = [
     type: "schematic",
     description: "Electrical connections and control diagrams",
     applicableFor: ["electrical", "controls"],
-    autoGenerate: true
+    autoGenerate: true,
   },
   {
     id: "piping-isometric",
@@ -128,18 +158,21 @@ const drawingTemplates: DrawingTemplate[] = [
     type: "isometric",
     description: "3D view of piping systems and connections",
     applicableFor: ["piping", "connections"],
-    autoGenerate: false
-  }
+    autoGenerate: false,
+  },
 ];
 
 export function TechnicalDrawings() {
   const { state } = useHVAC();
   const [activeTab, setActiveTab] = useState("auto-gen");
   const [selectedTemplate, setSelectedTemplate] = useState<string>("hvac-plan");
-  const [generatedDrawings, setGeneratedDrawings] = useState<GeneratedDrawing[]>([]);
+  const [generatedDrawings, setGeneratedDrawings] = useState<
+    GeneratedDrawing[]
+  >([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationProgress, setGenerationProgress] = useState(0);
-  const [selectedDrawing, setSelectedDrawing] = useState<GeneratedDrawing | null>(null);
+  const [selectedDrawing, setSelectedDrawing] =
+    useState<GeneratedDrawing | null>(null);
   const [autoGenSettings, setAutoGenSettings] = useState({
     includeEquipment: true,
     includeDucts: true,
@@ -149,92 +182,99 @@ export function TechnicalDrawings() {
     includePiping: false,
     scale: "1:100",
     paperSize: "A1",
-    detailLevel: "medium"
+    detailLevel: "medium",
   });
 
   // Auto-generate drawings from HVAC system data
-  const generateDrawingFromData = useCallback(async (templateId: string) => {
-    setIsGenerating(true);
-    setGenerationProgress(0);
+  const generateDrawingFromData = useCallback(
+    async (templateId: string) => {
+      setIsGenerating(true);
+      setGenerationProgress(0);
 
-    const template = drawingTemplates.find(t => t.id === templateId);
-    if (!template) return;
+      const template = drawingTemplates.find((t) => t.id === templateId);
+      if (!template) return;
 
-    // Simulate progressive generation
-    const steps = [
-      "Analyzing system data...",
-      "Generating layout...",
-      "Adding equipment...",
-      "Creating ductwork...",
-      "Adding dimensions...",
-      "Finalizing drawing..."
-    ];
+      // Simulate progressive generation
+      const steps = [
+        "Analyzing system data...",
+        "Generating layout...",
+        "Adding equipment...",
+        "Creating ductwork...",
+        "Adding dimensions...",
+        "Finalizing drawing...",
+      ];
 
-    for (let i = 0; i < steps.length; i++) {
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setGenerationProgress((i + 1) / steps.length * 100);
-    }
+      for (let i = 0; i < steps.length; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        setGenerationProgress(((i + 1) / steps.length) * 100);
+      }
 
-    // Generate drawing based on template and system data
-    let elements: DrawingElement[] = [];
-    let annotations: Annotation[] = [];
-    let dimensions: Dimension[] = [];
-    let generatedFrom: string[] = [];
+      // Generate drawing based on template and system data
+      let elements: DrawingElement[] = [];
+      let annotations: Annotation[] = [];
+      let dimensions: Dimension[] = [];
+      let generatedFrom: string[] = [];
 
-    switch (templateId) {
-      case "hvac-plan":
-        const planData = generateHVACPlan();
-        elements = planData.elements;
-        annotations = planData.annotations;
-        dimensions = planData.dimensions;
-        generatedFrom = ["building-dimensions", "hvac-equipment", "duct-systems"];
-        break;
+      switch (templateId) {
+        case "hvac-plan":
+          const planData = generateHVACPlan();
+          elements = planData.elements;
+          annotations = planData.annotations;
+          dimensions = planData.dimensions;
+          generatedFrom = [
+            "building-dimensions",
+            "hvac-equipment",
+            "duct-systems",
+          ];
+          break;
 
-      case "duct-section":
-        const ductData = generateDuctSections();
-        elements = ductData.elements;
-        annotations = ductData.annotations;
-        dimensions = ductData.dimensions;
-        generatedFrom = ["duct-systems", "airflow-calculations"];
-        break;
+        case "duct-section":
+          const ductData = generateDuctSections();
+          elements = ductData.elements;
+          annotations = ductData.annotations;
+          dimensions = ductData.dimensions;
+          generatedFrom = ["duct-systems", "airflow-calculations"];
+          break;
 
-      case "equipment-details":
-        const equipData = generateEquipmentDetails();
-        elements = equipData.elements;
-        annotations = equipData.annotations;
-        dimensions = equipData.dimensions;
-        generatedFrom = ["selected-equipment", "fan-motors"];
-        break;
+        case "equipment-details":
+          const equipData = generateEquipmentDetails();
+          elements = equipData.elements;
+          annotations = equipData.annotations;
+          dimensions = equipData.dimensions;
+          generatedFrom = ["selected-equipment", "fan-motors"];
+          break;
 
-      case "electrical-schematic":
-        const elecData = generateElectricalSchematic();
-        elements = elecData.elements;
-        annotations = elecData.annotations;
-        dimensions = elecData.dimensions;
-        generatedFrom = ["electrical-systems", "controls"];
-        break;
+        case "electrical-schematic":
+          const elecData = generateElectricalSchematic();
+          elements = elecData.elements;
+          annotations = elecData.annotations;
+          dimensions = elecData.dimensions;
+          generatedFrom = ["electrical-systems", "controls"];
+          break;
 
-      default:
-        break;
-    }
+        default:
+          break;
+      }
 
-    const newDrawing: GeneratedDrawing = {
-      id: `gen-${Date.now()}`,
-      title: `${template.name} - ${new Date().toLocaleDateString()}`,
-      type: template.type as any,
-      scale: autoGenSettings.scale,
-      elements,
-      annotations,
-      dimensions,
-      generatedFrom,
-      timestamp: new Date().toISOString()
-    };
+      const newDrawing: GeneratedDrawing = {
+        id: `gen-${Date.now()}`,
+        title: `${template.name} - ${new Date().toLocaleDateString()}`,
+        type: template.type as any,
+        scale: autoGenSettings.scale,
+        elements,
+        annotations,
+        dimensions,
+        generatedFrom,
+        timestamp: new Date().toISOString(),
+      };
 
-    setGeneratedDrawings(prev => [newDrawing, ...prev]);
-    setSelectedDrawing(newDrawing);
-    setIsGenerating(false);
-    setGenerationProgress(100);
-  }, [state, autoGenSettings]);
+      setGeneratedDrawings((prev) => [newDrawing, ...prev]);
+      setSelectedDrawing(newDrawing);
+      setIsGenerating(false);
+      setGenerationProgress(100);
+    },
+    [state, autoGenSettings],
+  );
 
   // Generate HVAC Plan drawing
   const generateHVACPlan = () => {
@@ -254,8 +294,12 @@ export function TechnicalDrawings() {
         type: "structure",
         geometry: { x: 50, y: 50, width: length * 10, height: width * 10 },
         properties: { name: "Building Outline", length, width },
-        style: { strokeColor: "#000000", fillColor: "transparent", strokeWidth: 2 },
-        layer: "building"
+        style: {
+          strokeColor: "#000000",
+          fillColor: "transparent",
+          strokeWidth: 2,
+        },
+        layer: "building",
       });
 
       // Building dimensions
@@ -263,19 +307,25 @@ export function TechnicalDrawings() {
         {
           id: `dim-${elementId++}`,
           type: "linear",
-          points: [{ x: 50, y: 30 }, { x: 50 + length * 10, y: 30 }],
+          points: [
+            { x: 50, y: 30 },
+            { x: 50 + length * 10, y: 30 },
+          ],
           value: length.toString(),
           unit: "m",
-          style: { color: "#ff0000", textSize: 12, arrowStyle: "standard" }
+          style: { color: "#ff0000", textSize: 12, arrowStyle: "standard" },
         },
         {
           id: `dim-${elementId++}`,
           type: "linear",
-          points: [{ x: 30, y: 50 }, { x: 30, y: 50 + width * 10 }],
+          points: [
+            { x: 30, y: 50 },
+            { x: 30, y: 50 + width * 10 },
+          ],
           value: width.toString(),
           unit: "m",
-          style: { color: "#ff0000", textSize: 12, arrowStyle: "standard" }
-        }
+          style: { color: "#ff0000", textSize: 12, arrowStyle: "standard" },
+        },
       );
     }
 
@@ -293,21 +343,21 @@ export function TechnicalDrawings() {
             y: equipY,
             width: 40,
             height: 30,
-            rotation: 0
+            rotation: 0,
           },
           properties: {
             name: equipment.name,
             category: equipment.category,
             manufacturer: equipment.manufacturer,
             model: equipment.model,
-            quantity: equipment.quantity
+            quantity: equipment.quantity,
           },
           style: {
             strokeColor: "#0066cc",
             fillColor: getEquipmentColor(equipment.category),
-            strokeWidth: 2
+            strokeWidth: 2,
           },
-          layer: "hvac-equipment"
+          layer: "hvac-equipment",
         };
         elements.push(equipElement);
 
@@ -318,7 +368,7 @@ export function TechnicalDrawings() {
           position: { x: equipX + 20, y: equipY - 10 },
           text: `${equipment.name} (${equipment.quantity})`,
           targetId: equipElement.id,
-          style: { fontSize: 10, color: "#0066cc" }
+          style: { fontSize: 10, color: "#0066cc" },
         });
 
         equipX += 60;
@@ -342,20 +392,20 @@ export function TechnicalDrawings() {
               x: 80,
               y: 200 + i * 40,
               width: 300,
-              height: 15
+              height: 15,
             },
             properties: {
               type: "supply",
               height: state.supplyDuct.height,
               width: state.supplyDuct.width,
-              shape: state.supplyDuct.shape
+              shape: state.supplyDuct.shape,
             },
             style: {
               strokeColor: "#00aa00",
               fillColor: "rgba(0, 170, 0, 0.2)",
-              strokeWidth: 3
+              strokeWidth: 3,
             },
-            layer: "supply-ducts"
+            layer: "supply-ducts",
           };
           elements.push(ductElement);
 
@@ -364,7 +414,7 @@ export function TechnicalDrawings() {
             type: "label",
             position: { x: 90, y: 200 + i * 40 - 5 },
             text: `Supply Duct ${state.supplyDuct.height}×${state.supplyDuct.width}m`,
-            style: { fontSize: 8, color: "#00aa00" }
+            style: { fontSize: 8, color: "#00aa00" },
           });
         }
       }
@@ -380,20 +430,20 @@ export function TechnicalDrawings() {
               x: 80,
               y: 300 + i * 40,
               width: 300,
-              height: 15
+              height: 15,
             },
             properties: {
               type: "return",
               height: state.returnDuct.height,
               width: state.returnDuct.width,
-              shape: state.returnDuct.shape
+              shape: state.returnDuct.shape,
             },
             style: {
               strokeColor: "#0066cc",
               fillColor: "rgba(0, 102, 204, 0.2)",
-              strokeWidth: 3
+              strokeWidth: 3,
             },
-            layer: "return-ducts"
+            layer: "return-ducts",
           };
           elements.push(ductElement);
 
@@ -402,7 +452,7 @@ export function TechnicalDrawings() {
             type: "label",
             position: { x: 90, y: 300 + i * 40 - 5 },
             text: `Return Duct ${state.returnDuct.height}×${state.returnDuct.width}m`,
-            style: { fontSize: 8, color: "#0066cc" }
+            style: { fontSize: 8, color: "#0066cc" },
           });
         }
       }
@@ -430,8 +480,12 @@ export function TechnicalDrawings() {
           type: "duct",
           geometry: { x: 100, y: 100, width: width * 50, height: height * 50 },
           properties: { type: "supply", shape: "circular", diameter: width },
-          style: { strokeColor: "#00aa00", fillColor: "rgba(0, 170, 0, 0.1)", strokeWidth: 2 },
-          layer: "duct-sections"
+          style: {
+            strokeColor: "#00aa00",
+            fillColor: "rgba(0, 170, 0, 0.1)",
+            strokeWidth: 2,
+          },
+          layer: "duct-sections",
         });
 
         dimensions.push({
@@ -439,11 +493,11 @@ export function TechnicalDrawings() {
           type: "diameter",
           points: [
             { x: 100, y: 100 + height * 25 },
-            { x: 100 + width * 50, y: 100 + height * 25 }
+            { x: 100 + width * 50, y: 100 + height * 25 },
           ],
           value: width.toString(),
           unit: "m",
-          style: { color: "#00aa00", textSize: 10, arrowStyle: "diameter" }
+          style: { color: "#00aa00", textSize: 10, arrowStyle: "diameter" },
         });
       } else {
         // Rectangular section
@@ -452,27 +506,37 @@ export function TechnicalDrawings() {
           type: "duct",
           geometry: { x: 100, y: 100, width: width * 50, height: height * 50 },
           properties: { type: "supply", shape: "rectangular", width, height },
-          style: { strokeColor: "#00aa00", fillColor: "rgba(0, 170, 0, 0.1)", strokeWidth: 2 },
-          layer: "duct-sections"
+          style: {
+            strokeColor: "#00aa00",
+            fillColor: "rgba(0, 170, 0, 0.1)",
+            strokeWidth: 2,
+          },
+          layer: "duct-sections",
         });
 
         dimensions.push(
           {
             id: `dim-supply-w-${elementId++}`,
             type: "linear",
-            points: [{ x: 100, y: 80 }, { x: 100 + width * 50, y: 80 }],
+            points: [
+              { x: 100, y: 80 },
+              { x: 100 + width * 50, y: 80 },
+            ],
             value: width.toString(),
             unit: "m",
-            style: { color: "#00aa00", textSize: 10, arrowStyle: "standard" }
+            style: { color: "#00aa00", textSize: 10, arrowStyle: "standard" },
           },
           {
             id: `dim-supply-h-${elementId++}`,
             type: "linear",
-            points: [{ x: 80, y: 100 }, { x: 80, y: 100 + height * 50 }],
+            points: [
+              { x: 80, y: 100 },
+              { x: 80, y: 100 + height * 50 },
+            ],
             value: height.toString(),
             unit: "m",
-            style: { color: "#00aa00", textSize: 10, arrowStyle: "standard" }
-          }
+            style: { color: "#00aa00", textSize: 10, arrowStyle: "standard" },
+          },
         );
       }
 
@@ -481,7 +545,7 @@ export function TechnicalDrawings() {
         type: "label",
         position: { x: 100 + width * 25, y: 100 + height * 50 + 20 },
         text: `Supply Duct - ${state.supplyDuct.shape}`,
-        style: { fontSize: 12, color: "#00aa00" }
+        style: { fontSize: 12, color: "#00aa00" },
       });
     }
 
@@ -495,27 +559,37 @@ export function TechnicalDrawings() {
         type: "duct",
         geometry: { x: 300, y: 100, width: width * 50, height: height * 50 },
         properties: { type: "return", shape: "rectangular", width, height },
-        style: { strokeColor: "#0066cc", fillColor: "rgba(0, 102, 204, 0.1)", strokeWidth: 2 },
-        layer: "duct-sections"
+        style: {
+          strokeColor: "#0066cc",
+          fillColor: "rgba(0, 102, 204, 0.1)",
+          strokeWidth: 2,
+        },
+        layer: "duct-sections",
       });
 
       dimensions.push(
         {
           id: `dim-return-w-${elementId++}`,
           type: "linear",
-          points: [{ x: 300, y: 80 }, { x: 300 + width * 50, y: 80 }],
+          points: [
+            { x: 300, y: 80 },
+            { x: 300 + width * 50, y: 80 },
+          ],
           value: width.toString(),
           unit: "m",
-          style: { color: "#0066cc", textSize: 10, arrowStyle: "standard" }
+          style: { color: "#0066cc", textSize: 10, arrowStyle: "standard" },
         },
         {
           id: `dim-return-h-${elementId++}`,
           type: "linear",
-          points: [{ x: 280, y: 100 }, { x: 280, y: 100 + height * 50 }],
+          points: [
+            { x: 280, y: 100 },
+            { x: 280, y: 100 + height * 50 },
+          ],
           value: height.toString(),
           unit: "m",
-          style: { color: "#0066cc", textSize: 10, arrowStyle: "standard" }
-        }
+          style: { color: "#0066cc", textSize: 10, arrowStyle: "standard" },
+        },
       );
 
       annotations.push({
@@ -523,7 +597,7 @@ export function TechnicalDrawings() {
         type: "label",
         position: { x: 300 + width * 25, y: 100 + height * 50 + 20 },
         text: `Return Duct - ${state.returnDuct.shape}`,
-        style: { fontSize: 12, color: "#0066cc" }
+        style: { fontSize: 12, color: "#0066cc" },
       });
     }
 
@@ -552,15 +626,15 @@ export function TechnicalDrawings() {
             x: 100,
             y: equipY,
             width: equipWidth,
-            height: equipHeight
+            height: equipHeight,
           },
           properties: equipment,
           style: {
             strokeColor: "#000000",
             fillColor: getEquipmentColor(equipment.category),
-            strokeWidth: 2
+            strokeWidth: 2,
           },
-          layer: "equipment-details"
+          layer: "equipment-details",
         });
 
         // Dimensions
@@ -568,19 +642,25 @@ export function TechnicalDrawings() {
           {
             id: `dim-equip-w-${elementId++}`,
             type: "linear",
-            points: [{ x: 100, y: equipY - 20 }, { x: 100 + equipWidth, y: equipY - 20 }],
+            points: [
+              { x: 100, y: equipY - 20 },
+              { x: 100 + equipWidth, y: equipY - 20 },
+            ],
             value: (equipment.specifications?.width || "1.2").toString(),
             unit: "m",
-            style: { color: "#ff0000", textSize: 10, arrowStyle: "standard" }
+            style: { color: "#ff0000", textSize: 10, arrowStyle: "standard" },
           },
           {
             id: `dim-equip-h-${elementId++}`,
             type: "linear",
-            points: [{ x: 80, y: equipY }, { x: 80, y: equipY + equipHeight }],
+            points: [
+              { x: 80, y: equipY },
+              { x: 80, y: equipY + equipHeight },
+            ],
             value: (equipment.specifications?.height || "0.8").toString(),
             unit: "m",
-            style: { color: "#ff0000", textSize: 10, arrowStyle: "standard" }
-          }
+            style: { color: "#ff0000", textSize: 10, arrowStyle: "standard" },
+          },
         );
 
         // Specifications annotation
@@ -589,7 +669,7 @@ export function TechnicalDrawings() {
           `Manufacturer: ${equipment.manufacturer}`,
           `Model: ${equipment.model}`,
           `Quantity: ${equipment.quantity}`,
-          `Price: $${equipment.unitPrice.toFixed(2)}`
+          `Price: $${equipment.unitPrice.toFixed(2)}`,
         ];
 
         specs.forEach((spec, specIndex) => {
@@ -598,7 +678,7 @@ export function TechnicalDrawings() {
             type: "note",
             position: { x: 250, y: equipY + 10 + specIndex * 15 },
             text: spec,
-            style: { fontSize: 10, color: "#000000" }
+            style: { fontSize: 10, color: "#000000" },
           });
         });
 
@@ -622,8 +702,12 @@ export function TechnicalDrawings() {
       type: "symbol",
       geometry: { x: 100, y: 100, width: 60, height: 40 },
       properties: { type: "electrical-panel", rating: "400A" },
-      style: { strokeColor: "#ff6600", fillColor: "rgba(255, 102, 0, 0.2)", strokeWidth: 2 },
-      layer: "electrical"
+      style: {
+        strokeColor: "#ff6600",
+        fillColor: "rgba(255, 102, 0, 0.2)",
+        strokeWidth: 2,
+      },
+      layer: "electrical",
     });
 
     annotations.push({
@@ -631,25 +715,30 @@ export function TechnicalDrawings() {
       type: "label",
       position: { x: 130, y: 90 },
       text: "Main Panel - 400A",
-      style: { fontSize: 10, color: "#ff6600" }
+      style: { fontSize: 10, color: "#ff6600" },
     });
 
     // Equipment connections
     if (state.selectedEquipment) {
       let connectionY = 200;
-      
+
       state.selectedEquipment.forEach((equipment, index) => {
-        if (equipment.category.toLowerCase().includes('fan') || 
-            equipment.category.toLowerCase().includes('motor')) {
-          
+        if (
+          equipment.category.toLowerCase().includes("fan") ||
+          equipment.category.toLowerCase().includes("motor")
+        ) {
           // Equipment symbol
           elements.push({
             id: `motor-${elementId++}`,
             type: "symbol",
             geometry: { x: 300, y: connectionY, width: 40, height: 30 },
             properties: { type: "motor", equipment: equipment.name },
-            style: { strokeColor: "#0066cc", fillColor: "rgba(0, 102, 204, 0.2)", strokeWidth: 2 },
-            layer: "electrical"
+            style: {
+              strokeColor: "#0066cc",
+              fillColor: "rgba(0, 102, 204, 0.2)",
+              strokeWidth: 2,
+            },
+            layer: "electrical",
           });
 
           // Connection line
@@ -658,8 +747,12 @@ export function TechnicalDrawings() {
             type: "cable",
             geometry: { x: 160, y: 120, width: 140, height: connectionY - 120 },
             properties: { type: "power-cable", rating: "3×2.5mm²" },
-            style: { strokeColor: "#ff6600", fillColor: "transparent", strokeWidth: 2 },
-            layer: "electrical"
+            style: {
+              strokeColor: "#ff6600",
+              fillColor: "transparent",
+              strokeWidth: 2,
+            },
+            layer: "electrical",
           });
 
           annotations.push({
@@ -667,7 +760,7 @@ export function TechnicalDrawings() {
             type: "label",
             position: { x: 350, y: connectionY + 15 },
             text: equipment.name,
-            style: { fontSize: 9, color: "#0066cc" }
+            style: { fontSize: 9, color: "#0066cc" },
           });
 
           connectionY += 60;
@@ -680,27 +773,32 @@ export function TechnicalDrawings() {
 
   const getEquipmentColor = (category: string) => {
     const lowerCategory = category.toLowerCase();
-    if (lowerCategory.includes('fan')) return 'rgba(255, 204, 0, 0.3)';
-    if (lowerCategory.includes('filter')) return 'rgba(204, 0, 255, 0.3)';
-    if (lowerCategory.includes('coil')) return 'rgba(255, 0, 0, 0.3)';
-    if (lowerCategory.includes('damper')) return 'rgba(255, 102, 0, 0.3)';
-    if (lowerCategory.includes('washer')) return 'rgba(0, 204, 255, 0.3)';
-    return 'rgba(204, 204, 204, 0.3)';
+    if (lowerCategory.includes("fan")) return "rgba(255, 204, 0, 0.3)";
+    if (lowerCategory.includes("filter")) return "rgba(204, 0, 255, 0.3)";
+    if (lowerCategory.includes("coil")) return "rgba(255, 0, 0, 0.3)";
+    if (lowerCategory.includes("damper")) return "rgba(255, 102, 0, 0.3)";
+    if (lowerCategory.includes("washer")) return "rgba(0, 204, 255, 0.3)";
+    return "rgba(204, 204, 204, 0.3)";
   };
 
   // System overview data from HVAC state
-  const systemOverview = useMemo(() => ({
-    totalDrawings: technicalDrawings.length + generatedDrawings.length,
-    generatedDrawings: generatedDrawings.length,
-    dataIntegrity: calculateDataIntegrity(),
-    lastGenerated: generatedDrawings.length > 0 ? generatedDrawings[0].timestamp : null
-  }), [generatedDrawings, state]);
+  const systemOverview = useMemo(
+    () => ({
+      totalDrawings: technicalDrawings.length + generatedDrawings.length,
+      generatedDrawings: generatedDrawings.length,
+      dataIntegrity: calculateDataIntegrity(),
+      lastGenerated:
+        generatedDrawings.length > 0 ? generatedDrawings[0].timestamp : null,
+    }),
+    [generatedDrawings, state],
+  );
 
   const calculateDataIntegrity = () => {
     let score = 0;
     let maxScore = 5;
 
-    if (state.buildingDimensions?.length && state.buildingDimensions?.width) score++;
+    if (state.buildingDimensions?.length && state.buildingDimensions?.width)
+      score++;
     if (state.selectedEquipment.length > 0) score++;
     if (state.supplyDuct || state.returnDuct) score++;
     if (state.acBlocks && state.acBlocks.length > 0) score++;
@@ -724,25 +822,25 @@ export function TechnicalDrawings() {
     svg += `<text x="20" y="50" class="label-text" font-size="12">Scale: ${drawing.scale}</text>`;
 
     // Render elements
-    drawing.elements.forEach(element => {
+    drawing.elements.forEach((element) => {
       const { x, y, width, height } = element.geometry;
-      
+
       switch (element.type) {
-        case 'structure':
-        case 'equipment':
-        case 'duct':
+        case "structure":
+        case "equipment":
+        case "duct":
           svg += `<rect x="${x}" y="${y}" width="${width}" height="${height}" 
                        stroke="${element.style.strokeColor}" 
                        fill="${element.style.fillColor}" 
                        stroke-width="${element.style.strokeWidth}" />`;
           break;
-        case 'symbol':
-          svg += `<circle cx="${x + width/2}" cy="${y + height/2}" r="${Math.min(width, height)/2}" 
+        case "symbol":
+          svg += `<circle cx="${x + width / 2}" cy="${y + height / 2}" r="${Math.min(width, height) / 2}" 
                          stroke="${element.style.strokeColor}" 
                          fill="${element.style.fillColor}" 
                          stroke-width="${element.style.strokeWidth}" />`;
           break;
-        case 'cable':
+        case "cable":
           svg += `<line x1="${x}" y1="${y}" x2="${x + width}" y2="${y + height}" 
                        stroke="${element.style.strokeColor}" 
                        stroke-width="${element.style.strokeWidth}" />`;
@@ -751,17 +849,17 @@ export function TechnicalDrawings() {
     });
 
     // Render annotations
-    drawing.annotations.forEach(annotation => {
+    drawing.annotations.forEach((annotation) => {
       svg += `<text x="${annotation.position.x}" y="${annotation.position.y}" 
                    class="label-text" fill="${annotation.style.color}">${annotation.text}</text>`;
     });
 
     // Render dimensions
-    drawing.dimensions.forEach(dimension => {
+    drawing.dimensions.forEach((dimension) => {
       const [p1, p2] = dimension.points;
       svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" 
                    stroke="${dimension.style.color}" stroke-width="1" />`;
-      
+
       // Add dimension text
       const midX = (p1.x + p2.x) / 2;
       const midY = (p1.y + p2.y) / 2;
@@ -771,10 +869,10 @@ export function TechnicalDrawings() {
     svg += `</svg>`;
 
     // Download SVG
-    const blob = new Blob([svg], { type: 'image/svg+xml' });
+    const blob = new Blob([svg], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.download = `${drawing.title.replace(/\s+/g, '-')}.svg`;
+    const link = document.createElement("a");
+    link.download = `${drawing.title.replace(/\s+/g, "-")}.svg`;
     link.href = url;
     link.click();
     URL.revokeObjectURL(url);
@@ -871,7 +969,7 @@ export function TechnicalDrawings() {
               </div>
               <div>
                 <div className="text-2xl font-bold text-purple-600">
-                  {systemOverview.lastGenerated ? 'Latest' : 'Ready'}
+                  {systemOverview.lastGenerated ? "Latest" : "Ready"}
                 </div>
                 <div className="text-sm text-purple-500">Generation Status</div>
               </div>
@@ -914,15 +1012,26 @@ export function TechnicalDrawings() {
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Data Integrity Check */}
-                <Alert className={systemOverview.dataIntegrity >= 80 ? "border-green-200 bg-green-50" : "border-yellow-200 bg-yellow-50"}>
+                <Alert
+                  className={
+                    systemOverview.dataIntegrity >= 80
+                      ? "border-green-200 bg-green-50"
+                      : "border-yellow-200 bg-yellow-50"
+                  }
+                >
                   <InformationCircleIcon className="w-4 h-4" />
                   <AlertDescription>
                     <div className="flex items-center justify-between">
                       <span>
-                        System data integrity: {systemOverview.dataIntegrity}% - 
-                        {systemOverview.dataIntegrity >= 80 ? ' Ready for generation' : ' Some data missing'}
+                        System data integrity: {systemOverview.dataIntegrity}% -
+                        {systemOverview.dataIntegrity >= 80
+                          ? " Ready for generation"
+                          : " Some data missing"}
                       </span>
-                      <Progress value={systemOverview.dataIntegrity} className="w-24" />
+                      <Progress
+                        value={systemOverview.dataIntegrity}
+                        className="w-24"
+                      />
                     </div>
                   </AlertDescription>
                 </Alert>
@@ -944,14 +1053,24 @@ export function TechnicalDrawings() {
                         <CardContent className="p-4">
                           <div className="flex items-start justify-between mb-2">
                             <h4 className="font-semibold">{template.name}</h4>
-                            <Badge variant={template.autoGenerate ? "default" : "outline"}>
+                            <Badge
+                              variant={
+                                template.autoGenerate ? "default" : "outline"
+                              }
+                            >
                               {template.type}
                             </Badge>
                           </div>
-                          <p className="text-sm text-gray-600 mb-3">{template.description}</p>
+                          <p className="text-sm text-gray-600 mb-3">
+                            {template.description}
+                          </p>
                           <div className="flex flex-wrap gap-1">
                             {template.applicableFor.map((item) => (
-                              <Badge key={item} variant="outline" className="text-xs">
+                              <Badge
+                                key={item}
+                                variant="outline"
+                                className="text-xs"
+                              >
                                 {item}
                               </Badge>
                             ))}
@@ -981,8 +1100,11 @@ export function TechnicalDrawings() {
                       </>
                     )}
                   </Button>
-                  
-                  <Button variant="outline" onClick={() => setGeneratedDrawings([])}>
+
+                  <Button
+                    variant="outline"
+                    onClick={() => setGeneratedDrawings([])}
+                  >
                     <Trash2 className="w-4 h-4 mr-2" />
                     Clear All
                   </Button>
@@ -992,8 +1114,12 @@ export function TechnicalDrawings() {
                 {isGenerating && (
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Generation Progress</span>
-                      <span className="text-sm font-medium">{Math.round(generationProgress)}%</span>
+                      <span className="text-sm text-gray-600">
+                        Generation Progress
+                      </span>
+                      <span className="text-sm font-medium">
+                        {Math.round(generationProgress)}%
+                      </span>
                     </div>
                     <Progress value={generationProgress} />
                   </div>
@@ -1013,22 +1139,29 @@ export function TechnicalDrawings() {
                 <div className="space-y-3">
                   <h4 className="font-medium">Include Elements</h4>
                   <div className="space-y-2">
-                    {Object.entries(autoGenSettings).slice(0, 6).map(([key, value]) => (
-                      <div key={key} className="flex items-center space-x-2">
-                        <input
-                          type="checkbox"
-                          id={key}
-                          checked={value as boolean}
-                          onChange={(e) =>
-                            setAutoGenSettings(prev => ({ ...prev, [key]: e.target.checked }))
-                          }
-                          className="rounded"
-                        />
-                        <Label htmlFor={key} className="text-sm">
-                          {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
-                        </Label>
-                      </div>
-                    ))}
+                    {Object.entries(autoGenSettings)
+                      .slice(0, 6)
+                      .map(([key, value]) => (
+                        <div key={key} className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            id={key}
+                            checked={value as boolean}
+                            onChange={(e) =>
+                              setAutoGenSettings((prev) => ({
+                                ...prev,
+                                [key]: e.target.checked,
+                              }))
+                            }
+                            className="rounded"
+                          />
+                          <Label htmlFor={key} className="text-sm">
+                            {key
+                              .replace(/([A-Z])/g, " $1")
+                              .replace(/^./, (str) => str.toUpperCase())}
+                          </Label>
+                        </div>
+                      ))}
                   </div>
                 </div>
 
@@ -1036,10 +1169,18 @@ export function TechnicalDrawings() {
 
                 <div className="space-y-3">
                   <h4 className="font-medium">Drawing Properties</h4>
-                  
+
                   <div>
                     <Label>Scale</Label>
-                    <Select value={autoGenSettings.scale} onValueChange={(value) => setAutoGenSettings(prev => ({ ...prev, scale: value }))}>
+                    <Select
+                      value={autoGenSettings.scale}
+                      onValueChange={(value) =>
+                        setAutoGenSettings((prev) => ({
+                          ...prev,
+                          scale: value,
+                        }))
+                      }
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -1054,7 +1195,15 @@ export function TechnicalDrawings() {
 
                   <div>
                     <Label>Paper Size</Label>
-                    <Select value={autoGenSettings.paperSize} onValueChange={(value) => setAutoGenSettings(prev => ({ ...prev, paperSize: value }))}>
+                    <Select
+                      value={autoGenSettings.paperSize}
+                      onValueChange={(value) =>
+                        setAutoGenSettings((prev) => ({
+                          ...prev,
+                          paperSize: value,
+                        }))
+                      }
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -1070,7 +1219,15 @@ export function TechnicalDrawings() {
 
                   <div>
                     <Label>Detail Level</Label>
-                    <Select value={autoGenSettings.detailLevel} onValueChange={(value) => setAutoGenSettings(prev => ({ ...prev, detailLevel: value }))}>
+                    <Select
+                      value={autoGenSettings.detailLevel}
+                      onValueChange={(value) =>
+                        setAutoGenSettings((prev) => ({
+                          ...prev,
+                          detailLevel: value,
+                        }))
+                      }
+                    >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
@@ -1078,7 +1235,9 @@ export function TechnicalDrawings() {
                         <SelectItem value="basic">Basic</SelectItem>
                         <SelectItem value="medium">Medium</SelectItem>
                         <SelectItem value="detailed">Detailed</SelectItem>
-                        <SelectItem value="comprehensive">Comprehensive</SelectItem>
+                        <SelectItem value="comprehensive">
+                          Comprehensive
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1112,7 +1271,9 @@ export function TechnicalDrawings() {
                         }`}
                         onClick={() => setSelectedDrawing(drawing)}
                       >
-                        <h4 className="font-semibold text-sm">{drawing.title}</h4>
+                        <h4 className="font-semibold text-sm">
+                          {drawing.title}
+                        </h4>
                         <p className="text-xs text-gray-600 mb-2">
                           {new Date(drawing.timestamp).toLocaleDateString()}
                         </p>
@@ -1126,12 +1287,16 @@ export function TechnicalDrawings() {
                         </div>
                       </div>
                     ))}
-                    
+
                     {generatedDrawings.length === 0 && (
                       <div className="text-center py-8 text-gray-500">
                         <DocumentTextIcon className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                        <h3 className="text-lg font-semibold mb-2">No drawings generated</h3>
-                        <p className="text-sm">Use the Auto-Generation tab to create drawings</p>
+                        <h3 className="text-lg font-semibold mb-2">
+                          No drawings generated
+                        </h3>
+                        <p className="text-sm">
+                          Use the Auto-Generation tab to create drawings
+                        </p>
                       </div>
                     )}
                   </div>
@@ -1149,7 +1314,11 @@ export function TechnicalDrawings() {
                   </div>
                   {selectedDrawing && (
                     <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => exportDrawingAsSVG(selectedDrawing)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => exportDrawingAsSVG(selectedDrawing)}
+                      >
                         <ArrowDownTrayIcon className="w-3 h-3 mr-1" />
                         SVG
                       </Button>
@@ -1171,15 +1340,22 @@ export function TechnicalDrawings() {
                     {/* Drawing Info */}
                     <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                       <div>
-                        <h3 className="font-semibold">{selectedDrawing.title}</h3>
+                        <h3 className="font-semibold">
+                          {selectedDrawing.title}
+                        </h3>
                         <p className="text-sm text-gray-600">
-                          Scale: {selectedDrawing.scale} • Type: {selectedDrawing.type} • 
-                          Generated: {new Date(selectedDrawing.timestamp).toLocaleString()}
+                          Scale: {selectedDrawing.scale} • Type:{" "}
+                          {selectedDrawing.type} • Generated:{" "}
+                          {new Date(selectedDrawing.timestamp).toLocaleString()}
                         </p>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm text-gray-600">Elements: {selectedDrawing.elements.length}</div>
-                        <div className="text-sm text-gray-600">Annotations: {selectedDrawing.annotations.length}</div>
+                        <div className="text-sm text-gray-600">
+                          Elements: {selectedDrawing.elements.length}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          Annotations: {selectedDrawing.annotations.length}
+                        </div>
                       </div>
                     </div>
 
@@ -1189,11 +1365,11 @@ export function TechnicalDrawings() {
                         {/* Render elements */}
                         {selectedDrawing.elements.map((element) => {
                           const { x, y, width, height } = element.geometry;
-                          
+
                           switch (element.type) {
-                            case 'structure':
-                            case 'equipment':
-                            case 'duct':
+                            case "structure":
+                            case "equipment":
+                            case "duct":
                               return (
                                 <rect
                                   key={element.id}
@@ -1206,19 +1382,19 @@ export function TechnicalDrawings() {
                                   strokeWidth={element.style.strokeWidth}
                                 />
                               );
-                            case 'symbol':
+                            case "symbol":
                               return (
                                 <circle
                                   key={element.id}
-                                  cx={x + width/2}
-                                  cy={y + height/2}
-                                  r={Math.min(width, height)/2}
+                                  cx={x + width / 2}
+                                  cy={y + height / 2}
+                                  r={Math.min(width, height) / 2}
                                   stroke={element.style.strokeColor}
                                   fill={element.style.fillColor}
                                   strokeWidth={element.style.strokeWidth}
                                 />
                               );
-                            case 'cable':
+                            case "cable":
                               return (
                                 <line
                                   key={element.id}
@@ -1253,7 +1429,7 @@ export function TechnicalDrawings() {
                           const [p1, p2] = dimension.points;
                           const midX = (p1.x + p2.x) / 2;
                           const midY = (p1.y + p2.y) / 2;
-                          
+
                           return (
                             <g key={dimension.id}>
                               <line
@@ -1271,7 +1447,8 @@ export function TechnicalDrawings() {
                                 fill={dimension.style.color}
                                 textAnchor="middle"
                               >
-                                {dimension.value}{dimension.unit}
+                                {dimension.value}
+                                {dimension.unit}
                               </text>
                             </g>
                           );
@@ -1283,13 +1460,19 @@ export function TechnicalDrawings() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <Card>
                         <CardHeader>
-                          <CardTitle className="text-sm">Data Sources</CardTitle>
+                          <CardTitle className="text-sm">
+                            Data Sources
+                          </CardTitle>
                         </CardHeader>
                         <CardContent>
                           <div className="space-y-1">
                             {selectedDrawing.generatedFrom.map((source) => (
-                              <Badge key={source} variant="outline" className="text-xs">
-                                {source.replace(/-/g, ' ')}
+                              <Badge
+                                key={source}
+                                variant="outline"
+                                className="text-xs"
+                              >
+                                {source.replace(/-/g, " ")}
                               </Badge>
                             ))}
                           </div>
@@ -1327,8 +1510,13 @@ export function TechnicalDrawings() {
                   <div className="h-96 flex items-center justify-center text-gray-500">
                     <div className="text-center">
                       <DocumentTextIcon className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-                      <h3 className="text-lg font-semibold mb-2">Select a drawing to view</h3>
-                      <p>Choose from the generated drawings list or create new ones</p>
+                      <h3 className="text-lg font-semibold mb-2">
+                        Select a drawing to view
+                      </h3>
+                      <p>
+                        Choose from the generated drawings list or create new
+                        ones
+                      </p>
                     </div>
                   </div>
                 )}
@@ -1341,18 +1529,25 @@ export function TechnicalDrawings() {
         <TabsContent value="templates" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {drawingTemplates.map((template) => (
-              <Card key={template.id} className="hover:shadow-lg transition-shadow">
+              <Card
+                key={template.id}
+                className="hover:shadow-lg transition-shadow"
+              >
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <span>{template.name}</span>
-                    <Badge variant={template.autoGenerate ? "default" : "outline"}>
+                    <Badge
+                      variant={template.autoGenerate ? "default" : "outline"}
+                    >
                       {template.type}
                     </Badge>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <p className="text-sm text-gray-600">{template.description}</p>
-                  
+                  <p className="text-sm text-gray-600">
+                    {template.description}
+                  </p>
+
                   <div className="space-y-2">
                     <Label className="text-xs">Applicable For:</Label>
                     <div className="flex flex-wrap gap-1">
@@ -1400,7 +1595,15 @@ export function TechnicalDrawings() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label>Default Scale</Label>
-                      <Select value={autoGenSettings.scale} onValueChange={(value) => setAutoGenSettings(prev => ({ ...prev, scale: value }))}>
+                      <Select
+                        value={autoGenSettings.scale}
+                        onValueChange={(value) =>
+                          setAutoGenSettings((prev) => ({
+                            ...prev,
+                            scale: value,
+                          }))
+                        }
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -1414,7 +1617,15 @@ export function TechnicalDrawings() {
                     </div>
                     <div>
                       <Label>Paper Size</Label>
-                      <Select value={autoGenSettings.paperSize} onValueChange={(value) => setAutoGenSettings(prev => ({ ...prev, paperSize: value }))}>
+                      <Select
+                        value={autoGenSettings.paperSize}
+                        onValueChange={(value) =>
+                          setAutoGenSettings((prev) => ({
+                            ...prev,
+                            paperSize: value,
+                          }))
+                        }
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -1436,16 +1647,37 @@ export function TechnicalDrawings() {
                   <h4 className="font-medium">Export Settings</h4>
                   <div className="space-y-2">
                     <div className="flex items-center space-x-2">
-                      <input type="checkbox" id="includeTitle" defaultChecked className="rounded" />
-                      <Label htmlFor="includeTitle" className="text-sm">Include title block</Label>
+                      <input
+                        type="checkbox"
+                        id="includeTitle"
+                        defaultChecked
+                        className="rounded"
+                      />
+                      <Label htmlFor="includeTitle" className="text-sm">
+                        Include title block
+                      </Label>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <input type="checkbox" id="includeLegend" defaultChecked className="rounded" />
-                      <Label htmlFor="includeLegend" className="text-sm">Include legend</Label>
+                      <input
+                        type="checkbox"
+                        id="includeLegend"
+                        defaultChecked
+                        className="rounded"
+                      />
+                      <Label htmlFor="includeLegend" className="text-sm">
+                        Include legend
+                      </Label>
                     </div>
                     <div className="flex items-center space-x-2">
-                      <input type="checkbox" id="includeScale" defaultChecked className="rounded" />
-                      <Label htmlFor="includeScale" className="text-sm">Include scale information</Label>
+                      <input
+                        type="checkbox"
+                        id="includeScale"
+                        defaultChecked
+                        className="rounded"
+                      />
+                      <Label htmlFor="includeScale" className="text-sm">
+                        Include scale information
+                      </Label>
                     </div>
                   </div>
                 </div>
@@ -1460,8 +1692,8 @@ export function TechnicalDrawings() {
                 <Alert>
                   <InformationCircleIcon className="h-4 w-4" />
                   <AlertDescription>
-                    Drawing generation automatically integrates with HVAC system data, 
-                    building dimensions, and equipment selections.
+                    Drawing generation automatically integrates with HVAC system
+                    data, building dimensions, and equipment selections.
                   </AlertDescription>
                 </Alert>
 
@@ -1470,25 +1702,49 @@ export function TechnicalDrawings() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm">Building Dimensions</span>
-                      <Badge variant={state.buildingDimensions?.length ? "default" : "outline"}>
-                        {state.buildingDimensions?.length ? "Available" : "Missing"}
+                      <Badge
+                        variant={
+                          state.buildingDimensions?.length
+                            ? "default"
+                            : "outline"
+                        }
+                      >
+                        {state.buildingDimensions?.length
+                          ? "Available"
+                          : "Missing"}
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm">HVAC Equipment</span>
-                      <Badge variant={state.selectedEquipment.length > 0 ? "default" : "outline"}>
+                      <Badge
+                        variant={
+                          state.selectedEquipment.length > 0
+                            ? "default"
+                            : "outline"
+                        }
+                      >
                         {state.selectedEquipment.length} items
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm">Duct Systems</span>
-                      <Badge variant={(state.supplyDuct || state.returnDuct) ? "default" : "outline"}>
-                        {(state.supplyDuct ? 1 : 0) + (state.returnDuct ? 1 : 0)} systems
+                      <Badge
+                        variant={
+                          state.supplyDuct || state.returnDuct
+                            ? "default"
+                            : "outline"
+                        }
+                      >
+                        {(state.supplyDuct ? 1 : 0) +
+                          (state.returnDuct ? 1 : 0)}{" "}
+                        systems
                       </Badge>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm">Project Data</span>
-                      <Badge variant={state.projectData.name ? "default" : "outline"}>
+                      <Badge
+                        variant={state.projectData.name ? "default" : "outline"}
+                      >
                         {state.projectData.name ? "Configured" : "Incomplete"}
                       </Badge>
                     </div>
@@ -1517,7 +1773,7 @@ export function TechnicalDrawings() {
             </span>
           </div>
           <div className="w-full bg-slate-200 rounded-full h-2">
-            <div 
+            <div
               className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-500"
               style={{ width: `${systemOverview.dataIntegrity}%` }}
             ></div>

@@ -316,11 +316,12 @@ export function DamperCoil() {
   const [operatingHours, setOperatingHours] = useState<string>("16");
 
   // Get airflow from HVAC context - prioritize airflow calculation results
-  const totalAirflow = state.currentDesign?.airflow?.totalAirflow || 
-                      state.currentDesign?.airflow?.supplyAirflow ||
-                      state.currentDesign?.design?.coolingCapacity ? 
-                      parseFloat(state.currentDesign.design.coolingCapacity) * 300 : // Estimate based on cooling capacity
-                      12000; // Default fallback
+  const totalAirflow =
+    state.currentDesign?.airflow?.totalAirflow ||
+    state.currentDesign?.airflow?.supplyAirflow ||
+    state.currentDesign?.design?.coolingCapacity
+      ? parseFloat(state.currentDesign.design.coolingCapacity) * 300 // Estimate based on cooling capacity
+      : 12000; // Default fallback
 
   // Damper calculations
   const damperCalculations = useMemo(() => {
@@ -404,7 +405,7 @@ export function DamperCoil() {
     if (hasFins) {
       heatTransferCoeff *= 1.8; // Finned tubes improve heat transfer
     }
-    
+
     // Adjust for velocity and tube arrangement
     const velocityFactor = Math.pow(faceVelocity / 2.5, 0.6);
     heatTransferCoeff *= velocityFactor;
@@ -417,38 +418,45 @@ export function DamperCoil() {
     if (selectedCoilType === "heating") {
       const tempDifference = targetTempOutValue - airTempInValue;
       heatTransferRate = massFlowRate * airSpecificHeat * tempDifference;
-      
+
       // Calculate LMTD for heating
       const deltaT1 = fluidTempInValue - airTempInValue;
       const deltaT2 = fluidTempInValue - targetTempOutValue;
-      LMTD = deltaT1 > deltaT2 ? 
-        (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2) : 
-        deltaT2;
-      
+      LMTD =
+        deltaT1 > deltaT2
+          ? (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2)
+          : deltaT2;
+
       // Required heat transfer area (check against available)
-      const requiredArea = heatTransferRate * 1000 / (heatTransferCoeff * LMTD);
-      
+      const requiredArea =
+        (heatTransferRate * 1000) / (heatTransferCoeff * LMTD);
+
       // Fluid flow calculation with improved accuracy
       const fluidSpecificHeat = 4.18; // kJ/kg·K for water
-      const fluidTempOut = fluidTempInValue - (heatTransferRate / (fluidFlowRequired * fluidSpecificHeat || 1));
-      fluidFlowRequired = heatTransferRate / (fluidSpecificHeat * (fluidTempInValue - fluidTempOut || 10)); // L/s
-      
+      const fluidTempOut =
+        fluidTempInValue -
+        heatTransferRate / (fluidFlowRequired * fluidSpecificHeat || 1);
+      fluidFlowRequired =
+        heatTransferRate /
+        (fluidSpecificHeat * (fluidTempInValue - fluidTempOut || 10)); // L/s
+
       effectiveness = tempDifference / (fluidTempInValue - airTempInValue);
     } else if (selectedCoilType === "cooling") {
       const tempDifference = airTempInValue - targetTempOutValue;
       heatTransferRate = massFlowRate * airSpecificHeat * tempDifference;
-      
+
       // Calculate LMTD for cooling
       const deltaT1 = airTempInValue - fluidTempInValue;
       const deltaT2 = targetTempOutValue - fluidTempInValue;
-      LMTD = deltaT1 > deltaT2 ? 
-        (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2) : 
-        deltaT1;
-      
+      LMTD =
+        deltaT1 > deltaT2
+          ? (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2)
+          : deltaT1;
+
       // Fluid flow calculation
       const fluidSpecificHeat = 4.18; // kJ/kg·K for water
       fluidFlowRequired = heatTransferRate / (fluidSpecificHeat * LMTD); // L/s
-      
+
       effectiveness = tempDifference / (airTempInValue - fluidTempInValue);
     }
 
@@ -456,10 +464,13 @@ export function DamperCoil() {
     const baseAirPressureDrop = rows * 15; // Pa per row base
     const velocityPressureDrop = 0.5 * airDensity * Math.pow(faceVelocity, 2);
     const airPressureDrop = baseAirPressureDrop + velocityPressureDrop;
-    
+
     // Fluid pressure drop through tubes
-    const fluidVelocity = (fluidFlowRequired / 1000) / (Math.PI * Math.pow(tubeDiam/2, 2) * totalTubes); // m/s
-    const fluidPressureDrop = 
+    const fluidVelocity =
+      fluidFlowRequired /
+      1000 /
+      (Math.PI * Math.pow(tubeDiam / 2, 2) * totalTubes); // m/s
+    const fluidPressureDrop =
       (0.02 * tubeLength * Math.pow(fluidVelocity, 2) * 1000) / (2 * tubeDiam); // Pa
 
     // Coil performance factors
@@ -468,7 +479,8 @@ export function DamperCoil() {
 
     // Energy consumption
     const pumpPower = (fluidFlowRequired * fluidPressureDrop) / (36000 * 0.75); // kW (75% pump efficiency)
-    const fanPowerIncrease = (airPressureDrop * totalAirflow) / (3600 * 1000 * 0.75); // kW
+    const fanPowerIncrease =
+      (airPressureDrop * totalAirflow) / (3600 * 1000 * 0.75); // kW
 
     return {
       faceArea: Math.round(faceArea * 100) / 100,
@@ -589,8 +601,7 @@ export function DamperCoil() {
     if (!coilHasFins && parseInt(coilRows) > 2) {
       recommendations.push({
         type: "info",
-        message:
-          "Consider adding fins for improved heat transfer with 3+ rows",
+        message: "Consider adding fins for improved heat transfer with 3+ rows",
       });
     }
 
@@ -633,7 +644,7 @@ export function DamperCoil() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">
-                {Math.round(totalAirflow/1000)}k
+                {Math.round(totalAirflow / 1000)}k
               </div>
               <div className="text-sm text-green-200">m³/h Airflow</div>
             </div>
@@ -698,7 +709,9 @@ export function DamperCoil() {
             </div>
 
             <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-              <h5 className="font-semibold text-blue-800 mb-3">Default Configuration</h5>
+              <h5 className="font-semibold text-blue-800 mb-3">
+                Default Configuration
+              </h5>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <FormField
                   label="Number of Rows (1-3)"
@@ -720,7 +733,10 @@ export function DamperCoil() {
                     onChange={(e) => setCoilHasFins(e.target.checked)}
                     className="w-4 h-4 text-emerald-600 border-gray-300 rounded focus:ring-emerald-500"
                   />
-                  <label htmlFor="hasFins" className="text-sm font-medium text-gray-700">
+                  <label
+                    htmlFor="hasFins"
+                    className="text-sm font-medium text-gray-700"
+                  >
                     Has Fins
                   </label>
                 </div>
@@ -1041,10 +1057,15 @@ export function DamperCoil() {
                   {rec.type === "success" ? (
                     <CheckCircleIcon className="w-5 h-5 text-green-600 mt-0.5" />
                   ) : (
-                    <ExclamationTriangleIcon className={`w-5 h-5 mt-0.5 ${
-                      rec.type === "warning" ? "text-yellow-600" : 
-                      rec.type === "info" ? "text-blue-600" : "text-red-600"
-                    }`} />
+                    <ExclamationTriangleIcon
+                      className={`w-5 h-5 mt-0.5 ${
+                        rec.type === "warning"
+                          ? "text-yellow-600"
+                          : rec.type === "info"
+                            ? "text-blue-600"
+                            : "text-red-600"
+                      }`}
+                    />
                   )}
                   <p className="text-sm">{rec.message}</p>
                 </div>
@@ -1070,7 +1091,9 @@ export function DamperCoil() {
                 </ul>
               </div>
               <div>
-                <h5 className="font-semibold mb-2">Heat Transfer Optimization:</h5>
+                <h5 className="font-semibold mb-2">
+                  Heat Transfer Optimization:
+                </h5>
                 <ul className="space-y-1 list-disc list-inside">
                   <li>Higher rows increase capacity but also pressure drop</li>
                   <li>Tube spacing affects heat transfer area</li>
