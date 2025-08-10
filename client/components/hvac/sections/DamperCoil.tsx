@@ -27,7 +27,7 @@ import {
   Squares2X2Icon,
   ArrowsRightLeftIcon,
   CalculatorIcon,
-  ThermometerIcon,
+  BeakerIcon as ThermometerIcon,
   CubeIcon,
 } from "@heroicons/react/24/outline";
 
