@@ -31,6 +31,7 @@ import { HVAC3DVisualization } from "./sections/HVAC3DVisualization";
 import { AIEnergyOptimization } from "./sections/AIEnergyOptimization";
 import { EnhancedMRCreator } from "./sections/EnhancedMRCreator";
 import { WeatherIntegration } from "./sections/WeatherIntegration";
+import { Enhanced3DVisualization } from "./sections/Enhanced3DVisualization";
 
 export function MainContent() {
   const { state } = useHVAC();
