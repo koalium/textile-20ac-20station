@@ -183,6 +183,12 @@ const menuItems: MenuItem[] = [
         label: "3D View",
         color: "from-purple-500 to-blue-500",
       },
+      {
+        id: "enhanced-3d-visualization",
+        icon: CubeTransparentIcon,
+        label: "Enhanced 3D View",
+        color: "from-blue-500 to-purple-500",
+      },
     ],
   },
   // Cost Estimation (Parent Section)
