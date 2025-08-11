@@ -93,8 +93,6 @@ export function MainContent() {
         return <HVACView3D />;
       case "3d-visualization":
         return <HVAC3DVisualization />;
-      case "enhanced-3d-visualization":
-        return <Enhanced3DVisualization />;
       case "ai-energy-optimization":
         return <AIEnergyOptimization />;
       case "weather-integration":
