@@ -1,20 +1,59 @@
-import React, { useRef, useEffect, useState, useCallback, Suspense, useMemo } from "react";
+import React, {
+  useRef,
+  useEffect,
+  useState,
+  useCallback,
+  Suspense,
+  useMemo,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Grid, Edges, Text, Box, Cylinder, Sphere, Html } from "@react-three/drei";
+import {
+  OrbitControls,
+  Grid,
+  Edges,
+  Text,
+  Box,
+  Cylinder,
+  Sphere,
+  Html,
+} from "@react-three/drei";
 import * as THREE from "three";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Play, Pause, RotateCcw, Settings, Eye, EyeOff, 
-  Maximize, Minimize, Download, Share2, Camera,
-  Wind, Thermometer, Droplets, Gauge, Activity,
-  Volume2, VolumeX, Info, X, Layers
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  Settings,
+  Eye,
+  EyeOff,
+  Maximize,
+  Minimize,
+  Download,
+  Share2,
+  Camera,
+  Wind,
+  Thermometer,
+  Droplets,
+  Gauge,
+  Activity,
+  Volume2,
+  VolumeX,
+  Info,
+  X,
+  Layers,
 } from "lucide-react";
 import { useHVAC } from "@/context/HVACContext";
 import { cn } from "@/lib/utils";
@@ -41,7 +80,15 @@ interface HVACSystemProps {
 }
 
 // Fan Component with Animation
-function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id, onComponentSelect }: any) {
+function AnimatedFan({
+  position,
+  rotation,
+  scale,
+  speed,
+  isSupply = true,
+  id,
+  onComponentSelect,
+}: any) {
   const fanRef = useRef<THREE.Group>(null);
   const bladeRef = useRef<THREE.Group>(null);
 
@@ -64,17 +111,17 @@ function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id, on
         <meshPhongMaterial color={isSupply ? "#4169E1" : "#FF4500"} />
         <Edges color="#333" />
       </Cylinder>
-      
+
       {/* Fan Blades */}
       <group ref={bladeRef}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <Box 
-            key={i} 
-            args={[0.05, 0.6, 0.02]} 
+          <Box
+            key={i}
+            args={[0.05, 0.6, 0.02]}
             position={[
               Math.cos((i * Math.PI * 2) / 6) * 0.4,
               Math.sin((i * Math.PI * 2) / 6) * 0.4,
-              0.1
+              0.1,
             ]}
             rotation={[0, 0, (i * Math.PI * 2) / 6]}
           >
@@ -82,7 +129,7 @@ function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id, on
           </Box>
         ))}
       </group>
-      
+
       {/* Motor Hub */}
       <Cylinder args={[0.15, 0.15, 0.3, 16]} position={[0, 0, -0.1]}>
         <meshPhongMaterial color="#888" />
@@ -94,7 +141,7 @@ function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id, on
 // Rotary Filter Component
 function RotaryFilter({ position, rotation, scale, speed, id }: any) {
   const filterRef = useRef<THREE.Group>(null);
-  
+
   useFrame((state, delta) => {
     if (filterRef.current) {
       filterRef.current.rotation.z += (speed / 60) * Math.PI * 2 * delta * 0.5;
@@ -102,15 +149,23 @@ function RotaryFilter({ position, rotation, scale, speed, id }: any) {
   });
 
   return (
-    <group ref={filterRef} position={position} rotation={rotation} scale={scale}>
+    <group
+      ref={filterRef}
+      position={position}
+      rotation={rotation}
+      scale={scale}
+    >
       {/* Filter Cylinder */}
       <Cylinder args={[1.25, 1.25, 5.1, 32]} rotation={[Math.PI / 2, 0, 0]}>
         <meshPhongMaterial color="#55FF66" transparent opacity={0.7} />
         <Edges color="#333" />
       </Cylinder>
-      
+
       {/* Filter Frame */}
-      <Cylinder args={[1.3, 1.3, 5.1, 32, 1, true]} rotation={[Math.PI / 2, 0, 0]}>
+      <Cylinder
+        args={[1.3, 1.3, 5.1, 32, 1, true]}
+        rotation={[Math.PI / 2, 0, 0]}
+      >
         <meshBasicMaterial color="#333" wireframe />
       </Cylinder>
     </group>
@@ -122,19 +177,24 @@ function Damper({ position, rotation, scale, open, id }: any) {
   const damperRef = useRef<THREE.Group>(null);
 
   return (
-    <group ref={damperRef} position={position} rotation={rotation} scale={scale}>
+    <group
+      ref={damperRef}
+      position={position}
+      rotation={rotation}
+      scale={scale}
+    >
       {/* Damper Frame */}
       <Box args={[1.52, 3.04, 0.3]}>
         <meshPhongMaterial color="#444" transparent opacity={0.3} />
         <Edges color="#333" />
       </Box>
-      
+
       {/* Damper Blades */}
       {Array.from({ length: 10 }).map((_, i) => (
-        <Box 
+        <Box
           key={i}
           args={[1.4, 0.25, 0.05]}
-          position={[0, -1.4 + (i * 0.28), 0]}
+          position={[0, -1.4 + i * 0.28, 0]}
           rotation={[open ? Math.PI / 3 : 0, 0, 0]}
         >
           <meshPhongMaterial color="#233223" />
@@ -153,39 +213,75 @@ function Building({ dimensions, wallOpacity }: any) {
       {/* Main Room */}
       <group>
         {/* Walls */}
-        <Box args={[0.4, height, length]} position={[-width/2 + 0.2, height/2, 0]}>
-          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+        <Box
+          args={[0.4, height, length]}
+          position={[-width / 2 + 0.2, height / 2, 0]}
+        >
+          <meshPhongMaterial
+            color="#AAA"
+            transparent
+            opacity={wallOpacity}
+            side={THREE.DoubleSide}
+          />
           <Edges color="#333" />
         </Box>
-        <Box args={[0.4, height, length]} position={[width/2 - 0.2, height/2, 0]}>
-          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+        <Box
+          args={[0.4, height, length]}
+          position={[width / 2 - 0.2, height / 2, 0]}
+        >
+          <meshPhongMaterial
+            color="#AAA"
+            transparent
+            opacity={wallOpacity}
+            side={THREE.DoubleSide}
+          />
           <Edges color="#333" />
         </Box>
-        <Box args={[width, height, 0.4]} position={[0, height/2, -length/2 + 0.2]}>
-          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+        <Box
+          args={[width, height, 0.4]}
+          position={[0, height / 2, -length / 2 + 0.2]}
+        >
+          <meshPhongMaterial
+            color="#AAA"
+            transparent
+            opacity={wallOpacity}
+            side={THREE.DoubleSide}
+          />
           <Edges color="#333" />
         </Box>
-        <Box args={[width, height, 0.4]} position={[0, height/2, length/2 - 0.2]}>
-          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+        <Box
+          args={[width, height, 0.4]}
+          position={[0, height / 2, length / 2 - 0.2]}
+        >
+          <meshPhongMaterial
+            color="#AAA"
+            transparent
+            opacity={wallOpacity}
+            side={THREE.DoubleSide}
+          />
           <Edges color="#333" />
         </Box>
-        
+
         {/* Floor */}
         <Box args={[width, 0.2, length]} position={[0, 0.1, 0]}>
           <meshPhongMaterial color="#555" />
         </Box>
-        
+
         {/* Ceiling */}
         <Box args={[width, 0.3, length]} position={[0, height - 0.15, 0]}>
           <meshPhongMaterial color="#DDD" transparent opacity={wallOpacity} />
           <Edges color="#333" />
         </Box>
       </group>
-      
+
       {/* Tower */}
       <group position={[0, height, 0]}>
         <Box args={[6, 5, 4]} position={[0, 2.5, 0]}>
-          <meshPhongMaterial color="#ADD8E6" transparent opacity={wallOpacity} />
+          <meshPhongMaterial
+            color="#ADD8E6"
+            transparent
+            opacity={wallOpacity}
+          />
           <Edges color="#333" />
         </Box>
       </group>
@@ -197,7 +293,7 @@ function Building({ dimensions, wallOpacity }: any) {
 function FogSystem({ active, intensity, position }: any) {
   const fogRef = useRef<THREE.Points>(null);
   const particleCount = 200;
-  
+
   const particles = React.useMemo(() => {
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
@@ -211,7 +307,8 @@ function FogSystem({ active, intensity, position }: any) {
   useFrame((state) => {
     if (fogRef.current && active) {
       const time = state.clock.getElapsedTime();
-      fogRef.current.material.opacity = (Math.sin(time * 2) * 0.3 + 0.7) * intensity;
+      fogRef.current.material.opacity =
+        (Math.sin(time * 2) * 0.3 + 0.7) * intensity;
     }
   });
 
@@ -227,12 +324,7 @@ function FogSystem({ active, intensity, position }: any) {
           itemSize={3}
         />
       </bufferGeometry>
-      <pointsMaterial
-        color="#AAF"
-        size={0.1}
-        transparent
-        opacity={intensity}
-      />
+      <pointsMaterial color="#AAF" size={0.1} transparent opacity={intensity} />
     </points>
   );
 }
@@ -244,37 +336,38 @@ function AirFlow({ active, speed }: any) {
     const count = 100;
     const positions = new Float32Array(count * 3);
     const velocities = new Float32Array(count * 3);
-    
+
     for (let i = 0; i < count; i++) {
       positions[i * 3] = -12;
       positions[i * 3 + 1] = 2 + Math.random() * 2;
       positions[i * 3 + 2] = -1 + Math.random() * 2;
-      
+
       velocities[i * 3] = 0.1 * speed;
       velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.02;
       velocities[i * 3 + 2] = 0;
     }
-    
+
     return { positions, velocities };
   });
 
   useFrame(() => {
     if (!active || !particlesRef.current) return;
-    
-    const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
-    
+
+    const positions = particlesRef.current.geometry.attributes.position
+      .array as Float32Array;
+
     for (let i = 0; i < positions.length; i += 3) {
       positions[i] += particles.velocities[i];
       positions[i + 1] += particles.velocities[i + 1];
       positions[i + 2] += particles.velocities[i + 2];
-      
+
       if (positions[i] > 12) {
         positions[i] = -12;
         positions[i + 1] = 2 + Math.random() * 2;
         positions[i + 2] = -1 + Math.random() * 2;
       }
     }
-    
+
     particlesRef.current.geometry.attributes.position.needsUpdate = true;
   });
 
@@ -296,23 +389,31 @@ function AirFlow({ active, speed }: any) {
 }
 
 // Main HVAC System Component
-function HVACSystem({ 
-  fanSpeed, filterSpeed, wallOpacity, showFog, fogIntensity, 
-  damperStates, showAirflow, wireframe, selectedComponent, onComponentSelect 
+function HVACSystem({
+  fanSpeed,
+  filterSpeed,
+  wallOpacity,
+  showFog,
+  fogIntensity,
+  damperStates,
+  showAirflow,
+  wireframe,
+  selectedComponent,
+  onComponentSelect,
 }: HVACSystemProps) {
   return (
     <group>
       {/* Building Structure */}
-      <Building 
+      <Building
         dimensions={{ length: 25, width: 8, height: 5 }}
         wallOpacity={wallOpacity}
       />
-      
+
       {/* Supply Fans */}
       <AnimatedFan
         id="supply-fan-1"
         position={[-3.5, 3.5, -11]}
-        rotation={[0, Math.PI/2, 0]}
+        rotation={[0, Math.PI / 2, 0]}
         scale={[1, 1, 1]}
         speed={fanSpeed}
         isSupply={true}
@@ -321,13 +422,13 @@ function HVACSystem({
       <AnimatedFan
         id="supply-fan-2"
         position={[-3.5, 3.5, -9]}
-        rotation={[0, Math.PI/2, 0]}
+        rotation={[0, Math.PI / 2, 0]}
         scale={[1, 1, 1]}
         speed={fanSpeed}
         isSupply={true}
         onComponentSelect={onComponentSelect}
       />
-      
+
       {/* Return Fans */}
       <AnimatedFan
         id="return-fan-1"
@@ -347,7 +448,7 @@ function HVACSystem({
         isSupply={false}
         onComponentSelect={onComponentSelect}
       />
-      
+
       {/* Rotary Filters */}
       <RotaryFilter
         id="filter-1"
@@ -363,7 +464,7 @@ function HVACSystem({
         scale={[1, 1, 1]}
         speed={filterSpeed}
       />
-      
+
       {/* Dampers */}
       <Damper
         id="fresh-damper-1"
@@ -407,44 +508,64 @@ function HVACSystem({
         scale={[1, 1, 1]}
         open={damperStates.return2}
       />
-      
+
       {/* Supply Ducts */}
-      <Box args={[2.5, 1.8, 1.8]} position={[-4.95, 3.5, -11]} rotation={[0, Math.PI/2, 0]}>
+      <Box
+        args={[2.5, 1.8, 1.8]}
+        position={[-4.95, 3.5, -11]}
+        rotation={[0, Math.PI / 2, 0]}
+      >
         <meshPhongMaterial color="#4169E1" />
         <Edges color="#333" />
       </Box>
-      <Box args={[2.5, 1.8, 1.8]} position={[-4.95, 3.5, -9]} rotation={[0, Math.PI/2, 0]}>
+      <Box
+        args={[2.5, 1.8, 1.8]}
+        position={[-4.95, 3.5, -9]}
+        rotation={[0, Math.PI / 2, 0]}
+      >
         <meshPhongMaterial color="#4169E1" />
         <Edges color="#333" />
       </Box>
-      
+
       {/* Return Grilles */}
-      <Box args={[1.52, 0.1, 3]} position={[0, 3.3, 0.3]} rotation={[Math.PI, 0, 0]}>
+      <Box
+        args={[1.52, 0.1, 3]}
+        position={[0, 3.3, 0.3]}
+        rotation={[Math.PI, 0, 0]}
+      >
         <meshPhongMaterial color="#333" />
         <Edges color="#666" />
       </Box>
-      <Box args={[1.52, 0.1, 3]} position={[0, 1.5, 0.3]} rotation={[Math.PI, 0, 0]}>
+      <Box
+        args={[1.52, 0.1, 3]}
+        position={[0, 1.5, 0.3]}
+        rotation={[Math.PI, 0, 0]}
+      >
         <meshPhongMaterial color="#333" />
         <Edges color="#666" />
       </Box>
-      
+
       {/* Fogging System */}
-      <FogSystem 
-        active={showFog} 
-        intensity={fogIntensity} 
-        position={[-1, 0.55, -1]} 
+      <FogSystem
+        active={showFog}
+        intensity={fogIntensity}
+        position={[-1, 0.55, -1]}
       />
-      <FogSystem 
-        active={showFog} 
-        intensity={fogIntensity} 
-        position={[1, 0.55, -1]} 
+      <FogSystem
+        active={showFog}
+        intensity={fogIntensity}
+        position={[1, 0.55, -1]}
       />
-      
+
       {/* Air Flow Visualization */}
       <AirFlow active={showAirflow} speed={1.0} />
-      
+
       {/* Eliminator Section */}
-      <Box args={[3.8, 4.5, 0.4]} position={[0, 1.5, -7]} rotation={[0, 0, Math.PI/2]}>
+      <Box
+        args={[3.8, 4.5, 0.4]}
+        position={[0, 1.5, -7]}
+        rotation={[0, 0, Math.PI / 2]}
+      >
         <meshPhongMaterial color="#333" transparent opacity={0.5} />
         <Edges color="#333" />
       </Box>
@@ -455,26 +576,26 @@ function HVACSystem({
 // Camera Controls Component
 function CameraController({ angle }: { angle: string }) {
   const { camera, gl } = useThree();
-  
+
   useEffect(() => {
-    switch(angle) {
-      case 'top':
+    switch (angle) {
+      case "top":
         camera.position.set(0, 25, 0.1);
         camera.lookAt(0, 0, 0);
         break;
-      case 'front':
+      case "front":
         camera.position.set(0, 10, 30);
         camera.lookAt(0, 5, 5);
         break;
-      case 'side':
+      case "side":
         camera.position.set(25, 12, 0);
         camera.lookAt(0, 5, 0);
         break;
-      case 'supply-side':
+      case "supply-side":
         camera.position.set(0, 15, -25);
         camera.lookAt(0, 5, -5);
         break;
-      case 'return-side':
+      case "return-side":
         camera.position.set(0, 15, 25);
         camera.lookAt(0, 5, 5);
         break;
@@ -495,7 +616,9 @@ function Loader() {
       <div className="flex flex-col items-center justify-center p-8">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mb-4"></div>
         <p className="text-gray-600 font-medium">Loading 3D Scene...</p>
-        <p className="text-sm text-gray-500 mt-2">Initializing HVAC components</p>
+        <p className="text-sm text-gray-500 mt-2">
+          Initializing HVAC components
+        </p>
       </div>
     </Html>
   );
@@ -528,7 +651,9 @@ function Scene3DContent({ controls, onComponentSelect }: any) {
           filterSpeed={controls.filterSpeed}
           wallOpacity={controls.wallOpacity}
           showFog={controls.showFogger1 || controls.showFogger2}
-          fogIntensity={(controls.fogger1Intensity + controls.fogger2Intensity) / 200}
+          fogIntensity={
+            (controls.fogger1Intensity + controls.fogger2Intensity) / 200
+          }
           damperStates={controls.damperStates}
           showAirflow={controls.showAirflow}
           wireframe={controls.wireframe}
@@ -548,12 +673,14 @@ function Scene3DContent({ controls, onComponentSelect }: any) {
       </>
     );
   } catch (error) {
-    console.error('3D Scene Error:', error);
+    console.error("3D Scene Error:", error);
     return (
       <Html center>
         <div className="text-center p-4 bg-red-50 rounded-lg border border-red-200">
           <p className="text-red-600 font-medium mb-2">3D Scene Error</p>
-          <p className="text-sm text-red-500">Unable to load 3D visualization</p>
+          <p className="text-sm text-red-500">
+            Unable to load 3D visualization
+          </p>
           <button
             onClick={() => window.location.reload()}
             className="mt-3 px-4 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700"
@@ -570,7 +697,9 @@ function Scene3DContent({ controls, onComponentSelect }: any) {
 export function Enhanced3DVisualization() {
   const { state } = useHVAC();
   const [animationPlaying, setAnimationPlaying] = useState(true);
-  const [selectedComponent, setSelectedComponent] = useState<string | null>(null);
+  const [selectedComponent, setSelectedComponent] = useState<string | null>(
+    null,
+  );
   const [showInfo, setShowInfo] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -581,11 +710,11 @@ export function Enhanced3DVisualization() {
     filterSpeed: 30,
     wallOpacity: 0.7,
     lightIntensity: 0.8,
-    cameraAngle: 'perspective',
+    cameraAngle: "perspective",
     wireframe: false,
     showGrid: true,
     showAxes: false,
-    backgroundMode: 'gradient',
+    backgroundMode: "gradient",
     showAirflow: true,
     airflowSpeed: 1.0,
     showFogger1: true,
@@ -599,7 +728,7 @@ export function Enhanced3DVisualization() {
       exhaust2: true,
       return1: false,
       return2: false,
-    }
+    },
   });
 
   const handleComponentSelect = useCallback((id: string) => {
@@ -618,9 +747,9 @@ export function Enhanced3DVisualization() {
 
   const exportScene = () => {
     // This would capture the canvas and download it
-    const canvas = containerRef.current?.querySelector('canvas');
+    const canvas = containerRef.current?.querySelector("canvas");
     if (canvas) {
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.download = `hvac-3d-enhanced-${Date.now()}.png`;
       link.href = canvas.toDataURL();
       link.click();
@@ -673,7 +802,7 @@ export function Enhanced3DVisualization() {
                     <Select
                       value={controls.cameraAngle}
                       onValueChange={(value) =>
-                        setControls(prev => ({ ...prev, cameraAngle: value }))
+                        setControls((prev) => ({ ...prev, cameraAngle: value }))
                       }
                     >
                       <SelectTrigger>
@@ -691,11 +820,16 @@ export function Enhanced3DVisualization() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Light Intensity: {controls.lightIntensity.toFixed(1)}</Label>
+                    <Label>
+                      Light Intensity: {controls.lightIntensity.toFixed(1)}
+                    </Label>
                     <Slider
                       value={[controls.lightIntensity]}
                       onValueChange={([value]) =>
-                        setControls(prev => ({ ...prev, lightIntensity: value }))
+                        setControls((prev) => ({
+                          ...prev,
+                          lightIntensity: value,
+                        }))
                       }
                       min={0.1}
                       max={2.0}
@@ -704,11 +838,13 @@ export function Enhanced3DVisualization() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Wall Opacity: {(controls.wallOpacity * 100).toFixed(0)}%</Label>
+                    <Label>
+                      Wall Opacity: {(controls.wallOpacity * 100).toFixed(0)}%
+                    </Label>
                     <Slider
                       value={[controls.wallOpacity]}
                       onValueChange={([value]) =>
-                        setControls(prev => ({ ...prev, wallOpacity: value }))
+                        setControls((prev) => ({ ...prev, wallOpacity: value }))
                       }
                       min={0.1}
                       max={1.0}
@@ -722,7 +858,10 @@ export function Enhanced3DVisualization() {
                       id="showGrid"
                       checked={controls.showGrid}
                       onChange={(e) =>
-                        setControls(prev => ({ ...prev, showGrid: e.target.checked }))
+                        setControls((prev) => ({
+                          ...prev,
+                          showGrid: e.target.checked,
+                        }))
                       }
                     />
                     <Label htmlFor="showGrid">Show Grid</Label>
@@ -734,7 +873,10 @@ export function Enhanced3DVisualization() {
                       id="wireframe"
                       checked={controls.wireframe}
                       onChange={(e) =>
-                        setControls(prev => ({ ...prev, wireframe: e.target.checked }))
+                        setControls((prev) => ({
+                          ...prev,
+                          wireframe: e.target.checked,
+                        }))
                       }
                     />
                     <Label htmlFor="wireframe">Wireframe Mode</Label>
@@ -765,7 +907,17 @@ export function Enhanced3DVisualization() {
                       )}
                       {animationPlaying ? "Pause" : "Play"}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => setControls(prev => ({ ...prev, fanSpeed: 0, filterSpeed: 0 }))}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setControls((prev) => ({
+                          ...prev,
+                          fanSpeed: 0,
+                          filterSpeed: 0,
+                        }))
+                      }
+                    >
                       <RotateCcw className="w-4 h-4" />
                     </Button>
                   </div>
@@ -775,7 +927,7 @@ export function Enhanced3DVisualization() {
                     <Slider
                       value={[controls.fanSpeed]}
                       onValueChange={([value]) =>
-                        setControls(prev => ({ ...prev, fanSpeed: value }))
+                        setControls((prev) => ({ ...prev, fanSpeed: value }))
                       }
                       min={0}
                       max={100}
@@ -788,7 +940,7 @@ export function Enhanced3DVisualization() {
                     <Slider
                       value={[controls.filterSpeed]}
                       onValueChange={([value]) =>
-                        setControls(prev => ({ ...prev, filterSpeed: value }))
+                        setControls((prev) => ({ ...prev, filterSpeed: value }))
                       }
                       min={0}
                       max={100}
@@ -802,7 +954,10 @@ export function Enhanced3DVisualization() {
                       id="airflow"
                       checked={controls.showAirflow}
                       onChange={(e) =>
-                        setControls(prev => ({ ...prev, showAirflow: e.target.checked }))
+                        setControls((prev) => ({
+                          ...prev,
+                          showAirflow: e.target.checked,
+                        }))
                       }
                     />
                     <Label htmlFor="airflow">Show Airflow</Label>
@@ -815,10 +970,15 @@ export function Enhanced3DVisualization() {
                         id="fogger1"
                         checked={controls.showFogger1}
                         onChange={(e) =>
-                          setControls(prev => ({ ...prev, showFogger1: e.target.checked }))
+                          setControls((prev) => ({
+                            ...prev,
+                            showFogger1: e.target.checked,
+                          }))
                         }
                       />
-                      <Label htmlFor="fogger1" className="text-sm">Fogger 1</Label>
+                      <Label htmlFor="fogger1" className="text-sm">
+                        Fogger 1
+                      </Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <input
@@ -826,10 +986,15 @@ export function Enhanced3DVisualization() {
                         id="fogger2"
                         checked={controls.showFogger2}
                         onChange={(e) =>
-                          setControls(prev => ({ ...prev, showFogger2: e.target.checked }))
+                          setControls((prev) => ({
+                            ...prev,
+                            showFogger2: e.target.checked,
+                          }))
                         }
                       />
-                      <Label htmlFor="fogger2" className="text-sm">Fogger 2</Label>
+                      <Label htmlFor="fogger2" className="text-sm">
+                        Fogger 2
+                      </Label>
                     </div>
                   </div>
                 </CardContent>
@@ -843,18 +1008,23 @@ export function Enhanced3DVisualization() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {Object.entries(controls.damperStates).map(([key, value]) => (
-                    <div key={key} className="flex items-center justify-between">
-                      <Label className="text-sm capitalize">{key.replace(/(\d+)/, ' $1')}</Label>
+                    <div
+                      key={key}
+                      className="flex items-center justify-between"
+                    >
+                      <Label className="text-sm capitalize">
+                        {key.replace(/(\d+)/, " $1")}
+                      </Label>
                       <Button
                         size="sm"
                         variant={value ? "default" : "outline"}
-                        onClick={() => 
-                          setControls(prev => ({
+                        onClick={() =>
+                          setControls((prev) => ({
                             ...prev,
                             damperStates: {
                               ...prev.damperStates,
-                              [key]: !value
-                            }
+                              [key]: !value,
+                            },
                           }))
                         }
                       >
@@ -878,7 +1048,11 @@ export function Enhanced3DVisualization() {
                     )}
                     {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
                   </Button>
-                  <Button onClick={exportScene} variant="outline" className="w-full">
+                  <Button
+                    onClick={exportScene}
+                    variant="outline"
+                    className="w-full"
+                  >
                     <Download className="w-4 h-4 mr-2" />
                     Export Image
                   </Button>
@@ -907,9 +1081,11 @@ export function Enhanced3DVisualization() {
                 <Canvas
                   camera={{ position: [20, 15, 20], fov: 60 }}
                   shadows
-                  style={{ background: controls.backgroundMode === 'gradient'
-                    ? 'linear-gradient(to bottom, #87CEEB, #E0F6FF)'
-                    : '#f5f5f5'
+                  style={{
+                    background:
+                      controls.backgroundMode === "gradient"
+                        ? "linear-gradient(to bottom, #87CEEB, #E0F6FF)"
+                        : "#f5f5f5",
                   }}
                 >
                   <Suspense fallback={<Loader />}>
@@ -926,7 +1102,9 @@ export function Enhanced3DVisualization() {
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg">
-                          {selectedComponent.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          {selectedComponent
+                            .replace(/-/g, " ")
+                            .replace(/\b\w/g, (l) => l.toUpperCase())}
                         </CardTitle>
                         <Button
                           size="sm"
@@ -950,21 +1128,31 @@ export function Enhanced3DVisualization() {
                         <div>
                           <span className="font-medium">Type:</span>
                           <p className="text-gray-600">
-                            {selectedComponent.includes('fan') ? 'Ventilation Fan' :
-                             selectedComponent.includes('filter') ? 'Rotary Filter' :
-                             selectedComponent.includes('damper') ? 'Air Damper' : 'System Component'}
+                            {selectedComponent.includes("fan")
+                              ? "Ventilation Fan"
+                              : selectedComponent.includes("filter")
+                                ? "Rotary Filter"
+                                : selectedComponent.includes("damper")
+                                  ? "Air Damper"
+                                  : "System Component"}
                           </p>
                         </div>
-                        {selectedComponent.includes('fan') && (
+                        {selectedComponent.includes("fan") && (
                           <div>
                             <span className="font-medium">Speed:</span>
-                            <p className="text-gray-600">{controls.fanSpeed}% ({(controls.fanSpeed * 18).toFixed(0)} RPM)</p>
+                            <p className="text-gray-600">
+                              {controls.fanSpeed}% (
+                              {(controls.fanSpeed * 18).toFixed(0)} RPM)
+                            </p>
                           </div>
                         )}
-                        {selectedComponent.includes('filter') && (
+                        {selectedComponent.includes("filter") && (
                           <div>
                             <span className="font-medium">Rotation Speed:</span>
-                            <p className="text-gray-600">{controls.filterSpeed}% ({(controls.filterSpeed * 2).toFixed(0)} RPM)</p>
+                            <p className="text-gray-600">
+                              {controls.filterSpeed}% (
+                              {(controls.filterSpeed * 2).toFixed(0)} RPM)
+                            </p>
                           </div>
                         )}
                       </div>
