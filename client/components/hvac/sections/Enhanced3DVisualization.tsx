@@ -40,10 +40,10 @@ interface HVACSystemProps {
 }
 
 // Fan Component with Animation
-function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id }: any) {
+function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id, onComponentSelect }: any) {
   const fanRef = useRef<THREE.Group>(null);
   const bladeRef = useRef<THREE.Group>(null);
-  
+
   useFrame((state, delta) => {
     if (bladeRef.current) {
       bladeRef.current.rotation.z += (speed / 60) * Math.PI * 2 * delta;
@@ -51,10 +51,10 @@ function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id }: 
   });
 
   return (
-    <group 
-      ref={fanRef} 
-      position={position} 
-      rotation={rotation} 
+    <group
+      ref={fanRef}
+      position={position}
+      rotation={rotation}
       scale={scale}
       onClick={() => id && onComponentSelect?.(id)}
     >
