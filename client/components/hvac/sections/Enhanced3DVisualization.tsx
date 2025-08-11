@@ -889,6 +889,13 @@ export function Enhanced3DVisualization() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            <TabsContent value="demo" className="space-y-4">
+              <Enhanced3DDemo
+                onControlsChange={setControls}
+                currentControls={controls}
+              />
+            </TabsContent>
           </Tabs>
         </div>
 
