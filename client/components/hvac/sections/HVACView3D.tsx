@@ -1,53 +1,20 @@
-import React, {
-  useRef,
-  useEffect,
-  useState,
-  useCallback,
-  useMemo,
-} from "react";
+import React, { useRef, useEffect, useState, useCallback, Suspense, useMemo } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls, Grid, Edges, Text, Box, Cylinder, Sphere, Html } from "@react-three/drei";
+import * as THREE from "three";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Eye,
-  EyeOff,
-  RotateCcw,
-  Settings,
-  Zap,
-  Wind,
-  Thermometer,
-  Droplets,
-  Gauge,
-  Play,
-  Pause,
-  Info,
-  X,
-  Maximize,
-  Minimize,
-  Camera,
-  Lightbulb,
-  Box,
-  Layers,
-  Move3D,
-  Palette,
-  Activity,
-  Volume2,
-  VolumeX,
-  Download,
-  Share2,
+import { 
+  Play, Pause, RotateCcw, Settings, Eye, EyeOff, 
+  Maximize, Minimize, Download, Share2, Camera,
+  Wind, Thermometer, Droplets, Gauge, Activity,
+  Volume2, VolumeX, Info, X, Layers, Zap
 } from "lucide-react";
 import { useHVAC } from "@/context/HVACContext";
 import { cn } from "@/lib/utils";
@@ -56,799 +23,910 @@ interface HVACView3DProps {
   className?: string;
 }
 
-interface ViewControls {
-  backgroundMode: string;
-  lightIntensity: number;
-  ambientIntensity: number;
-  shadowQuality: string;
-  wallOpacity: number;
-  floorOpacity: number;
-  cameraAngle: string;
-  wireframeMode: boolean;
-  showAxes: boolean;
-  showGrid: boolean;
+interface HVACSystemProps {
   fanSpeed: number;
   filterSpeed: number;
-  airflow: boolean;
-  airflowSpeed: number;
-  showTemperature: boolean;
-  showPressure: boolean;
-  showHumidity: boolean;
-  showFogger1: boolean;
-  showFogger2: boolean;
-  fogger1Intensity: number;
-  fogger2Intensity: number;
-  freshDamper1: boolean;
-  freshDamper2: boolean;
-  exhaustDamper1: boolean;
-  exhaustDamper2: boolean;
-  returnDamper: boolean;
-  componentHighlight: string;
-  materialQuality: string;
+  wallOpacity: number;
+  showFog: boolean;
+  fogIntensity: number;
+  damperStates: {
+    fresh1: boolean;
+    fresh2: boolean;
+    exhaust1: boolean;
+    exhaust2: boolean;
+    return1: boolean;
+    return2: boolean;
+  };
+  showAirflow: boolean;
+  wireframe: boolean;
+  selectedComponent: string | null;
+  onComponentSelect: (id: string) => void;
 }
 
-interface Component3D {
+// Demo Scenarios Component
+interface DemoScenario {
   id: string;
-  type:
-    | "fan"
-    | "airwasher"
-    | "filter"
-    | "damper"
-    | "coil"
-    | "duct"
-    | "building";
   name: string;
-  position: { x: number; y: number; z: number };
-  rotation: { x: number; y: number; z: number };
-  scale: { x: number; y: number; z: number };
-  properties: Record<string, any>;
-  visible: boolean;
-  animated: boolean;
-  color: string;
-}
-
-interface AnimationState {
-  fanRotation: number;
-  filterRotation: number;
-  airflowParticles: Array<{
-    id: string;
-    position: { x: number; y: number; z: number };
-    velocity: { x: number; y: number; z: number };
+  description: string;
+  duration: number;
+  actions: Array<{
+    time: number;
+    type: 'fan_speed' | 'damper' | 'fogger' | 'camera' | 'message';
+    target?: string;
+    value?: any;
+    message?: string;
   }>;
-  damperAngle: number;
-  foggerIntensity: number;
 }
 
-export function HVACView3D({ className }: HVACView3DProps) {
-  const { state } = useHVAC();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const animationRef = useRef<number>();
+const demoScenarios: DemoScenario[] = [
+  {
+    id: 'startup',
+    name: 'System Startup',
+    description: 'Demonstrates HVAC system startup sequence',
+    duration: 30000,
+    actions: [
+      { time: 0, type: 'message', message: 'Starting HVAC system...' },
+      { time: 2000, type: 'fan_speed', value: 20 },
+      { time: 4000, type: 'fan_speed', value: 40 },
+      { time: 6000, type: 'fan_speed', value: 60 },
+      { time: 8000, type: 'damper', target: 'fresh1', value: true },
+      { time: 10000, type: 'damper', target: 'fresh2', value: true },
+      { time: 12000, type: 'fogger', target: 'fogger1', value: true },
+      { time: 14000, type: 'fogger', target: 'fogger2', value: true },
+      { time: 16000, type: 'message', message: 'System fully operational' },
+      { time: 20000, type: 'camera', value: 'supply-side' },
+      { time: 25000, type: 'camera', value: 'return-side' },
+      { time: 30000, type: 'camera', value: 'perspective' }
+    ]
+  },
+  {
+    id: 'maintenance',
+    name: 'Maintenance Mode',
+    description: 'Shows system in maintenance configuration',
+    duration: 20000,
+    actions: [
+      { time: 0, type: 'message', message: 'Entering maintenance mode...' },
+      { time: 2000, type: 'fan_speed', value: 10 },
+      { time: 4000, type: 'damper', target: 'exhaust1', value: false },
+      { time: 6000, type: 'damper', target: 'exhaust2', value: false },
+      { time: 8000, type: 'fogger', target: 'fogger1', value: false },
+      { time: 10000, type: 'fogger', target: 'fogger2', value: false },
+      { time: 12000, type: 'camera', value: 'top' },
+      { time: 16000, type: 'message', message: 'Maintenance mode active' }
+    ]
+  },
+  {
+    id: 'emergency',
+    name: 'Emergency Shutdown',
+    description: 'Emergency system shutdown procedure',
+    duration: 15000,
+    actions: [
+      { time: 0, type: 'message', message: 'EMERGENCY SHUTDOWN INITIATED' },
+      { time: 1000, type: 'fogger', target: 'fogger1', value: false },
+      { time: 1000, type: 'fogger', target: 'fogger2', value: false },
+      { time: 2000, type: 'damper', target: 'fresh1', value: false },
+      { time: 2000, type: 'damper', target: 'fresh2', value: false },
+      { time: 3000, type: 'damper', target: 'exhaust1', value: true },
+      { time: 3000, type: 'damper', target: 'exhaust2', value: true },
+      { time: 5000, type: 'fan_speed', value: 80 },
+      { time: 10000, type: 'fan_speed', value: 0 },
+      { time: 12000, type: 'message', message: 'System safely shut down' }
+    ]
+  }
+];
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedObject, setSelectedObject] = useState<string | null>(null);
-  const [showInfo, setShowInfo] = useState(false);
-  const [showControls, setShowControls] = useState(true);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [animationPlaying, setAnimationPlaying] = useState(true);
-  const [audioEnabled, setAudioEnabled] = useState(false);
-  const [renderQuality, setRenderQuality] = useState<"low" | "medium" | "high">(
-    "medium",
+// Fan Component with Animation
+function AnimatedFan({ position, rotation, scale, speed, isSupply = true, id, onComponentSelect }: any) {
+  const fanRef = useRef<THREE.Group>(null);
+  const bladeRef = useRef<THREE.Group>(null);
+  
+  useFrame((state, delta) => {
+    if (bladeRef.current) {
+      bladeRef.current.rotation.z += (speed / 60) * Math.PI * 2 * delta;
+    }
+  });
+
+  return (
+    <group 
+      ref={fanRef} 
+      position={position} 
+      rotation={rotation} 
+      scale={scale}
+      onClick={() => id && onComponentSelect?.(id)}
+    >
+      {/* Fan Housing */}
+      <Cylinder args={[0.8, 0.8, 0.2, 32]} position={[0, 0, 0]}>
+        <meshPhongMaterial color={isSupply ? "#4169E1" : "#FF4500"} />
+        <Edges color="#333" />
+      </Cylinder>
+      
+      {/* Fan Blades */}
+      <group ref={bladeRef}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Box 
+            key={i} 
+            args={[0.05, 0.6, 0.02]} 
+            position={[
+              Math.cos((i * Math.PI * 2) / 6) * 0.4,
+              Math.sin((i * Math.PI * 2) / 6) * 0.4,
+              0.1
+            ]}
+            rotation={[0, 0, (i * Math.PI * 2) / 6]}
+          >
+            <meshPhongMaterial color="#666" />
+          </Box>
+        ))}
+      </group>
+      
+      {/* Motor Hub */}
+      <Cylinder args={[0.15, 0.15, 0.3, 16]} position={[0, 0, -0.1]}>
+        <meshPhongMaterial color="#888" />
+      </Cylinder>
+    </group>
   );
+}
 
-  const [controls, setControls] = useState<ViewControls>({
-    backgroundMode: "gradient",
-    lightIntensity: 0.8,
-    ambientIntensity: 0.4,
-    shadowQuality: "medium",
-    wallOpacity: 0.7,
-    floorOpacity: 0.9,
-    cameraAngle: "perspective",
-    wireframeMode: false,
-    showAxes: false,
-    showGrid: true,
-    fanSpeed: 50,
-    filterSpeed: 30,
-    airflow: true,
-    airflowSpeed: 1.0,
-    showTemperature: false,
-    showPressure: false,
-    showHumidity: false,
-    showFogger1: true,
-    showFogger2: true,
-    fogger1Intensity: 80,
-    fogger2Intensity: 75,
-    freshDamper1: true,
-    freshDamper2: true,
-    exhaustDamper1: false,
-    exhaustDamper2: false,
-    returnDamper: true,
-    componentHighlight: "none",
-    materialQuality: "medium",
+// Rotary Filter Component
+function RotaryFilter({ position, rotation, scale, speed, id }: any) {
+  const filterRef = useRef<THREE.Group>(null);
+  
+  useFrame((state, delta) => {
+    if (filterRef.current) {
+      filterRef.current.rotation.z += (speed / 60) * Math.PI * 2 * delta * 0.5;
+    }
   });
 
-  const [animationState, setAnimationState] = useState<AnimationState>({
-    fanRotation: 0,
-    filterRotation: 0,
-    airflowParticles: [],
-    damperAngle: 45,
-    foggerIntensity: 0.8,
-  });
+  return (
+    <group ref={filterRef} position={position} rotation={rotation} scale={scale}>
+      {/* Filter Cylinder */}
+      <Cylinder args={[1.25, 1.25, 5.1, 32]} rotation={[Math.PI / 2, 0, 0]}>
+        <meshPhongMaterial color="#55FF66" transparent opacity={0.7} />
+        <Edges color="#333" />
+      </Cylinder>
+      
+      {/* Filter Frame */}
+      <Cylinder args={[1.3, 1.3, 5.1, 32, 1, true]} rotation={[Math.PI / 2, 0, 0]}>
+        <meshBasicMaterial color="#333" wireframe />
+      </Cylinder>
+    </group>
+  );
+}
 
-  // Generate 3D components from HVAC state
-  const components3D = useMemo((): Component3D[] => {
-    const components: Component3D[] = [];
+// Damper Component
+function Damper({ position, rotation, scale, open, id }: any) {
+  const damperRef = useRef<THREE.Group>(null);
 
-    // Building structure
-    if (state.buildingDimensions.length && state.buildingDimensions.width) {
-      components.push({
-        id: "building",
-        type: "building",
-        name: "Factory Building",
-        position: { x: 0, y: 0, z: 0 },
-        rotation: { x: 0, y: 0, z: 0 },
-        scale: {
-          x: parseFloat(state.buildingDimensions.length) || 20,
-          y: parseFloat(state.buildingDimensions.height) || 4,
-          z: parseFloat(state.buildingDimensions.width) || 15,
-        },
-        properties: {
-          material: "concrete",
-          thermal: state.loadEstimation.wallMaterial,
-          uValue: state.loadEstimation.wallUValue,
-        },
-        visible: true,
-        animated: false,
-        color: "#e0e0e0",
-      });
+  return (
+    <group ref={damperRef} position={position} rotation={rotation} scale={scale}>
+      {/* Damper Frame */}
+      <Box args={[1.52, 3.04, 0.3]}>
+        <meshPhongMaterial color="#444" transparent opacity={0.3} />
+        <Edges color="#333" />
+      </Box>
+      
+      {/* Damper Blades */}
+      {Array.from({ length: 10 }).map((_, i) => (
+        <Box 
+          key={i}
+          args={[1.4, 0.25, 0.05]}
+          position={[0, -1.4 + (i * 0.28), 0]}
+          rotation={[open ? Math.PI / 3 : 0, 0, 0]}
+        >
+          <meshPhongMaterial color="#233223" />
+        </Box>
+      ))}
+    </group>
+  );
+}
+
+// Building Structure
+function Building({ dimensions, wallOpacity }: any) {
+  const { length = 25, width = 8, height = 5 } = dimensions;
+
+  return (
+    <group>
+      {/* Main Room */}
+      <group>
+        {/* Walls */}
+        <Box args={[0.4, height, length]} position={[-width/2 + 0.2, height/2, 0]}>
+          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+          <Edges color="#333" />
+        </Box>
+        <Box args={[0.4, height, length]} position={[width/2 - 0.2, height/2, 0]}>
+          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+          <Edges color="#333" />
+        </Box>
+        <Box args={[width, height, 0.4]} position={[0, height/2, -length/2 + 0.2]}>
+          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+          <Edges color="#333" />
+        </Box>
+        <Box args={[width, height, 0.4]} position={[0, height/2, length/2 - 0.2]}>
+          <meshPhongMaterial color="#AAA" transparent opacity={wallOpacity} side={THREE.DoubleSide} />
+          <Edges color="#333" />
+        </Box>
+        
+        {/* Floor */}
+        <Box args={[width, 0.2, length]} position={[0, 0.1, 0]}>
+          <meshPhongMaterial color="#555" />
+        </Box>
+        
+        {/* Ceiling */}
+        <Box args={[width, 0.3, length]} position={[0, height - 0.15, 0]}>
+          <meshPhongMaterial color="#DDD" transparent opacity={wallOpacity} />
+          <Edges color="#333" />
+        </Box>
+      </group>
+      
+      {/* Tower */}
+      <group position={[0, height, 0]}>
+        <Box args={[6, 5, 4]} position={[0, 2.5, 0]}>
+          <meshPhongMaterial color="#ADD8E6" transparent opacity={wallOpacity} />
+          <Edges color="#333" />
+        </Box>
+      </group>
+    </group>
+  );
+}
+
+// Fog/Mist Effect
+function FogSystem({ active, intensity, position }: any) {
+  const fogRef = useRef<THREE.Points>(null);
+  const particleCount = 200;
+  
+  const particles = React.useMemo(() => {
+    const positions = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 6;
+      positions[i * 3 + 1] = Math.random() * 5;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 2;
     }
-
-    // Fans from selected equipment
-    let fanIndex = 0;
-    state.selectedEquipment
-      .filter((eq) => eq.category.toLowerCase().includes("fan"))
-      .forEach((fan) => {
-        for (let i = 0; i < fan.quantity; i++) {
-          components.push({
-            id: `fan-${fan.id}-${i}`,
-            type: "fan",
-            name: `${fan.name} #${i + 1}`,
-            position: {
-              x: -8 + fanIndex * 4,
-              y: 3,
-              z: -5,
-            },
-            rotation: { x: 0, y: 0, z: 0 },
-            scale: {
-              x: fan.specifications?.width || 1.5,
-              y: fan.specifications?.height || 1.5,
-              z: fan.specifications?.depth || 1.0,
-            },
-            properties: {
-              power: fan.specifications?.power || 5000,
-              airflow: fan.specifications?.airflow || 2.5,
-              pressure: fan.specifications?.pressure || 500,
-              efficiency: fan.specifications?.efficiency || 85,
-              speed: controls.fanSpeed,
-              manufacturer: fan.manufacturer,
-              model: fan.model,
-            },
-            visible: true,
-            animated: true,
-            color: "#ffcc00",
-          });
-          fanIndex++;
-        }
-      });
-
-    // Air washers
-    let washerIndex = 0;
-    state.selectedEquipment
-      .filter((eq) => eq.category.toLowerCase().includes("washer"))
-      .forEach((washer) => {
-        for (let i = 0; i < washer.quantity; i++) {
-          components.push({
-            id: `airwasher-${washer.id}-${i}`,
-            type: "airwasher",
-            name: `${washer.name} #${i + 1}`,
-            position: {
-              x: -6 + washerIndex * 6,
-              y: 1,
-              z: 0,
-            },
-            rotation: { x: 0, y: 0, z: 0 },
-            scale: {
-              x: washer.specifications?.width || 2.0,
-              y: washer.specifications?.height || 1.5,
-              z: washer.specifications?.depth || 3.0,
-            },
-            properties: {
-              capacity: washer.specifications?.capacity || 10000,
-              waterConsumption: washer.specifications?.waterConsumption || 500,
-              efficiency: washer.specifications?.efficiency || 90,
-              pumpPower: washer.specifications?.pumpPower || 2000,
-              nozzleCount: washer.specifications?.nozzleCount || 24,
-              foggerActive:
-                controls.showFogger1 && i === 0 ? true : controls.showFogger2,
-            },
-            visible: true,
-            animated: true,
-            color: "#00ccff",
-          });
-          washerIndex++;
-        }
-      });
-
-    // Rotary filters
-    if (state.selectedFilter) {
-      for (let i = 0; i < parseInt(state.filterCount); i++) {
-        components.push({
-          id: `filter-${i}`,
-          type: "filter",
-          name: `Rotary Filter #${i + 1}`,
-          position: {
-            x: 0 + i * 3,
-            y: 2,
-            z: 6,
-          },
-          rotation: { x: 0, y: 0, z: 0 },
-          scale: {
-            x: state.selectedFilter.diameter / 1000,
-            y: state.selectedFilter.diameter / 1000,
-            z: state.selectedFilter.length / 1000,
-          },
-          properties: {
-            diameter: state.selectedFilter.diameter,
-            length: state.selectedFilter.length,
-            speed: controls.filterSpeed,
-            efficiency: 95,
-            pressureDrop: 200,
-          },
-          visible: true,
-          animated: true,
-          color: "#cc00ff",
-        });
-      }
-    }
-
-    // Dampers and coils
-    let damperIndex = 0;
-    state.selectedEquipment
-      .filter(
-        (eq) =>
-          eq.category.toLowerCase().includes("damper") ||
-          eq.category.toLowerCase().includes("coil"),
-      )
-      .forEach((item) => {
-        for (let i = 0; i < item.quantity; i++) {
-          components.push({
-            id: `${item.category.toLowerCase()}-${item.id}-${i}`,
-            type: item.category.toLowerCase().includes("damper")
-              ? "damper"
-              : "coil",
-            name: `${item.name} #${i + 1}`,
-            position: {
-              x: 4 + damperIndex * 2,
-              y: 2.5,
-              z: -3,
-            },
-            rotation: { x: 0, y: 0, z: 0 },
-            scale: {
-              x: item.specifications?.width || 1.0,
-              y: item.specifications?.height || 0.3,
-              z: item.specifications?.depth || 0.5,
-            },
-            properties: {
-              capacity: item.specifications?.capacity || 5000,
-              angle: animationState.damperAngle,
-              material: item.specifications?.material || "aluminum",
-              open: item.category.toLowerCase().includes("damper")
-                ? controls.freshDamper1 || controls.freshDamper2
-                : true,
-            },
-            visible: true,
-            animated: item.category.toLowerCase().includes("damper"),
-            color: item.category.toLowerCase().includes("damper")
-              ? "#ff6600"
-              : "#ff0000",
-          });
-          damperIndex++;
-        }
-      });
-
-    // Ductwork system
-    if (state.supplyDuct) {
-      const ductCount = parseInt(state.supplyDuct.count) || 1;
-      for (let i = 0; i < ductCount; i++) {
-        components.push({
-          id: `supply-duct-${i}`,
-          type: "duct",
-          name: `Supply Duct #${i + 1}`,
-          position: { x: -10 + (i * 20) / ductCount, y: 3.5, z: -7 },
-          rotation: { x: 0, y: 90, z: 0 },
-          scale: {
-            x: 15,
-            y: parseFloat(state.supplyDuct.height) || 0.5,
-            z: parseFloat(state.supplyDuct.width) || 0.5,
-          },
-          properties: {
-            shape: state.supplyDuct.shape,
-            airflow: controls.airflow,
-            velocity: 8,
-            pressure: 800,
-            type: "supply",
-          },
-          visible: true,
-          animated: controls.airflow,
-          color: "#00aa00",
-        });
-      }
-    }
-
-    if (state.returnDuct) {
-      const ductCount = parseInt(state.returnDuct.count) || 1;
-      for (let i = 0; i < ductCount; i++) {
-        components.push({
-          id: `return-duct-${i}`,
-          type: "duct",
-          name: `Return Duct #${i + 1}`,
-          position: { x: -10 + (i * 20) / ductCount, y: 0.5, z: 7 },
-          rotation: { x: 0, y: 90, z: 0 },
-          scale: {
-            x: 15,
-            y: parseFloat(state.returnDuct.height) || 0.5,
-            z: parseFloat(state.returnDuct.width) || 0.5,
-          },
-          properties: {
-            shape: state.returnDuct.shape,
-            airflow: controls.airflow,
-            velocity: 6,
-            pressure: 300,
-            type: "return",
-          },
-          visible: true,
-          animated: controls.airflow,
-          color: "#0066cc",
-        });
-      }
-    }
-
-    return components;
-  }, [state, controls, animationState.damperAngle]);
-
-  // Animation loop
-  const animate = useCallback(() => {
-    if (!animationPlaying) return;
-
-    setAnimationState((prev) => ({
-      ...prev,
-      fanRotation: (prev.fanRotation + controls.fanSpeed * 0.1) % 360,
-      filterRotation: (prev.filterRotation + controls.filterSpeed * 0.05) % 360,
-      damperAngle: controls.freshDamper1
-        ? Math.min(prev.damperAngle + 2, 90)
-        : Math.max(prev.damperAngle - 2, 0),
-      foggerIntensity: controls.showFogger1
-        ? Math.sin(Date.now() * 0.003) * 0.3 + 0.7
-        : 0,
-      airflowParticles: prev.airflowParticles
-        .map((particle) => ({
-          ...particle,
-          position: {
-            x:
-              particle.position.x + particle.velocity.x * controls.airflowSpeed,
-            y:
-              particle.position.y + particle.velocity.y * controls.airflowSpeed,
-            z:
-              particle.position.z + particle.velocity.z * controls.airflowSpeed,
-          },
-        }))
-        .filter(
-          (p) =>
-            p.position.x > -15 &&
-            p.position.x < 15 &&
-            p.position.z > -10 &&
-            p.position.z < 10,
-        ),
-    }));
-
-    // Generate new airflow particles
-    if (controls.airflow && Math.random() < 0.3) {
-      setAnimationState((prev) => ({
-        ...prev,
-        airflowParticles: [
-          ...prev.airflowParticles,
-          {
-            id: `particle-${Date.now()}-${Math.random()}`,
-            position: { x: -12, y: 3, z: -7 + Math.random() * 2 },
-            velocity: { x: 0.2, y: Math.random() * 0.05 - 0.025, z: 0 },
-          },
-        ],
-      }));
-    }
-
-    animationRef.current = requestAnimationFrame(animate);
-  }, [animationPlaying, controls]);
-
-  // Start animation
-  useEffect(() => {
-    if (animationPlaying) {
-      animationRef.current = requestAnimationFrame(animate);
-    }
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, [animate, animationPlaying]);
-
-  // 3D rendering simulation (in a real implementation, this would use Three.js or similar)
-  const render3DScene = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Clear canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Set up perspective and camera
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
-    const scale = 10;
-
-    // Background
-    if (controls.backgroundMode === "gradient") {
-      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      gradient.addColorStop(0, "#87CEEB");
-      gradient.addColorStop(1, "#E0F6FF");
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    } else {
-      ctx.fillStyle = "#f5f5f5";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-
-    // Grid
-    if (controls.showGrid) {
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.1)";
-      ctx.lineWidth = 1;
-      for (let i = -20; i <= 20; i += 2) {
-        ctx.beginPath();
-        ctx.moveTo(centerX + i * scale, 0);
-        ctx.lineTo(centerX + i * scale, canvas.height);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(0, centerY + i * scale);
-        ctx.lineTo(canvas.width, centerY + i * scale);
-        ctx.stroke();
-      }
-    }
-
-    // Render components
-    components3D.forEach((component) => {
-      if (!component.visible) return;
-
-      const x = centerX + component.position.x * scale;
-      const y = centerY - component.position.z * scale;
-
-      ctx.save();
-      ctx.translate(x, y);
-
-      // Highlight selected component
-      if (selectedObject === component.id) {
-        ctx.shadowColor = "rgba(255, 255, 0, 0.8)";
-        ctx.shadowBlur = 10;
-      }
-
-      // Component-specific rendering
-      switch (component.type) {
-        case "building":
-          ctx.fillStyle = `rgba(224, 224, 224, ${controls.wallOpacity})`;
-          ctx.strokeStyle = "#333";
-          ctx.lineWidth = 2;
-          const buildingWidth = component.scale.x * scale * 0.8;
-          const buildingHeight = component.scale.z * scale * 0.8;
-          ctx.fillRect(
-            -buildingWidth / 2,
-            -buildingHeight / 2,
-            buildingWidth,
-            buildingHeight,
-          );
-          ctx.strokeRect(
-            -buildingWidth / 2,
-            -buildingHeight / 2,
-            buildingWidth,
-            buildingHeight,
-          );
-          break;
-
-        case "fan":
-          // Fan housing
-          ctx.fillStyle = component.color;
-          ctx.strokeStyle = "#333";
-          ctx.lineWidth = 2;
-          const fanSize =
-            Math.min(component.scale.x, component.scale.z) * scale * 0.3;
-          ctx.beginPath();
-          ctx.arc(0, 0, fanSize, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Fan blades (animated)
-          if (component.animated) {
-            ctx.strokeStyle = "#666";
-            ctx.lineWidth = 3;
-            for (let i = 0; i < 6; i++) {
-              const angle =
-                ((animationState.fanRotation + i * 60) * Math.PI) / 180;
-              ctx.beginPath();
-              ctx.moveTo(0, 0);
-              ctx.lineTo(
-                Math.cos(angle) * fanSize * 0.8,
-                Math.sin(angle) * fanSize * 0.8,
-              );
-              ctx.stroke();
-            }
-          }
-          break;
-
-        case "airwasher":
-          // Main body
-          ctx.fillStyle = component.color;
-          ctx.strokeStyle = "#333";
-          ctx.lineWidth = 2;
-          const washerWidth = component.scale.x * scale * 0.4;
-          const washerHeight = component.scale.z * scale * 0.3;
-          ctx.fillRect(
-            -washerWidth / 2,
-            -washerHeight / 2,
-            washerWidth,
-            washerHeight,
-          );
-          ctx.strokeRect(
-            -washerWidth / 2,
-            -washerHeight / 2,
-            washerWidth,
-            washerHeight,
-          );
-
-          // Water spray effects
-          if (
-            component.properties.foggerActive &&
-            animationState.foggerIntensity > 0.5
-          ) {
-            ctx.fillStyle = `rgba(0, 200, 255, ${animationState.foggerIntensity * 0.5})`;
-            for (let i = 0; i < 8; i++) {
-              const sprayX = (Math.random() - 0.5) * washerWidth;
-              const sprayY = (Math.random() - 0.5) * washerHeight;
-              ctx.beginPath();
-              ctx.arc(sprayX, sprayY, 2, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-          break;
-
-        case "filter":
-          // Hexagonal filter body
-          ctx.fillStyle = component.color;
-          ctx.strokeStyle = "#333";
-          ctx.lineWidth = 2;
-          const filterSize =
-            Math.min(component.scale.x, component.scale.y) * scale * 0.25;
-
-          ctx.save();
-          ctx.rotate((animationState.filterRotation * Math.PI) / 180);
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const angle = (i * Math.PI) / 3;
-            const x = Math.cos(angle) * filterSize;
-            const y = Math.sin(angle) * filterSize;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-          break;
-
-        case "damper":
-          // Damper blades
-          ctx.strokeStyle = component.color;
-          ctx.lineWidth = 4;
-          const damperWidth = component.scale.x * scale * 0.3;
-          const bladeCount = 5;
-          const bladeSpacing = damperWidth / bladeCount;
-
-          for (let i = 0; i < bladeCount; i++) {
-            const bladeX = -damperWidth / 2 + i * bladeSpacing;
-            const angle = component.properties.open ? 0 : 45;
-
-            ctx.save();
-            ctx.translate(bladeX, 0);
-            ctx.rotate((angle * Math.PI) / 180);
-            ctx.beginPath();
-            ctx.moveTo(-bladeSpacing / 3, 0);
-            ctx.lineTo(bladeSpacing / 3, 0);
-            ctx.stroke();
-            ctx.restore();
-          }
-          break;
-
-        case "coil":
-          // Coil zigzag pattern
-          ctx.strokeStyle = component.color;
-          ctx.lineWidth = 3;
-          const coilWidth = component.scale.x * scale * 0.3;
-          const zigzagHeight = 8;
-
-          ctx.beginPath();
-          ctx.moveTo(-coilWidth / 2, 0);
-          for (let i = 0; i < 10; i++) {
-            const x = -coilWidth / 2 + (i * coilWidth) / 10;
-            const y = i % 2 === 0 ? -zigzagHeight : zigzagHeight;
-            ctx.lineTo(x, y);
-          }
-          ctx.lineTo(coilWidth / 2, 0);
-          ctx.stroke();
-          break;
-
-        case "duct":
-          // Duct representation
-          ctx.fillStyle = component.color;
-          ctx.strokeStyle = "#333";
-          ctx.lineWidth = 2;
-          const ductLength = component.scale.x * scale * 0.6;
-          const ductWidth =
-            Math.max(component.scale.y, component.scale.z) * scale * 0.1;
-
-          ctx.fillRect(-ductLength / 2, -ductWidth / 2, ductLength, ductWidth);
-          ctx.strokeRect(
-            -ductLength / 2,
-            -ductWidth / 2,
-            ductLength,
-            ductWidth,
-          );
-
-          // Airflow visualization
-          if (component.properties.airflow && controls.airflow) {
-            ctx.strokeStyle =
-              component.properties.type === "supply" ? "#00ff00" : "#0088ff";
-            ctx.lineWidth = 2;
-            const flowDirection =
-              component.properties.type === "supply" ? 1 : -1;
-
-            for (let i = 0; i < 5; i++) {
-              const flowX =
-                -ductLength / 2 +
-                ((Date.now() * 0.01 * flowDirection + i * 30) % ductLength);
-              ctx.beginPath();
-              ctx.moveTo(flowX, -ductWidth / 4);
-              ctx.lineTo(flowX + 10 * flowDirection, 0);
-              ctx.lineTo(flowX, ductWidth / 4);
-              ctx.stroke();
-            }
-          }
-          break;
-      }
-
-      ctx.restore();
-
-      // Component label
-      if (
-        selectedObject === component.id ||
-        controls.componentHighlight === "all"
-      ) {
-        ctx.fillStyle = "#333";
-        ctx.font = "12px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText(component.name, x, y - 30);
-
-        // Component info
-        if (component.properties.power) {
-          ctx.fillText(`${component.properties.power}W`, x, y + 35);
-        }
-        if (component.properties.airflow) {
-          ctx.fillText(`${component.properties.airflow} m³/s`, x, y + 50);
-        }
-      }
-    });
-
-    // Airflow particles
-    if (controls.airflow) {
-      ctx.fillStyle = "rgba(0, 255, 0, 0.6)";
-      animationState.airflowParticles.forEach((particle) => {
-        const px = centerX + particle.position.x * scale;
-        const py = centerY - particle.position.z * scale;
-        ctx.beginPath();
-        ctx.arc(px, py, 2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // Temperature visualization
-    if (controls.showTemperature) {
-      const temp = parseFloat(state.projectData.indoorTemp) || 22;
-      ctx.fillStyle = temp > 25 ? "#ff6666" : temp < 20 ? "#6666ff" : "#66ff66";
-      ctx.font = "16px Arial";
-      ctx.fillText(`${temp}°C`, 20, 30);
-    }
-
-    // Pressure visualization
-    if (controls.showPressure) {
-      ctx.fillStyle = "#ff9900";
-      ctx.font = "16px Arial";
-      ctx.fillText("800 Pa", 20, 50);
-    }
-
-    // Humidity visualization
-    if (controls.showHumidity) {
-      const humidity = parseFloat(state.projectData.relativeHumidity) || 50;
-      ctx.fillStyle = "#00ccff";
-      ctx.font = "16px Arial";
-      ctx.fillText(`${humidity}% RH`, 20, 70);
-    }
-  }, [components3D, controls, animationState, selectedObject, state]);
-
-  // Render loop
-  useEffect(() => {
-    const renderLoop = () => {
-      render3DScene();
-      if (animationPlaying) {
-        requestAnimationFrame(renderLoop);
-      }
-    };
-    renderLoop();
-  }, [render3DScene, animationPlaying]);
-
-  // Initialize canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (canvas && container) {
-      canvas.width = container.offsetWidth;
-      canvas.height = container.offsetHeight;
-      setIsLoading(false);
-    }
+    return positions;
   }, []);
 
-  // Handle canvas click for object selection
-  const handleCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+  useFrame((state) => {
+    if (fogRef.current && active) {
+      const time = state.clock.getElapsedTime();
+      fogRef.current.material.opacity = (Math.sin(time * 2) * 0.3 + 0.7) * intensity;
+    }
+  });
 
-    const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+  if (!active) return null;
 
-    // Simple object selection based on position
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
-    const scale = 10;
+  return (
+    <points ref={fogRef} position={position}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={particleCount}
+          array={particles}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#AAF"
+        size={0.1}
+        transparent
+        opacity={intensity}
+      />
+    </points>
+  );
+}
 
-    let clickedComponent: string | null = null;
-    let minDistance = Infinity;
+// Air Flow Visualization
+function AirFlow({ active, speed }: any) {
+  const particlesRef = useRef<THREE.Points>(null);
+  const [particles] = useState(() => {
+    const count = 100;
+    const positions = new Float32Array(count * 3);
+    const velocities = new Float32Array(count * 3);
+    
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = -12;
+      positions[i * 3 + 1] = 2 + Math.random() * 2;
+      positions[i * 3 + 2] = -1 + Math.random() * 2;
+      
+      velocities[i * 3] = 0.1 * speed;
+      velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.02;
+      velocities[i * 3 + 2] = 0;
+    }
+    
+    return { positions, velocities };
+  });
 
-    components3D.forEach((component) => {
-      if (!component.visible) return;
-
-      const compX = centerX + component.position.x * scale;
-      const compY = centerY - component.position.z * scale;
-      const distance = Math.sqrt((x - compX) ** 2 + (y - compY) ** 2);
-
-      if (distance < 30 && distance < minDistance) {
-        minDistance = distance;
-        clickedComponent = component.id;
+  useFrame(() => {
+    if (!active || !particlesRef.current) return;
+    
+    const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
+    
+    for (let i = 0; i < positions.length; i += 3) {
+      positions[i] += particles.velocities[i];
+      positions[i + 1] += particles.velocities[i + 1];
+      positions[i + 2] += particles.velocities[i + 2];
+      
+      if (positions[i] > 12) {
+        positions[i] = -12;
+        positions[i + 1] = 2 + Math.random() * 2;
+        positions[i + 2] = -1 + Math.random() * 2;
       }
-    });
+    }
+    
+    particlesRef.current.geometry.attributes.position.needsUpdate = true;
+  });
 
-    setSelectedObject(clickedComponent);
-    if (clickedComponent) {
-      setShowInfo(true);
+  if (!active) return null;
+
+  return (
+    <points ref={particlesRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={100}
+          array={particles.positions}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial color="#0F0" size={0.05} />
+    </points>
+  );
+}
+
+// Main HVAC System Component
+function HVACSystem({ 
+  fanSpeed, filterSpeed, wallOpacity, showFog, fogIntensity, 
+  damperStates, showAirflow, wireframe, selectedComponent, onComponentSelect 
+}: HVACSystemProps) {
+  return (
+    <group>
+      {/* Building Structure */}
+      <Building 
+        dimensions={{ length: 25, width: 8, height: 5 }}
+        wallOpacity={wallOpacity}
+      />
+      
+      {/* Supply Fans */}
+      <AnimatedFan
+        id="supply-fan-1"
+        position={[-3.5, 3.5, -11]}
+        rotation={[0, Math.PI/2, 0]}
+        scale={[1, 1, 1]}
+        speed={fanSpeed}
+        isSupply={true}
+        onComponentSelect={onComponentSelect}
+      />
+      <AnimatedFan
+        id="supply-fan-2"
+        position={[-3.5, 3.5, -9]}
+        rotation={[0, Math.PI/2, 0]}
+        scale={[1, 1, 1]}
+        speed={fanSpeed}
+        isSupply={true}
+        onComponentSelect={onComponentSelect}
+      />
+      
+      {/* Return Fans */}
+      <AnimatedFan
+        id="return-fan-1"
+        position={[-1.5, 2.5, 3.7]}
+        rotation={[Math.PI, 0, 0]}
+        scale={[1, 1, 1]}
+        speed={fanSpeed}
+        isSupply={false}
+        onComponentSelect={onComponentSelect}
+      />
+      <AnimatedFan
+        id="return-fan-2"
+        position={[1.5, 2.5, 3.7]}
+        rotation={[Math.PI, 0, 0]}
+        scale={[1, 1, 1]}
+        speed={fanSpeed}
+        isSupply={false}
+        onComponentSelect={onComponentSelect}
+      />
+      
+      {/* Rotary Filters */}
+      <RotaryFilter
+        id="filter-1"
+        position={[-1.5, 2.5, 7]}
+        rotation={[0, Math.PI, 0]}
+        scale={[1, 1, 1]}
+        speed={filterSpeed}
+      />
+      <RotaryFilter
+        id="filter-2"
+        position={[1.5, 2.5, 7]}
+        rotation={[0, Math.PI, 0]}
+        scale={[1, 1, 1]}
+        speed={filterSpeed}
+      />
+      
+      {/* Dampers */}
+      <Damper
+        id="fresh-damper-1"
+        position={[-1.4, 7.5, -2]}
+        rotation={[0, 0, 0]}
+        scale={[1, 1, 1]}
+        open={damperStates.fresh1}
+      />
+      <Damper
+        id="fresh-damper-2"
+        position={[1.4, 7.5, -2]}
+        rotation={[0, 0, 0]}
+        scale={[1, 1, 1]}
+        open={damperStates.fresh2}
+      />
+      <Damper
+        id="exhaust-damper-1"
+        position={[-1.4, 7.5, 2]}
+        rotation={[0, 0, 0]}
+        scale={[1, 1, 1]}
+        open={damperStates.exhaust1}
+      />
+      <Damper
+        id="exhaust-damper-2"
+        position={[1.4, 7.5, 2]}
+        rotation={[0, 0, 0]}
+        scale={[1, 1, 1]}
+        open={damperStates.exhaust2}
+      />
+      <Damper
+        id="return-damper-1"
+        position={[1, 2.66, -0.4]}
+        rotation={[0, 0, 0]}
+        scale={[1, 1, 1]}
+        open={damperStates.return1}
+      />
+      <Damper
+        id="return-damper-2"
+        position={[-1, 2.66, -0.4]}
+        rotation={[0, 0, 0]}
+        scale={[1, 1, 1]}
+        open={damperStates.return2}
+      />
+      
+      {/* Supply Ducts */}
+      <Box args={[2.5, 1.8, 1.8]} position={[-4.95, 3.5, -11]} rotation={[0, Math.PI/2, 0]}>
+        <meshPhongMaterial color="#4169E1" />
+        <Edges color="#333" />
+      </Box>
+      <Box args={[2.5, 1.8, 1.8]} position={[-4.95, 3.5, -9]} rotation={[0, Math.PI/2, 0]}>
+        <meshPhongMaterial color="#4169E1" />
+        <Edges color="#333" />
+      </Box>
+      
+      {/* Return Grilles */}
+      <Box args={[1.52, 0.1, 3]} position={[0, 3.3, 0.3]} rotation={[Math.PI, 0, 0]}>
+        <meshPhongMaterial color="#333" />
+        <Edges color="#666" />
+      </Box>
+      <Box args={[1.52, 0.1, 3]} position={[0, 1.5, 0.3]} rotation={[Math.PI, 0, 0]}>
+        <meshPhongMaterial color="#333" />
+        <Edges color="#666" />
+      </Box>
+      
+      {/* Fogging System */}
+      <FogSystem 
+        active={showFog} 
+        intensity={fogIntensity} 
+        position={[-1, 0.55, -1]} 
+      />
+      <FogSystem 
+        active={showFog} 
+        intensity={fogIntensity} 
+        position={[1, 0.55, -1]} 
+      />
+      
+      {/* Air Flow Visualization */}
+      <AirFlow active={showAirflow} speed={1.0} />
+      
+      {/* Eliminator Section */}
+      <Box args={[3.8, 4.5, 0.4]} position={[0, 1.5, -7]} rotation={[0, 0, Math.PI/2]}>
+        <meshPhongMaterial color="#333" transparent opacity={0.5} />
+        <Edges color="#333" />
+      </Box>
+    </group>
+  );
+}
+
+// Camera Controls Component
+function CameraController({ angle }: { angle: string }) {
+  const { camera, gl } = useThree();
+  
+  useEffect(() => {
+    switch(angle) {
+      case 'top':
+        camera.position.set(0, 25, 0.1);
+        camera.lookAt(0, 0, 0);
+        break;
+      case 'front':
+        camera.position.set(0, 10, 30);
+        camera.lookAt(0, 5, 5);
+        break;
+      case 'side':
+        camera.position.set(25, 12, 0);
+        camera.lookAt(0, 5, 0);
+        break;
+      case 'supply-side':
+        camera.position.set(0, 15, -25);
+        camera.lookAt(0, 5, -5);
+        break;
+      case 'return-side':
+        camera.position.set(0, 15, 25);
+        camera.lookAt(0, 5, 5);
+        break;
+      default: // perspective
+        camera.position.set(20, 15, 20);
+        camera.lookAt(0, 3, 0);
+        break;
+    }
+  }, [angle, camera]);
+
+  return null;
+}
+
+// Loading component
+function Loader() {
+  return (
+    <Html center>
+      <div className="flex flex-col items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mb-4"></div>
+        <p className="text-gray-600 font-medium">Loading 3D Scene...</p>
+        <p className="text-sm text-gray-500 mt-2">Initializing HVAC components</p>
+      </div>
+    </Html>
+  );
+}
+
+// Demo Component
+function DemoControls({ onControlsChange, currentControls }: any) {
+  const [activeDemo, setActiveDemo] = useState<string | null>(null);
+  const [demoProgress, setDemoProgress] = useState(0);
+  const [demoMessage, setDemoMessage] = useState<string>("");
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (!activeDemo || isPaused) return;
+
+    const scenario = demoScenarios.find(s => s.id === activeDemo);
+    if (!scenario) return;
+
+    const startTime = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min((elapsed / scenario.duration) * 100, 100);
+      setDemoProgress(progress);
+
+      scenario.actions.forEach(action => {
+        if (elapsed >= action.time && elapsed < action.time + 100) {
+          executeAction(action);
+        }
+      });
+
+      if (progress >= 100) {
+        setActiveDemo(null);
+        setDemoProgress(0);
+        setDemoMessage("");
+      }
+    }, 100);
+
+    return () => clearInterval(timer);
+  }, [activeDemo, isPaused]);
+
+  const executeAction = (action: any) => {
+    switch (action.type) {
+      case 'fan_speed':
+        onControlsChange({
+          ...currentControls,
+          fanSpeed: action.value,
+          filterSpeed: Math.round(action.value * 0.6)
+        });
+        break;
+      
+      case 'damper':
+        onControlsChange({
+          ...currentControls,
+          damperStates: {
+            ...currentControls.damperStates,
+            [action.target]: action.value
+          }
+        });
+        break;
+      
+      case 'fogger':
+        const foggerKey = action.target === 'fogger1' ? 'showFogger1' : 'showFogger2';
+        onControlsChange({
+          ...currentControls,
+          [foggerKey]: action.value
+        });
+        break;
+      
+      case 'camera':
+        onControlsChange({
+          ...currentControls,
+          cameraAngle: action.value
+        });
+        break;
+      
+      case 'message':
+        setDemoMessage(action.message || "");
+        break;
     }
   };
+
+  const startDemo = (scenarioId: string) => {
+    setActiveDemo(scenarioId);
+    setDemoProgress(0);
+    setDemoMessage("");
+    setIsPaused(false);
+  };
+
+  const stopDemo = () => {
+    setActiveDemo(null);
+    setDemoProgress(0);
+    setDemoMessage("");
+    setIsPaused(false);
+  };
+
+  const resetSystem = () => {
+    onControlsChange({
+      ...currentControls,
+      fanSpeed: 0,
+      filterSpeed: 0,
+      showFogger1: false,
+      showFogger2: false,
+      damperStates: {
+        fresh1: false,
+        fresh2: false,
+        exhaust1: false,
+        exhaust2: false,
+        return1: false,
+        return2: false,
+      },
+      cameraAngle: 'perspective'
+    });
+    setDemoMessage("System reset to default state");
+    setTimeout(() => setDemoMessage(""), 3000);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Demo Status */}
+      {activeDemo && (
+        <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-blue-800">
+              {demoScenarios.find(s => s.id === activeDemo)?.name}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsPaused(!isPaused)}
+              >
+                {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+              </Button>
+              <Button size="sm" variant="outline" onClick={stopDemo}>
+                Stop
+              </Button>
+            </div>
+          </div>
+          <div className="w-full bg-blue-200 rounded-full h-2 mb-2">
+            <div 
+              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${demoProgress}%` }}
+            ></div>
+          </div>
+          {demoMessage && (
+            <p className="text-sm text-blue-700 font-medium">{demoMessage}</p>
+          )}
+        </div>
+      )}
+
+      {/* Demo Scenarios */}
+      <div className="space-y-3">
+        {demoScenarios.map(scenario => (
+          <div 
+            key={scenario.id}
+            className={`p-3 rounded-lg border transition-all duration-200 ${
+              activeDemo === scenario.id 
+                ? 'border-blue-500 bg-blue-50' 
+                : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex-1">
+                <h4 className="font-medium text-sm text-gray-900 mb-1">
+                  {scenario.name}
+                </h4>
+                <p className="text-xs text-gray-600 mb-2">
+                  {scenario.description}
+                </p>
+                <Badge variant="outline" className="text-xs">
+                  {scenario.duration / 1000}s duration
+                </Badge>
+              </div>
+              <Button
+                size="sm"
+                variant={activeDemo === scenario.id ? "default" : "outline"}
+                onClick={() => startDemo(scenario.id)}
+                disabled={activeDemo === scenario.id}
+                className="ml-3"
+              >
+                <Play className="w-3 h-3 mr-1" />
+                Start
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Quick Actions */}
+      <div className="border-t pt-4 space-y-2">
+        <h4 className="font-medium text-sm text-gray-900 mb-3">Quick Actions</h4>
+        
+        <Button 
+          onClick={resetSystem} 
+          variant="outline" 
+          className="w-full text-sm"
+        >
+          <RotateCcw className="w-4 h-4 mr-2" />
+          Reset System
+        </Button>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Button 
+            size="sm"
+            variant="outline"
+            onClick={() => onControlsChange({
+              ...currentControls,
+              fanSpeed: 75,
+              filterSpeed: 45,
+              showFogger1: true,
+              showFogger2: true,
+              damperStates: {
+                ...currentControls.damperStates,
+                fresh1: true,
+                fresh2: true,
+                exhaust1: true,
+                exhaust2: true
+              }
+            })}
+          >
+            <Zap className="w-3 h-3 mr-1" />
+            Max Power
+          </Button>
+          <Button 
+            size="sm"
+            variant="outline"
+            onClick={() => onControlsChange({
+              ...currentControls,
+              fanSpeed: 25,
+              filterSpeed: 15,
+              showFogger1: false,
+              showFogger2: false,
+              damperStates: {
+                fresh1: true,
+                fresh2: false,
+                exhaust1: false,
+                exhaust2: true,
+                return1: true,
+                return2: false
+              }
+            })}
+          >
+            <Settings className="w-3 h-3 mr-1" />
+            Eco Mode
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Error boundary for 3D content
+function Scene3DContent({ controls, onComponentSelect }: any) {
+  try {
+    return (
+      <>
+        {/* Lighting */}
+        <ambientLight intensity={0.4} />
+        <directionalLight
+          position={[5, 10, 7]}
+          intensity={controls.lightIntensity}
+          castShadow
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+        />
+        
+        {/* Grid */}
+        {controls.showGrid && <Grid infiniteGrid />}
+        
+        {/* Camera Controller */}
+        <CameraController angle={controls.cameraAngle} />
+        
+        {/* HVAC System */}
+        <HVACSystem
+          fanSpeed={controls.fanSpeed}
+          filterSpeed={controls.filterSpeed}
+          wallOpacity={controls.wallOpacity}
+          showFog={controls.showFogger1 || controls.showFogger2}
+          fogIntensity={(controls.fogger1Intensity + controls.fogger2Intensity) / 200}
+          damperStates={controls.damperStates}
+          showAirflow={controls.showAirflow}
+          wireframe={controls.wireframe}
+          selectedComponent={null}
+          onComponentSelect={onComponentSelect}
+        />
+        
+        {/* Controls */}
+        <OrbitControls
+          enableDamping
+          dampingFactor={0.05}
+          minDistance={3}
+          maxDistance={50}
+          enableTouchZoom
+          enablePan
+        />
+      </>
+    );
+  } catch (error) {
+    console.error('3D Scene Error:', error);
+    return (
+      <Html center>
+        <div className="text-center p-4 bg-red-50 rounded-lg border border-red-200">
+          <p className="text-red-600 font-medium mb-2">3D Scene Error</p>
+          <p className="text-sm text-red-500">Unable to load 3D visualization</p>
+          <button 
+            onClick={() => window.location.reload()} 
+            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700"
+          >
+            Reload
+          </button>
+        </div>
+      </Html>
+    );
+  }
+}
+
+// Main Component
+export function HVACView3D({ className }: HVACView3DProps) {
+  const { state } = useHVAC();
+  const [animationPlaying, setAnimationPlaying] = useState(true);
+  const [selectedComponent, setSelectedComponent] = useState<string | null>(null);
+  const [showInfo, setShowInfo] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Control states
+  const [controls, setControls] = useState({
+    fanSpeed: 50,
+    filterSpeed: 30,
+    wallOpacity: 0.7,
+    lightIntensity: 0.8,
+    cameraAngle: 'perspective',
+    wireframe: false,
+    showGrid: true,
+    showAxes: false,
+    backgroundMode: 'gradient',
+    showAirflow: true,
+    airflowSpeed: 1.0,
+    showFogger1: true,
+    showFogger2: true,
+    fogger1Intensity: 0.8,
+    fogger2Intensity: 0.75,
+    damperStates: {
+      fresh1: false,
+      fresh2: false,
+      exhaust1: true,
+      exhaust2: true,
+      return1: false,
+      return2: false,
+    }
+  });
+
+  const handleComponentSelect = useCallback((id: string) => {
+    setSelectedComponent(id);
+    setShowInfo(true);
+  }, []);
 
   const toggleFullscreen = () => {
     if (!isFullscreen) {
@@ -860,31 +938,27 @@ export function HVACView3D({ className }: HVACView3DProps) {
   };
 
   const exportScene = () => {
-    const canvas = canvasRef.current;
+    const canvas = containerRef.current?.querySelector('canvas');
     if (canvas) {
-      const link = document.createElement("a");
+      const link = document.createElement('a');
       link.download = `hvac-3d-view-${Date.now()}.png`;
       link.href = canvas.toDataURL();
       link.click();
     }
   };
 
-  const selectedComponent = selectedObject
-    ? components3D.find((c) => c.id === selectedObject)
-    : null;
-
   return (
-    <div className="space-y-6">
+    <div className={cn("space-y-6", className)}>
       <div className="flex items-center justify-between">
         <h2 className="text-3xl font-bold text-gray-900 border-b-2 border-purple-500 pb-2">
           3D HVAC Visualization
         </h2>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="bg-purple-50">
-            {components3D.length} Components
+            Real-time 3D
           </Badge>
           <Badge variant="outline" className="bg-blue-50">
-            Quality: {renderQuality}
+            Interactive
           </Badge>
           {animationPlaying && (
             <Badge variant="outline" className="bg-green-50">
@@ -898,14 +972,14 @@ export function HVACView3D({ className }: HVACView3DProps) {
         {/* Control Panel */}
         <div className="lg:col-span-1 space-y-4">
           <Tabs defaultValue="view" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="view">View</TabsTrigger>
               <TabsTrigger value="animation">Animation</TabsTrigger>
-              <TabsTrigger value="analysis">Analysis</TabsTrigger>
+              <TabsTrigger value="system">System</TabsTrigger>
+              <TabsTrigger value="demo">Demo</TabsTrigger>
             </TabsList>
 
             <TabsContent value="view" className="space-y-4">
-              {/* View Controls */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
@@ -915,38 +989,33 @@ export function HVACView3D({ className }: HVACView3DProps) {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Background</Label>
+                    <Label>Camera Angle</Label>
                     <Select
-                      value={controls.backgroundMode}
+                      value={controls.cameraAngle}
                       onValueChange={(value) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          backgroundMode: value,
-                        }))
+                        setControls(prev => ({ ...prev, cameraAngle: value }))
                       }
                     >
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="gradient">Gradient</SelectItem>
-                        <SelectItem value="solid">Solid</SelectItem>
-                        <SelectItem value="transparent">Transparent</SelectItem>
+                        <SelectItem value="perspective">Perspective</SelectItem>
+                        <SelectItem value="top">Top View</SelectItem>
+                        <SelectItem value="front">Front View</SelectItem>
+                        <SelectItem value="side">Side View</SelectItem>
+                        <SelectItem value="supply-side">Supply Side</SelectItem>
+                        <SelectItem value="return-side">Return Side</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>
-                      Lighting: {controls.lightIntensity.toFixed(1)}
-                    </Label>
+                    <Label>Light Intensity: {controls.lightIntensity.toFixed(1)}</Label>
                     <Slider
                       value={[controls.lightIntensity]}
                       onValueChange={([value]) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          lightIntensity: value,
-                        }))
+                        setControls(prev => ({ ...prev, lightIntensity: value }))
                       }
                       min={0.1}
                       max={2.0}
@@ -955,13 +1024,11 @@ export function HVACView3D({ className }: HVACView3DProps) {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>
-                      Wall Opacity: {(controls.wallOpacity * 100).toFixed(0)}%
-                    </Label>
+                    <Label>Wall Opacity: {(controls.wallOpacity * 100).toFixed(0)}%</Label>
                     <Slider
                       value={[controls.wallOpacity]}
                       onValueChange={([value]) =>
-                        setControls((prev) => ({ ...prev, wallOpacity: value }))
+                        setControls(prev => ({ ...prev, wallOpacity: value }))
                       }
                       min={0.1}
                       max={1.0}
@@ -975,10 +1042,7 @@ export function HVACView3D({ className }: HVACView3DProps) {
                       id="showGrid"
                       checked={controls.showGrid}
                       onChange={(e) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          showGrid: e.target.checked,
-                        }))
+                        setControls(prev => ({ ...prev, showGrid: e.target.checked }))
                       }
                     />
                     <Label htmlFor="showGrid">Show Grid</Label>
@@ -988,99 +1052,23 @@ export function HVACView3D({ className }: HVACView3DProps) {
                     <input
                       type="checkbox"
                       id="wireframe"
-                      checked={controls.wireframeMode}
+                      checked={controls.wireframe}
                       onChange={(e) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          wireframeMode: e.target.checked,
-                        }))
+                        setControls(prev => ({ ...prev, wireframe: e.target.checked }))
                       }
                     />
                     <Label htmlFor="wireframe">Wireframe Mode</Label>
                   </div>
-
-                  <div className="space-y-2">
-                    <Label>Render Quality</Label>
-                    <Select
-                      value={renderQuality}
-                      onValueChange={(value: any) => setRenderQuality(value)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="low">Low</SelectItem>
-                        <SelectItem value="medium">Medium</SelectItem>
-                        <SelectItem value="high">High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Component Visibility */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Layers className="w-5 h-5" />
-                    Components
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ScrollArea className="h-40">
-                    <div className="space-y-2">
-                      {[
-                        "building",
-                        "fan",
-                        "airwasher",
-                        "filter",
-                        "damper",
-                        "coil",
-                        "duct",
-                      ].map((type) => {
-                        const count = components3D.filter(
-                          (c) => c.type === type,
-                        ).length;
-                        return (
-                          <div
-                            key={type}
-                            className="flex items-center justify-between"
-                          >
-                            <span className="text-sm capitalize">
-                              {type}s ({count})
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => {
-                                // Toggle visibility for component type
-                                setControls((prev) => ({
-                                  ...prev,
-                                  componentHighlight:
-                                    prev.componentHighlight === type
-                                      ? "none"
-                                      : type,
-                                }));
-                              }}
-                            >
-                              <Eye className="w-3 h-3" />
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </ScrollArea>
                 </CardContent>
               </Card>
             </TabsContent>
 
             <TabsContent value="animation" className="space-y-4">
-              {/* Animation Controls */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Activity className="w-5 h-5" />
-                    Animation
+                    Animation Controls
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -1097,16 +1085,8 @@ export function HVACView3D({ className }: HVACView3DProps) {
                       )}
                       {animationPlaying ? "Pause" : "Play"}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setAudioEnabled(!audioEnabled)}
-                    >
-                      {audioEnabled ? (
-                        <Volume2 className="w-4 h-4" />
-                      ) : (
-                        <VolumeX className="w-4 h-4" />
-                      )}
+                    <Button size="sm" variant="outline" onClick={() => setControls(prev => ({ ...prev, fanSpeed: 0, filterSpeed: 0 }))}>
+                      <RotateCcw className="w-4 h-4" />
                     </Button>
                   </div>
 
@@ -1115,7 +1095,7 @@ export function HVACView3D({ className }: HVACView3DProps) {
                     <Slider
                       value={[controls.fanSpeed]}
                       onValueChange={([value]) =>
-                        setControls((prev) => ({ ...prev, fanSpeed: value }))
+                        setControls(prev => ({ ...prev, fanSpeed: value }))
                       }
                       min={0}
                       max={100}
@@ -1128,7 +1108,7 @@ export function HVACView3D({ className }: HVACView3DProps) {
                     <Slider
                       value={[controls.filterSpeed]}
                       onValueChange={([value]) =>
-                        setControls((prev) => ({ ...prev, filterSpeed: value }))
+                        setControls(prev => ({ ...prev, filterSpeed: value }))
                       }
                       min={0}
                       max={100}
@@ -1136,34 +1116,13 @@ export function HVACView3D({ className }: HVACView3DProps) {
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label>
-                      Airflow Speed: {controls.airflowSpeed.toFixed(1)}x
-                    </Label>
-                    <Slider
-                      value={[controls.airflowSpeed]}
-                      onValueChange={([value]) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          airflowSpeed: value,
-                        }))
-                      }
-                      min={0.1}
-                      max={3.0}
-                      step={0.1}
-                    />
-                  </div>
-
                   <div className="flex items-center space-x-2">
                     <input
                       type="checkbox"
                       id="airflow"
-                      checked={controls.airflow}
+                      checked={controls.showAirflow}
                       onChange={(e) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          airflow: e.target.checked,
-                        }))
+                        setControls(prev => ({ ...prev, showAirflow: e.target.checked }))
                       }
                     />
                     <Label htmlFor="airflow">Show Airflow</Label>
@@ -1176,15 +1135,10 @@ export function HVACView3D({ className }: HVACView3DProps) {
                         id="fogger1"
                         checked={controls.showFogger1}
                         onChange={(e) =>
-                          setControls((prev) => ({
-                            ...prev,
-                            showFogger1: e.target.checked,
-                          }))
+                          setControls(prev => ({ ...prev, showFogger1: e.target.checked }))
                         }
                       />
-                      <Label htmlFor="fogger1" className="text-sm">
-                        Fogger 1
-                      </Label>
+                      <Label htmlFor="fogger1" className="text-sm">Fogger 1</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <input
@@ -1192,208 +1146,87 @@ export function HVACView3D({ className }: HVACView3DProps) {
                         id="fogger2"
                         checked={controls.showFogger2}
                         onChange={(e) =>
-                          setControls((prev) => ({
-                            ...prev,
-                            showFogger2: e.target.checked,
-                          }))
+                          setControls(prev => ({ ...prev, showFogger2: e.target.checked }))
                         }
                       />
-                      <Label htmlFor="fogger2" className="text-sm">
-                        Fogger 2
-                      </Label>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        id="freshDamper1"
-                        checked={controls.freshDamper1}
-                        onChange={(e) =>
-                          setControls((prev) => ({
-                            ...prev,
-                            freshDamper1: e.target.checked,
-                          }))
-                        }
-                      />
-                      <Label htmlFor="freshDamper1" className="text-sm">
-                        Fresh Damper 1
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        id="exhaustDamper1"
-                        checked={controls.exhaustDamper1}
-                        onChange={(e) =>
-                          setControls((prev) => ({
-                            ...prev,
-                            exhaustDamper1: e.target.checked,
-                          }))
-                        }
-                      />
-                      <Label htmlFor="exhaustDamper1" className="text-sm">
-                        Exhaust Damper 1
-                      </Label>
+                      <Label htmlFor="fogger2" className="text-sm">Fogger 2</Label>
                     </div>
                   </div>
                 </CardContent>
               </Card>
             </TabsContent>
 
-            <TabsContent value="analysis" className="space-y-4">
-              {/* Environmental Data */}
+            <TabsContent value="system" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <Gauge className="w-5 h-5" />
-                    Environmental Data
-                  </CardTitle>
+                  <CardTitle className="text-lg">Damper Controls</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      id="showTemp"
-                      checked={controls.showTemperature}
-                      onChange={(e) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          showTemperature: e.target.checked,
-                        }))
-                      }
-                    />
-                    <Label htmlFor="showTemp">Temperature</Label>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      id="showPressure"
-                      checked={controls.showPressure}
-                      onChange={(e) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          showPressure: e.target.checked,
-                        }))
-                      }
-                    />
-                    <Label htmlFor="showPressure">Pressure</Label>
-                  </div>
-
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      id="showHumidity"
-                      checked={controls.showHumidity}
-                      onChange={(e) =>
-                        setControls((prev) => ({
-                          ...prev,
-                          showHumidity: e.target.checked,
-                        }))
-                      }
-                    />
-                    <Label htmlFor="showHumidity">Humidity</Label>
-                  </div>
-
-                  {state.projectData.indoorTemp && (
-                    <div className="p-3 bg-blue-50 rounded-lg">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Thermometer className="w-4 h-4 text-blue-600" />
-                        <span className="text-sm font-medium">
-                          Current Conditions
-                        </span>
-                      </div>
-                      <div className="text-sm space-y-1">
-                        <p>Temperature: {state.projectData.indoorTemp}°C</p>
-                        <p>Humidity: {state.projectData.relativeHumidity}%</p>
-                        <p>
-                          Airflow: {state.projectData.airflowRequirements} m³/s
-                        </p>
-                      </div>
+                <CardContent className="space-y-3">
+                  {Object.entries(controls.damperStates).map(([key, value]) => (
+                    <div key={key} className="flex items-center justify-between">
+                      <Label className="text-sm capitalize">{key.replace(/(\d+)/, ' $1')}</Label>
+                      <Button
+                        size="sm"
+                        variant={value ? "default" : "outline"}
+                        onClick={() => 
+                          setControls(prev => ({
+                            ...prev,
+                            damperStates: {
+                              ...prev.damperStates,
+                              [key]: !value
+                            }
+                          }))
+                        }
+                      >
+                        {value ? "Open" : "Closed"}
+                      </Button>
                     </div>
-                  )}
+                  ))}
                 </CardContent>
               </Card>
 
-              {/* System Performance */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">System Performance</CardTitle>
+                  <CardTitle className="text-lg">Actions</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Fan Efficiency</span>
-                      <span>85%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-green-500 h-2 rounded-full"
-                        style={{ width: "85%" }}
-                      ></div>
-                    </div>
-                  </div>
+                <CardContent className="space-y-2">
+                  <Button onClick={toggleFullscreen} className="w-full">
+                    {isFullscreen ? (
+                      <Minimize className="w-4 h-4 mr-2" />
+                    ) : (
+                      <Maximize className="w-4 h-4 mr-2" />
+                    )}
+                    {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                  </Button>
+                  <Button onClick={exportScene} variant="outline" className="w-full">
+                    <Download className="w-4 h-4 mr-2" />
+                    Export Image
+                  </Button>
+                  <Button variant="outline" className="w-full">
+                    <Share2 className="w-4 h-4 mr-2" />
+                    Share View
+                  </Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Filter Efficiency</span>
-                      <span>95%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-blue-500 h-2 rounded-full"
-                        style={{ width: "95%" }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span>Humidification</span>
-                      <span>78%</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div
-                        className="bg-cyan-500 h-2 rounded-full"
-                        style={{ width: "78%" }}
-                      ></div>
-                    </div>
-                  </div>
+            <TabsContent value="demo" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Activity className="w-5 h-5" />
+                    Demo Scenarios
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <DemoControls 
+                    onControlsChange={setControls}
+                    currentControls={controls}
+                  />
                 </CardContent>
               </Card>
             </TabsContent>
           </Tabs>
-
-          {/* Action Buttons */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button onClick={toggleFullscreen} className="w-full">
-                {isFullscreen ? (
-                  <Minimize className="w-4 h-4 mr-2" />
-                ) : (
-                  <Maximize className="w-4 h-4 mr-2" />
-                )}
-                {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-              </Button>
-              <Button
-                onClick={exportScene}
-                variant="outline"
-                className="w-full"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Export Image
-              </Button>
-              <Button variant="outline" className="w-full">
-                <Share2 className="w-4 h-4 mr-2" />
-                Share View
-              </Button>
-            </CardContent>
-          </Card>
         </div>
 
         {/* 3D Viewport */}
@@ -1401,28 +1234,29 @@ export function HVACView3D({ className }: HVACView3DProps) {
           <Card className="h-[800px] relative overflow-hidden">
             <CardContent className="p-0 h-full">
               <div ref={containerRef} className="w-full h-full relative">
-                {isLoading ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
-                    <div className="text-center">
-                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
-                      <p className="text-gray-600">Loading 3D Scene...</p>
-                    </div>
-                  </div>
-                ) : (
-                  <canvas
-                    ref={canvasRef}
-                    className="w-full h-full cursor-pointer"
-                    onClick={handleCanvasClick}
-                  />
-                )}
+                <Canvas
+                  camera={{ position: [20, 15, 20], fov: 60 }}
+                  shadows
+                  style={{ background: controls.backgroundMode === 'gradient' 
+                    ? 'linear-gradient(to bottom, #87CEEB, #E0F6FF)' 
+                    : '#f5f5f5' 
+                  }}
+                >
+                  <Suspense fallback={<Loader />}>
+                    <Scene3DContent 
+                      controls={controls} 
+                      onComponentSelect={handleComponentSelect}
+                    />
+                  </Suspense>
+                </Canvas>
 
-                {/* Floating Info Panel */}
+                {/* Component Info Panel */}
                 {selectedComponent && showInfo && (
                   <Card className="absolute top-4 right-4 w-80 max-h-96 overflow-auto">
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg">
-                          {selectedComponent.name}
+                          {selectedComponent.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
                         </CardTitle>
                         <Button
                           size="sm"
@@ -1434,179 +1268,44 @@ export function HVACView3D({ className }: HVACView3DProps) {
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                      <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div className="text-sm space-y-2">
                         <div>
-                          <span className="font-medium">Type:</span>
-                          <p className="capitalize">{selectedComponent.type}</p>
+                          <span className="font-medium">Component ID:</span>
+                          <p className="text-gray-600">{selectedComponent}</p>
                         </div>
                         <div>
                           <span className="font-medium">Status:</span>
-                          <p
-                            className={
-                              selectedComponent.animated
-                                ? "text-green-600"
-                                : "text-gray-600"
-                            }
-                          >
-                            {selectedComponent.animated ? "Active" : "Static"}
+                          <p className="text-green-600">Active</p>
+                        </div>
+                        <div>
+                          <span className="font-medium">Type:</span>
+                          <p className="text-gray-600">
+                            {selectedComponent.includes('fan') ? 'Ventilation Fan' :
+                             selectedComponent.includes('filter') ? 'Rotary Filter' :
+                             selectedComponent.includes('damper') ? 'Air Damper' : 'System Component'}
                           </p>
                         </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h4 className="font-medium text-sm">Properties:</h4>
-                        <div className="text-sm space-y-1">
-                          {Object.entries(selectedComponent.properties).map(
-                            ([key, value]) => (
-                              <div key={key} className="flex justify-between">
-                                <span className="capitalize">
-                                  {key.replace(/([A-Z])/g, " $1")}:
-                                </span>
-                                <span className="font-medium">
-                                  {typeof value === "boolean"
-                                    ? value
-                                      ? "Yes"
-                                      : "No"
-                                    : typeof value === "number"
-                                      ? value.toLocaleString()
-                                      : value}
-                                </span>
-                              </div>
-                            ),
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h4 className="font-medium text-sm">Dimensions:</h4>
-                        <div className="text-sm">
-                          <p>X: {selectedComponent.scale.x.toFixed(2)}m</p>
-                          <p>Y: {selectedComponent.scale.y.toFixed(2)}m</p>
-                          <p>Z: {selectedComponent.scale.z.toFixed(2)}m</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <h4 className="font-medium text-sm">Position:</h4>
-                        <div className="text-sm">
-                          <p>X: {selectedComponent.position.x.toFixed(1)}m</p>
-                          <p>Y: {selectedComponent.position.y.toFixed(1)}m</p>
-                          <p>Z: {selectedComponent.position.z.toFixed(1)}m</p>
-                        </div>
+                        {selectedComponent.includes('fan') && (
+                          <div>
+                            <span className="font-medium">Speed:</span>
+                            <p className="text-gray-600">{controls.fanSpeed}% ({(controls.fanSpeed * 18).toFixed(0)} RPM)</p>
+                          </div>
+                        )}
+                        {selectedComponent.includes('filter') && (
+                          <div>
+                            <span className="font-medium">Rotation Speed:</span>
+                            <p className="text-gray-600">{controls.filterSpeed}% ({(controls.filterSpeed * 2).toFixed(0)} RPM)</p>
+                          </div>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
                 )}
-
-                {/* Performance Overlay */}
-                <div className="absolute bottom-4 left-4 bg-black bg-opacity-50 text-white p-2 rounded text-sm">
-                  <p>Components: {components3D.length}</p>
-                  <p>Particles: {animationState.airflowParticles.length}</p>
-                  <p>FPS: {animationPlaying ? "60" : "0"}</p>
-                </div>
               </div>
             </CardContent>
           </Card>
         </div>
       </div>
-
-      {/* System Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Info className="w-5 h-5" />
-            System Overview
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <h4 className="font-medium">Equipment Summary</h4>
-              <div className="text-sm space-y-1">
-                <p>
-                  Fans: {components3D.filter((c) => c.type === "fan").length}
-                </p>
-                <p>
-                  Air Washers:{" "}
-                  {components3D.filter((c) => c.type === "airwasher").length}
-                </p>
-                <p>
-                  Filters:{" "}
-                  {components3D.filter((c) => c.type === "filter").length}
-                </p>
-                <p>
-                  Dampers:{" "}
-                  {components3D.filter((c) => c.type === "damper").length}
-                </p>
-                <p>
-                  Coils: {components3D.filter((c) => c.type === "coil").length}
-                </p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-medium">System Status</h4>
-              <div className="text-sm space-y-1">
-                <div
-                  className={`flex items-center gap-2 ${animationPlaying ? "text-green-600" : "text-gray-600"}`}
-                >
-                  <div
-                    className={`w-2 h-2 rounded-full ${animationPlaying ? "bg-green-500" : "bg-gray-400"}`}
-                  ></div>
-                  Animation: {animationPlaying ? "Running" : "Stopped"}
-                </div>
-                <div
-                  className={`flex items-center gap-2 ${controls.airflow ? "text-blue-600" : "text-gray-600"}`}
-                >
-                  <div
-                    className={`w-2 h-2 rounded-full ${controls.airflow ? "bg-blue-500" : "bg-gray-400"}`}
-                  ></div>
-                  Airflow: {controls.airflow ? "Active" : "Inactive"}
-                </div>
-                <div
-                  className={`flex items-center gap-2 ${controls.showFogger1 || controls.showFogger2 ? "text-cyan-600" : "text-gray-600"}`}
-                >
-                  <div
-                    className={`w-2 h-2 rounded-full ${controls.showFogger1 || controls.showFogger2 ? "bg-cyan-500" : "bg-gray-400"}`}
-                  ></div>
-                  Humidification:{" "}
-                  {controls.showFogger1 || controls.showFogger2
-                    ? "Active"
-                    : "Inactive"}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h4 className="font-medium">Performance Metrics</h4>
-              <div className="text-sm space-y-1">
-                <p>
-                  Total Capacity:{" "}
-                  {state.selectedEquipment
-                    .reduce(
-                      (sum, eq) => sum + (eq.specifications?.power || 0),
-                      0,
-                    )
-                    .toLocaleString()}{" "}
-                  W
-                </p>
-                <p>
-                  Airflow Rate: {state.projectData.airflowRequirements || "N/A"}{" "}
-                  m³/s
-                </p>
-                <p>
-                  Coverage Area:{" "}
-                  {(
-                    (parseFloat(state.buildingDimensions.length) || 0) *
-                    (parseFloat(state.buildingDimensions.width) || 0)
-                  ).toFixed(0)}{" "}
-                  m²
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
