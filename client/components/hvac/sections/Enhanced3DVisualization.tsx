@@ -487,6 +487,84 @@ function CameraController({ angle }: { angle: string }) {
   return null;
 }
 
+// Loading component
+function Loader() {
+  return (
+    <Html center>
+      <div className="flex flex-col items-center justify-center p-8">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mb-4"></div>
+        <p className="text-gray-600 font-medium">Loading 3D Scene...</p>
+        <p className="text-sm text-gray-500 mt-2">Initializing HVAC components</p>
+      </div>
+    </Html>
+  );
+}
+
+// Error boundary for 3D content
+function Scene3DContent({ controls, onComponentSelect }: any) {
+  try {
+    return (
+      <>
+        {/* Lighting */}
+        <ambientLight intensity={0.4} />
+        <directionalLight
+          position={[5, 10, 7]}
+          intensity={controls.lightIntensity}
+          castShadow
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+        />
+
+        {/* Grid */}
+        {controls.showGrid && <Grid infiniteGrid />}
+
+        {/* Camera Controller */}
+        <CameraController angle={controls.cameraAngle} />
+
+        {/* HVAC System */}
+        <HVACSystem
+          fanSpeed={controls.fanSpeed}
+          filterSpeed={controls.filterSpeed}
+          wallOpacity={controls.wallOpacity}
+          showFog={controls.showFogger1 || controls.showFogger2}
+          fogIntensity={(controls.fogger1Intensity + controls.fogger2Intensity) / 200}
+          damperStates={controls.damperStates}
+          showAirflow={controls.showAirflow}
+          wireframe={controls.wireframe}
+          selectedComponent={null}
+          onComponentSelect={onComponentSelect}
+        />
+
+        {/* Controls */}
+        <OrbitControls
+          enableDamping
+          dampingFactor={0.05}
+          minDistance={3}
+          maxDistance={50}
+          enableTouchZoom
+          enablePan
+        />
+      </>
+    );
+  } catch (error) {
+    console.error('3D Scene Error:', error);
+    return (
+      <Html center>
+        <div className="text-center p-4 bg-red-50 rounded-lg border border-red-200">
+          <p className="text-red-600 font-medium mb-2">3D Scene Error</p>
+          <p className="text-sm text-red-500">Unable to load 3D visualization</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-3 px-4 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700"
+          >
+            Reload
+          </button>
+        </div>
+      </Html>
+    );
+  }
+}
+
 // Main Component
 export function Enhanced3DVisualization() {
   const { state } = useHVAC();
