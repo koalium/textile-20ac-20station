@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useHVAC } from "@/context/HVACContext";
 import { cn } from "@/lib/utils";
+import { Enhanced3DDemo } from "./Enhanced3DDemo";
 
 interface HVACSystemProps {
   fanSpeed: number;
