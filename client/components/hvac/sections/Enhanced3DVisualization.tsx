@@ -1,6 +1,6 @@
-import React, { useRef, useEffect, useState, useCallback, Suspense } from "react";
+import React, { useRef, useEffect, useState, useCallback, Suspense, useMemo } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Grid, Edges, Text, Box, Cylinder, Sphere } from "@react-three/drei";
+import { OrbitControls, Grid, Edges, Text, Box, Cylinder, Sphere, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
