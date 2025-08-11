@@ -898,50 +898,15 @@ export function Enhanced3DVisualization() {
                 <Canvas
                   camera={{ position: [20, 15, 20], fov: 60 }}
                   shadows
-                  style={{ background: controls.backgroundMode === 'gradient' 
-                    ? 'linear-gradient(to bottom, #87CEEB, #E0F6FF)' 
-                    : '#f5f5f5' 
+                  style={{ background: controls.backgroundMode === 'gradient'
+                    ? 'linear-gradient(to bottom, #87CEEB, #E0F6FF)'
+                    : '#f5f5f5'
                   }}
                 >
-                  <Suspense fallback={null}>
-                    {/* Lighting */}
-                    <ambientLight intensity={0.4} />
-                    <directionalLight
-                      position={[5, 10, 7]}
-                      intensity={controls.lightIntensity}
-                      castShadow
-                      shadow-mapSize-width={1024}
-                      shadow-mapSize-height={1024}
-                    />
-                    
-                    {/* Grid */}
-                    {controls.showGrid && <Grid infiniteGrid />}
-                    
-                    {/* Camera Controller */}
-                    <CameraController angle={controls.cameraAngle} />
-                    
-                    {/* HVAC System */}
-                    <HVACSystem
-                      fanSpeed={controls.fanSpeed}
-                      filterSpeed={controls.filterSpeed}
-                      wallOpacity={controls.wallOpacity}
-                      showFog={controls.showFogger1 || controls.showFogger2}
-                      fogIntensity={(controls.fogger1Intensity + controls.fogger2Intensity) / 200}
-                      damperStates={controls.damperStates}
-                      showAirflow={controls.showAirflow}
-                      wireframe={controls.wireframe}
-                      selectedComponent={selectedComponent}
+                  <Suspense fallback={<Loader />}>
+                    <Scene3DContent
+                      controls={controls}
                       onComponentSelect={handleComponentSelect}
-                    />
-                    
-                    {/* Controls */}
-                    <OrbitControls
-                      enableDamping
-                      dampingFactor={0.05}
-                      minDistance={3}
-                      maxDistance={50}
-                      enableTouchZoom
-                      enablePan
                     />
                   </Suspense>
                 </Canvas>
