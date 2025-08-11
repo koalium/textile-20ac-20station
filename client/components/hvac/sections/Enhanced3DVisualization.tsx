@@ -652,10 +652,11 @@ export function Enhanced3DVisualization() {
         {/* Control Panel */}
         <div className="lg:col-span-1 space-y-4">
           <Tabs defaultValue="view" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="view">View</TabsTrigger>
               <TabsTrigger value="animation">Animation</TabsTrigger>
               <TabsTrigger value="system">System</TabsTrigger>
+              <TabsTrigger value="demo">Demo</TabsTrigger>
             </TabsList>
 
             <TabsContent value="view" className="space-y-4">
