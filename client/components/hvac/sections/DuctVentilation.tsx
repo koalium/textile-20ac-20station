@@ -212,9 +212,7 @@ export function DuctVentilation() {
         <h2 className="text-3xl font-bold text-gray-900 border-b-2 border-orange-500 pb-4">
           Duct & Ventilation
         </h2>
-        <p className="text-sm text-gray-600 mt-2">
-          🔗 Using Air Flow Station: <span className="font-semibold">{(currentAirflow * 3600).toLocaleString()} m³/h</span> ({currentAirflow.toFixed(2)} m³/s)
-        </p>
+        <AirFlowStationIndicator className="mt-2" />
       </div>
 
       {/* Supply Duct Block */}
