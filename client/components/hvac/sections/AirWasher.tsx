@@ -41,6 +41,7 @@ import {
   PrinterIcon,
   ArrowDownTrayIcon,
 } from "@heroicons/react/24/outline";
+import { AirFlowStationIndicator } from "../shared/AirFlowStationIndicator";
 
 // Air Washer Component Interface
 interface AirWasherComponent {
@@ -379,7 +380,7 @@ export function AirWasher() {
       note: "Riser support angle brackets"
     });
 
-    // 18. ناودانی پ��یه (Base gutter)
+    // 18. ناودانی پایه (Base gutter)
     bom.push({
       id: "base_gutter",
       description: "ناودانی پایه",
