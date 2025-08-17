@@ -223,19 +223,36 @@ export function AirflowCalculation() {
             </div>
           </div>
 
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <h4 className="font-semibold text-blue-800 mb-2">🔗 System Integration</h4>
-            <p className="text-sm text-blue-700">
-              This <strong>Air Flow Station</strong> value ({airFlowStation.totalAirflowM3Hr.toLocaleString()} m³/h)
-              is automatically used as the reference airflow in:
-            </p>
-            <ul className="text-sm text-blue-700 mt-2 list-disc list-inside space-y-1">
-              <li><strong>Air Washer System</strong> - For nozzle calculations and water flow requirements</li>
-              <li><strong>Fan & Motors</strong> - For fan sizing and capacity selection</li>
-              <li><strong>Duct & Ventilation</strong> - For duct sizing and velocity calculations</li>
-              <li><strong>Equipment Selection</strong> - For equipment capacity matching</li>
-              <li><strong>Energy Analysis</strong> - For power consumption calculations</li>
-            </ul>
+          <AirFlowStationIndicator showDetails className="mt-6" />
+
+          <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
+            <h4 className="font-semibold text-green-800 mb-2">✅ Sections Using This Air Flow Station</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-green-700">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span><strong>Air Washer System</strong> - Nozzle & water calculations</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span><strong>Fan & Motors</strong> - Fan sizing & capacity</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span><strong>Duct & Ventilation</strong> - Sizing & velocities</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span><strong>Equipment Selection</strong> - Capacity matching</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span><strong>Energy Analysis</strong> - Power calculations</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                <span><strong>3D Visualization</strong> - System display</span>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
