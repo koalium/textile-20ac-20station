@@ -379,7 +379,7 @@ export function AirWasher() {
       note: "Riser support angle brackets"
     });
 
-    // 18. ناودانی پایه (Base gutter)
+    // 18. ناودانی پ��یه (Base gutter)
     bom.push({
       id: "base_gutter",
       description: "ناودانی پایه",
@@ -499,6 +499,9 @@ export function AirWasher() {
               </h1>
               <p className="text-xl text-cyan-100 font-medium">
                 Advanced air washing and humidification design with detailed MTO/BOM
+              </p>
+              <p className="text-sm text-cyan-200 mt-1">
+                🔗 Using Air Flow Station: {(totalAirflow / 1000).toFixed(1)}k m³/h
               </p>
             </div>
           </div>
