@@ -1,12 +1,16 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect } from "react";
 import { useHVAC } from "../../../context/HVACContext";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
   PlusIcon,
   TrashIcon,
   ArrowPathIcon,
+  CalculatorIcon,
+  BuildingStorefrontIcon,
 } from "@heroicons/react/24/outline";
 
 export function AirflowCalculation() {
