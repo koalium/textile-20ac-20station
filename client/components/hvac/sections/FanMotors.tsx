@@ -44,11 +44,17 @@ interface FanSelection {
 }
 
 export function FanMotors() {
+  const { state } = useHVAC();
+
+  // Get total airflow from Air Flow Station
+  const totalAirflowM3Hr = parseFloat(state.projectData.airflowRequirements) || 20000;
+  const totalAirflowM3S = totalAirflowM3Hr / 3600;
+
   // Supply fan state
   const [supplyFan, setSupplyFan] = useState<FanSelection>({
     model: "F-1400A",
     count: 3,
-    airflow: 55,
+    airflow: totalAirflowM3S, // Use calculated airflow
     bladeAngle: 16,
     deltaP: 330,
   });
@@ -57,7 +63,7 @@ export function FanMotors() {
   const [returnFan, setReturnFan] = useState<FanSelection>({
     model: "F-1600A",
     count: 2,
-    airflow: 55,
+    airflow: totalAirflowM3S, // Use calculated airflow
     bladeAngle: 19,
     deltaP: 330,
   });
@@ -153,7 +159,7 @@ export function FanMotors() {
         callbacks: {
           title: function (context) {
             const airflow = context[0]?.parsed?.x || 0;
-            return `Airflow: ${airflow.toFixed(3)} m��/s`;
+            return `Airflow: ${airflow.toFixed(3)} m³/s`;
           },
           label: function (context) {
             const value = context.parsed.y;
