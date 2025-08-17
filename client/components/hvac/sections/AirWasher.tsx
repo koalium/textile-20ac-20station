@@ -86,8 +86,8 @@ export function AirWasher() {
   const [awEliminatorWidth, setAwEliminatorWidth] = useState<string>("3.0");
   const [awEliminatorSpaces, setAwEliminatorSpaces] = useState<string>("125");
 
-  // Get total airflow from state or use default
-  const totalAirflow = state.currentDesign?.airflow?.totalAirflow || 10000;
+  // Get total airflow from state (Air Flow Station) or use default
+  const totalAirflow = parseFloat(state.projectData.airflowRequirements) || 10000;
 
   // Enhanced Air Washer calculations with detailed MTO/BOM
   const calculateDetailedAirWasher = useMemo(() => {
@@ -412,7 +412,7 @@ export function AirWasher() {
     // 21. مهره شش گوش M8 (Hex nuts M8)
     bom.push({
       id: "hex_nuts_m8",
-      description: "مهره ��ش گوش M8",
+      description: "مهره شش گوش M8",
       specification: "M8 hex nuts",
       unit: "عدد",
       quantity: 2,
