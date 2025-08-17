@@ -21,20 +21,10 @@ export function DuctVentilation() {
     });
   };
 
-  // Get airflow from first AC unit's first space
+  // Get airflow from Air Flow Station (centralized)
   const getAirflow = () => {
-    if (state.acBlocks.length > 0 && state.acBlocks[0].spaces.length > 0) {
-      const space = state.acBlocks[0].spaces[0];
-      const width = parseFloat(space.width) || 0;
-      const length = parseFloat(space.length) || 0;
-      const height = parseFloat(space.height) || 0;
-      const ach = parseFloat(space.ach) || 0;
-
-      const volume = width * length * height;
-      const airflowM3S = (volume * ach) / 3600;
-      return airflowM3S;
-    }
-    return 37.27; // Default value
+    const totalAirflowM3Hr = parseFloat(state.projectData.airflowRequirements) || 134000; // Default fallback
+    return totalAirflowM3Hr / 3600; // Convert to m³/s
   };
 
   // Supply duct calculations
