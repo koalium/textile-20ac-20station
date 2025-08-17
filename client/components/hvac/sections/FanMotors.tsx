@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
+import { useHVAC } from "../../../context/HVACContext";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -152,7 +153,7 @@ export function FanMotors() {
         callbacks: {
           title: function (context) {
             const airflow = context[0]?.parsed?.x || 0;
-            return `Airflow: ${airflow.toFixed(3)} m³/s`;
+            return `Airflow: ${airflow.toFixed(3)} m��/s`;
           },
           label: function (context) {
             const value = context.parsed.y;
