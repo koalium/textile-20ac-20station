@@ -392,10 +392,10 @@ export function AirWasher() {
       note: "Base collection gutter"
     });
 
-    // 19. ب��ت پایه (Base brackets)
+    // 19. بست پایه (Base brackets)
     bom.push({
       id: "base_brackets",
-      description: "بست پایه",
+      description: "ب��ت پایه",
       specification: "2 x 50 x 210mm base mounting brackets",
       unit: "عدد",
       quantity: 2,
@@ -839,16 +839,41 @@ export function AirWasher() {
     return bom;
   }, [calculateDetailedAirWasher]);
 
-  // Calculate BOM summary
+  // Calculate BOM summary by categories
   const bomSummary = useMemo(() => {
-    const totalItems = generateDetailedBOM.length;
-    const totalQuantity = generateDetailedBOM.reduce((sum, item) => sum + item.quantity, 0);
-    const totalCost = generateDetailedBOM.reduce((sum, item) => sum + (item.totalCost || 0), 0);
-    
+    const bom = generateDetailedBOM;
+    const totalItems = bom.length;
+    const totalQuantity = bom.reduce((sum, item) => sum + item.quantity, 0);
+    const totalCost = bom.reduce((sum, item) => sum + (item.totalCost || 0), 0);
+
+    // Category breakdown
+    const nozzleBankItems = bom.slice(0, 21);
+    const airBaffleItems = bom.slice(21, 34);
+    const eliminatorItems = bom.slice(34, 51);
+    const filterItems = bom.slice(51);
+
     return {
       totalItems,
       totalQuantity,
       totalCost,
+      categories: {
+        nozzleBank: {
+          items: nozzleBankItems.length,
+          quantity: nozzleBankItems.reduce((sum, item) => sum + item.quantity, 0)
+        },
+        airBaffle: {
+          items: airBaffleItems.length,
+          quantity: airBaffleItems.reduce((sum, item) => sum + item.quantity, 0)
+        },
+        eliminator: {
+          items: eliminatorItems.length,
+          quantity: eliminatorItems.reduce((sum, item) => sum + item.quantity, 0)
+        },
+        filter: {
+          items: filterItems.length,
+          quantity: filterItems.reduce((sum, item) => sum + item.quantity, 0)
+        }
+      }
     };
   }, [generateDetailedBOM]);
 
@@ -1392,25 +1417,37 @@ export function AirWasher() {
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-teal-600">
-                    {calculateDetailedAirWasher.nozzles.total}
+                    {bomSummary.totalItems}
                   </div>
-                  <div className="text-sm text-gray-600">Total Nozzles</div>
+                  <div className="text-sm text-gray-600">BOM Items</div>
                 </div>
               </div>
 
               {/* Component Categories */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                 <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-teal-800 mb-2">Nozzle Bank (21 items)</h4>
-                  <p className="text-sm text-teal-700">Main spray system components including collectors, risers, and nozzles</p>
+                  <h4 className="font-semibold text-teal-800 mb-2">Nozzle Bank</h4>
+                  <div className="text-lg font-bold text-teal-600">{bomSummary.categories.nozzleBank.items} items</div>
+                  <div className="text-sm text-teal-600">{bomSummary.categories.nozzleBank.quantity} pieces</div>
+                  <p className="text-xs text-teal-700 mt-1">Collectors, risers, nozzles & accessories</p>
                 </div>
                 <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-cyan-800 mb-2">Air Baffle (13 items)</h4>
-                  <p className="text-sm text-cyan-700">Air distribution and mesh components for optimal airflow</p>
+                  <h4 className="font-semibold text-cyan-800 mb-2">Air Baffle</h4>
+                  <div className="text-lg font-bold text-cyan-600">{bomSummary.categories.airBaffle.items} items</div>
+                  <div className="text-sm text-cyan-600">{bomSummary.categories.airBaffle.quantity} pieces</div>
+                  <p className="text-xs text-cyan-700 mt-1">Gutters, mesh & air distribution</p>
                 </div>
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h4 className="font-semibold text-blue-800 mb-2">Eliminator & Filter (27 items)</h4>
-                  <p className="text-sm text-blue-700">Drift elimination and static water filter components</p>
+                  <h4 className="font-semibold text-blue-800 mb-2">Eliminator</h4>
+                  <div className="text-lg font-bold text-blue-600">{bomSummary.categories.eliminator.items} items</div>
+                  <div className="text-sm text-blue-600">{bomSummary.categories.eliminator.quantity} pieces</div>
+                  <p className="text-xs text-blue-700 mt-1">Drift elimination structure</p>
+                </div>
+                <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-indigo-800 mb-2">Static Filter</h4>
+                  <div className="text-lg font-bold text-indigo-600">{bomSummary.categories.filter.items} items</div>
+                  <div className="text-sm text-indigo-600">{bomSummary.categories.filter.quantity} pieces</div>
+                  <p className="text-xs text-indigo-700 mt-1">Water filtration system</p>
                 </div>
               </div>
 
@@ -1425,27 +1462,49 @@ export function AirWasher() {
                       <TableHead>Unit</TableHead>
                       <TableHead className="text-right">Quantity</TableHead>
                       <TableHead>Material</TableHead>
+                      <TableHead>Category</TableHead>
                       <TableHead>Note</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {generateDetailedBOM.map((item, index) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">{index + 1}</TableCell>
-                        <TableCell className="font-medium">{item.description}</TableCell>
-                        <TableCell className="text-sm text-gray-600">{item.specification}</TableCell>
-                        <TableCell>{item.unit}</TableCell>
-                        <TableCell className="text-right font-medium">{item.quantity}</TableCell>
-                        <TableCell>
-                          {item.material && (
-                            <Badge variant="outline" className="text-xs">
-                              {item.material}
+                    {generateDetailedBOM.map((item, index) => {
+                      let category = "Nozzle Bank";
+                      let categoryColor = "bg-teal-100 text-teal-800";
+
+                      if (index >= 21 && index < 34) {
+                        category = "Air Baffle";
+                        categoryColor = "bg-cyan-100 text-cyan-800";
+                      } else if (index >= 34 && index < 51) {
+                        category = "Eliminator";
+                        categoryColor = "bg-blue-100 text-blue-800";
+                      } else if (index >= 51) {
+                        category = "Static Filter";
+                        categoryColor = "bg-indigo-100 text-indigo-800";
+                      }
+
+                      return (
+                        <TableRow key={item.id}>
+                          <TableCell className="font-medium">{index + 1}</TableCell>
+                          <TableCell className="font-medium">{item.description}</TableCell>
+                          <TableCell className="text-sm text-gray-600">{item.specification}</TableCell>
+                          <TableCell>{item.unit}</TableCell>
+                          <TableCell className="text-right font-medium">{item.quantity}</TableCell>
+                          <TableCell>
+                            {item.material && (
+                              <Badge variant="outline" className="text-xs">
+                                {item.material}
+                              </Badge>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={`text-xs ${categoryColor}`}>
+                              {category}
                             </Badge>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-xs text-gray-500">{item.note}</TableCell>
-                      </TableRow>
-                    ))}
+                          </TableCell>
+                          <TableCell className="text-xs text-gray-500">{item.note}</TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
@@ -1524,17 +1583,72 @@ export function AirWasher() {
                 ))}
               </div>
 
+              {/* System Overview */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div className="bg-emerald-50 p-6 rounded-lg border border-emerald-200">
+                  <h4 className="font-semibold text-emerald-800 mb-4 flex items-center gap-2">
+                    <WrenchScrewdriverIcon className="w-5 h-5" />
+                    System Specifications
+                  </h4>
+                  <div className="space-y-3 text-sm text-emerald-700">
+                    <div>
+                      <h5 className="font-semibold mb-2">Nozzle Bank System:</h5>
+                      <ul className="space-y-1 list-disc list-inside">
+                        <li>Zone count: {calculateDetailedAirWasher.collector.count} zones</li>
+                        <li>Total nozzles: {calculateDetailedAirWasher.nozzles.total} units</li>
+                        <li>Water flow: {calculateDetailedAirWasher.water.flowLtrMin} L/min</li>
+                        <li>Collector length: {Math.round(calculateDetailedAirWasher.collector.length)}mm</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold mb-2">Air Baffle System:</h5>
+                      <ul className="space-y-1 list-disc list-inside">
+                        <li>Cross gutters: 2 units (1.5×88×{Math.round(calculateDetailedAirWasher.window.width-5)}mm)</li>
+                        <li>Longitudinal gutters: 10 units</li>
+                        <li>Mesh panels: {Math.ceil((calculateDetailedAirWasher.window.width * calculateDetailedAirWasher.window.height) / (300 * 600))} units (300×600mm)</li>
+                        <li>Mounting hardware: 108 pieces</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                  <h4 className="font-semibold text-blue-800 mb-4 flex items-center gap-2">
+                    <ChartBarIcon className="w-5 h-5" />
+                    Component Distribution
+                  </h4>
+                  <div className="space-y-3 text-sm text-blue-700">
+                    <div>
+                      <h5 className="font-semibold mb-2">Eliminator System:</h5>
+                      <ul className="space-y-1 list-disc list-inside">
+                        <li>Structural components: 17 steel parts</li>
+                        <li>Total weight: ~110 Kg (estimated)</li>
+                        <li>Trays: 2 units (various sizes)</li>
+                        <li>Discharge: 3" flange connection</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h5 className="font-semibold mb-2">Static Water Filter:</h5>
+                      <ul className="space-y-1 list-disc list-inside">
+                        <li>Filter mesh: 2 units (600×600mm)</li>
+                        <li>Frame components: 8 angle pieces</li>
+                        <li>Handles: 2 units (Ø8×230mm)</li>
+                        <li>Total weight: ~11 Kg (estimated)</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Design Recommendations */}
               <div className="bg-emerald-50 p-6 rounded-lg border border-emerald-200">
                 <h4 className="font-semibold text-emerald-800 mb-4 flex items-center gap-2">
                   <WrenchScrewdriverIcon className="w-5 h-5" />
-                  Design Recommendations
+                  Design Recommendations & Material Standards
                 </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-emerald-700">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-emerald-700">
                   <div>
-                    <h5 className="font-semibold mb-2">
-                      Optimal Operating Conditions:
-                    </h5>
+                    <h5 className="font-semibold mb-2">Optimal Operating Conditions:</h5>
                     <ul className="space-y-1 list-disc list-inside">
                       <li>Window air velocity: 1.5-2.0 m/s</li>
                       <li>Baffle air velocity: &lt; 2.5 m/s</li>
@@ -1549,7 +1663,18 @@ export function AirWasher() {
                       <li>Collector: PE material, 4" OD, 8mm thickness</li>
                       <li>Risers: PVC material, 1¼" OD, 3mm thickness</li>
                       <li>Bushes: PTFE/Teflon for chemical resistance</li>
-                      <li>All fasteners: Stainless steel recommended</li>
+                      <li>Angles: Steel 1.5-2mm thickness</li>
+                      <li>Fasteners: M5, M6, M8 stainless steel</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h5 className="font-semibold mb-2">Installation Notes:</h5>
+                    <ul className="space-y-1 list-disc list-inside">
+                      <li>Collector length: ww - 122mm</li>
+                      <li>Riser count per collector: cl/rs</li>
+                      <li>Total nozzles: rct × npr</li>
+                      <li>Air baffle mesh: Calculate from window area</li>
+                      <li>All dimensions in millimeters</li>
                     </ul>
                   </div>
                 </div>
