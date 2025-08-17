@@ -5,6 +5,7 @@ import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { AirFlowStationIndicator } from "../shared/AirFlowStationIndicator";
 import {
   PlusIcon,
   TrashIcon,
