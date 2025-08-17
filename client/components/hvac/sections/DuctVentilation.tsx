@@ -203,11 +203,18 @@ export function DuctVentilation() {
   const supplyAdvice = getSupplyAdvice();
   const returnAdvice = getReturnAdvice();
 
+  const currentAirflow = getAirflow();
+
   return (
     <div>
-      <h2 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-orange-500 pb-4">
-        Duct & Ventilation
-      </h2>
+      <div className="mb-8">
+        <h2 className="text-3xl font-bold text-gray-900 border-b-2 border-orange-500 pb-4">
+          Duct & Ventilation
+        </h2>
+        <p className="text-sm text-gray-600 mt-2">
+          🔗 Using Air Flow Station: <span className="font-semibold">{(currentAirflow * 3600).toLocaleString()} m³/h</span> ({currentAirflow.toFixed(2)} m³/s)
+        </p>
+      </div>
 
       {/* Supply Duct Block */}
       <Block
