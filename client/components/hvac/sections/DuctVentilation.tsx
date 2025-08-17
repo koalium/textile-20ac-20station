@@ -3,6 +3,7 @@ import { useHVAC } from "../../../context/HVACContext";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
+import { AirFlowStationIndicator } from "../shared/AirFlowStationIndicator";
 
 export function DuctVentilation() {
   const { state, dispatch } = useHVAC();
