@@ -204,7 +204,9 @@ export function AirWasher() {
     const calc = calculateDetailedAirWasher;
     const bom: AirWasherComponent[] = [];
 
-    // Nozzle Bank Components
+    // =================================
+    // NOZZLE BANK COMPONENTS
+    // =================================
     
     // 1. Collector
     bom.push({
@@ -390,7 +392,7 @@ export function AirWasher() {
       note: "Base collection gutter"
     });
 
-    // 19. بست پایه (Base brackets)
+    // 19. ب��ت پایه (Base brackets)
     bom.push({
       id: "base_brackets",
       description: "بست پایه",
@@ -418,6 +420,420 @@ export function AirWasher() {
       unit: "عدد",
       quantity: 2,
       note: "M8 hex nuts for base"
+    });
+
+    // =================================
+    // AIR BAFFLE COMPONENTS
+    // =================================
+
+    // 22. ناودانی عرضی (Cross gutters) - 2 pieces
+    bom.push({
+      id: "cross_gutters",
+      description: "ناودانی عرضی",
+      specification: `1.5 x 88 x ${Math.round(calc.window.width - 5)}mm cross gutters`,
+      unit: "عدد",
+      quantity: 2,
+      note: "Cross collection gutters"
+    });
+
+    // 23. ناودانی طولی (Longitudinal gutters) - 10 pieces
+    bom.push({
+      id: "longitudinal_gutters",
+      description: "ناودانی طولی",
+      specification: `1.5 x 84 x ${Math.round(calc.window.height - 5)}mm longitudinal gutters`,
+      unit: "عدد",
+      quantity: 10,
+      note: "Longitudinal collection gutters"
+    });
+
+    // 24. پیچ دو سو M5x50 (Double threaded bolts)
+    bom.push({
+      id: "double_threaded_bolts_m5x50",
+      description: "پیچ دو سو",
+      specification: "M5 x 50mm double threaded bolts",
+      unit: "عدد",
+      quantity: 30,
+      note: "Double threaded mounting bolts"
+    });
+
+    // 25. رولپلاک (Roll plugs)
+    bom.push({
+      id: "roll_plugs_5x50",
+      description: "رولپلاک",
+      specification: "5 x 50mm roll plugs",
+      unit: "عدد",
+      quantity: 30,
+      note: "Roll plug fasteners"
+    });
+
+    // 26. شبکه ایربافل (Air baffle mesh)
+    const abArea = 300 * 600; // 300x600mm per mesh
+    const totalMeshNeeded = Math.ceil((calc.window.width * calc.window.height) / abArea);
+    bom.push({
+      id: "air_baffle_mesh",
+      description: "شبکه ایربافل",
+      specification: "300 x 600mm air baffle mesh",
+      unit: "عدد",
+      quantity: totalMeshNeeded,
+      note: `Calculated from window area: ${Math.round(calc.window.area)}m²`
+    });
+
+    // 27. چفت (Clips)
+    bom.push({
+      id: "clips",
+      description: "چفت",
+      specification: "Mounting clips for air baffle",
+      unit: "عدد",
+      quantity: 108,
+      note: "Fixed quantity clips"
+    });
+
+    // 28. بست (Brackets)
+    bom.push({
+      id: "brackets",
+      description: "بست",
+      specification: "Mounting brackets for air baffle",
+      unit: "عدد",
+      quantity: 108,
+      note: "Fixed quantity brackets"
+    });
+
+    // 29. پیچ M6x40 (Hex bolts M6x40)
+    bom.push({
+      id: "hex_bolts_m6x40",
+      description: "پیچ M6x40",
+      specification: "M6 x 40mm hex bolts",
+      unit: "عدد",
+      quantity: 108,
+      note: "Mounting bolts M6x40"
+    });
+
+    // 30. مهره M6 (Hex nuts M6)
+    bom.push({
+      id: "hex_nuts_m6_extra",
+      description: "مهره M6",
+      specification: "M6 hex nuts for air baffle",
+      unit: "عدد",
+      quantity: 108,
+      note: "M6 hex nuts for air baffle"
+    });
+
+    // 31. ناودانی عرضی داخل (Inner cross gutters)
+    bom.push({
+      id: "inner_cross_gutters",
+      description: "ناودانی عرضی داخل",
+      specification: "1.5 x 88 x 900mm inner cross gutters",
+      unit: "عدد",
+      quantity: 2,
+      note: "Inner cross collection gutters"
+    });
+
+    // 32. ناودانی طولی داخل (Inner longitudinal gutters)
+    bom.push({
+      id: "inner_longitudinal_gutters",
+      description: "ناودانی طولی داخل",
+      specification: "1.5 x 88 x 600mm inner longitudinal gutters",
+      unit: "عدد",
+      quantity: 2,
+      note: "Inner longitudinal collection gutters"
+    });
+
+    // 33. ناودانی عرضی بیرون (Outer cross gutters)
+    bom.push({
+      id: "outer_cross_gutters",
+      description: "ناودانی عرضی بیرون",
+      specification: "1.5 x 88 x 900mm outer cross gutters",
+      unit: "عدد",
+      quantity: 2,
+      note: "Outer cross collection gutters"
+    });
+
+    // 34. ناودانی طولی بیرون (Outer longitudinal gutters)
+    bom.push({
+      id: "outer_longitudinal_gutters",
+      description: "ناودانی طولی بیرون",
+      specification: "1.5 x 88 x 600mm outer longitudinal gutters",
+      unit: "عدد",
+      quantity: 2,
+      note: "Outer longitudinal collection gutters"
+    });
+
+    // =================================
+    // ELIMINATOR COMPONENTS
+    // =================================
+
+    // 35. نبشی عرضی پایین 1 (Lower cross angle 1)
+    bom.push({
+      id: "lower_cross_angle_1",
+      description: "نبشی عرضی پایین 1",
+      specification: "1.5 x 97 x 2292mm lower cross angle",
+      unit: "Kg",
+      quantity: 6,
+      note: "Weight: 15.71 Kg"
+    });
+
+    // 36. نبشی عرضی پایین 2 (Lower cross angle 2)
+    bom.push({
+      id: "lower_cross_angle_2",
+      description: "نبشی عرضی پایین 2",
+      specification: "1.5 x 97 x 2128mm lower cross angle",
+      unit: "Kg",
+      quantity: 6,
+      note: "Weight: 14.58 Kg"
+    });
+
+    // 37. پایه (Base)
+    bom.push({
+      id: "eliminator_base",
+      description: "پایه",
+      specification: "1.5 x 250 x 275mm base plates",
+      unit: "Kg",
+      quantity: 5,
+      note: "Weight: 4.05 Kg"
+    });
+
+    // 38. پیچ شش گوش M8x25 (Hex bolts M8x25) - for eliminator
+    bom.push({
+      id: "eliminator_hex_bolts_m8x25",
+      description: "پیچ شش گوش",
+      specification: "M8 x 25mm hex bolts for eliminator",
+      unit: "Pcs",
+      quantity: 24,
+      note: "Eliminator mounting bolts"
+    });
+
+    // 39. مهره شش گوش M8 (Hex nuts M8) - for eliminator
+    bom.push({
+      id: "eliminator_hex_nuts_m8",
+      description: "مهره شش گوش M8",
+      specification: "M8 hex nuts for eliminator",
+      unit: "Pcs",
+      quantity: 24,
+      note: "M8 hex nuts for eliminator"
+    });
+
+    // 40. نبشی نردبانی (Ladder angle)
+    bom.push({
+      id: "ladder_angle",
+      description: "نبشی نردبانی",
+      specification: "1.5 x 97 x 1797mm ladder angle",
+      unit: "Kg",
+      quantity: 8,
+      note: "Weight: 16.42 Kg"
+    });
+
+    // 41. رابط نردبانی (Ladder connector)
+    bom.push({
+      id: "ladder_connector",
+      description: "رابط نردبانی",
+      specification: "1.5 x 77 x 270mm ladder connector",
+      unit: "Kg",
+      quantity: 20,
+      note: "Weight: 3.92 Kg"
+    });
+
+    // 42. نبشی عرضی بالا 1 (Upper cross angle 1)
+    bom.push({
+      id: "upper_cross_angle_1",
+      description: "نبشی عرضی بالا 1",
+      specification: "1.5 x 137 x 2292mm upper cross angle",
+      unit: "Kg",
+      quantity: 2,
+      note: "Weight: 7.39 Kg"
+    });
+
+    // 43. نبشی عرضی بالا 2 (Upper cross angle 2)
+    bom.push({
+      id: "upper_cross_angle_2",
+      description: "نبشی عرضی بالا 2",
+      specification: "1.5 x 137 x 2128mm upper cross angle",
+      unit: "Kg",
+      quantity: 2,
+      note: "Weight: 6.87 Kg"
+    });
+
+    // 44. درزگیر (Sealing strip)
+    bom.push({
+      id: "sealing_strip",
+      description: "درزگیر",
+      specification: "1.5 x 97 x 1723mm sealing strip",
+      unit: "Kg",
+      quantity: 8,
+      note: "Weight: 15.74 Kg"
+    });
+
+    // 45. ستون میانی (Middle column)
+    bom.push({
+      id: "middle_column",
+      description: "ستون میانی",
+      specification: "1.5 x 240 x 1723mm middle column",
+      unit: "Kg",
+      quantity: 4,
+      note: "Weight: 19.48 Kg"
+    });
+
+    // 46. سینی 1 (Tray 1)
+    bom.push({
+      id: "tray_1",
+      description: "سینی 1",
+      specification: "1.5 x 995 x 2292mm tray",
+      unit: "Kg",
+      quantity: 1,
+      note: "Weight: 26.85 Kg"
+    });
+
+    // 47. سینی 2 (Tray 2)
+    bom.push({
+      id: "tray_2",
+      description: "سینی 2",
+      specification: "1.5 x 995 x 2128mm tray",
+      unit: "Kg",
+      quantity: 1,
+      note: "Weight: 24.93 Kg"
+    });
+
+    // 48. رابط سینی (Tray connector)
+    bom.push({
+      id: "tray_connector",
+      description: "رابط سینی",
+      specification: "1.5 x 988 x 160mm tray connector",
+      unit: "Kg",
+      quantity: 1,
+      note: "Weight: 1.86 Kg"
+    });
+
+    // 49. پیچ شش گوش M6x10 (Hex bolts M6x10)
+    bom.push({
+      id: "hex_bolts_m6x10",
+      description: "پیچ شش گوش",
+      specification: "M6 x 10mm hex bolts",
+      unit: "Pcs",
+      quantity: 35,
+      note: "Small mounting bolts"
+    });
+
+    // 50. مهره شش گوش M6 (Hex nuts M6) - for eliminator
+    bom.push({
+      id: "eliminator_hex_nuts_m6",
+      description: "مهره شش گوش M6",
+      specification: "M6 hex nuts for eliminator",
+      unit: "Pcs",
+      quantity: 35,
+      note: "M6 hex nuts for eliminator"
+    });
+
+    // 51. فلنج تخلیه (Discharge flange)
+    bom.push({
+      id: "discharge_flange",
+      description: "فلنج تخلیه",
+      specification: "3 inch discharge flange",
+      unit: "Pcs",
+      quantity: 1,
+      note: "3 inch discharge connection"
+    });
+
+    // =================================
+    // STATIC WATER FILTER COMPONENTS
+    // =================================
+
+    // 52. صفحه ریل (Rail plate)
+    bom.push({
+      id: "rail_plate",
+      description: "صفحه ریل",
+      specification: "2 x 170 x 600mm rail plate",
+      unit: "Kg",
+      quantity: 2,
+      note: "Weight: 3.2 Kg"
+    });
+
+    // 53. نبشی ریل (Rail angle)
+    bom.push({
+      id: "rail_angle",
+      description: "نبشی ریل",
+      specification: "1.5 x 27 x 600mm rail angle",
+      unit: "Kg",
+      quantity: 8,
+      note: "Weight: 1.5 Kg"
+    });
+
+    // 54. نبشی عرضی داخل (Inner cross angle)
+    bom.push({
+      id: "filter_inner_cross_angle",
+      description: "نبشی عرضی داخل",
+      specification: "1.5 x 40 x 900mm inner cross angle",
+      unit: "Kg",
+      quantity: 4,
+      note: "Weight: 1.5 Kg"
+    });
+
+    // 55. نبشی طولی داخل (Inner longitudinal angle)
+    bom.push({
+      id: "filter_inner_long_angle",
+      description: "نبشی طولی داخل",
+      specification: "1.5 x 40 x 600mm inner longitudinal angle",
+      unit: "Kg",
+      quantity: 4,
+      note: "Weight: 1.1 Kg"
+    });
+
+    // 56. نبشی عرضی بیرون (Outer cross angle)
+    bom.push({
+      id: "filter_outer_cross_angle",
+      description: "نبشی عرضی بیرون",
+      specification: "2 x 43 x 900mm outer cross angle",
+      unit: "Kg",
+      quantity: 4,
+      note: "Weight: 2.5 Kg"
+    });
+
+    // 57. نبشی طولی بیرون (Outer longitudinal angle)
+    bom.push({
+      id: "filter_outer_long_angle",
+      description: "نبشی طولی بیرون",
+      specification: "2 x 43 x 600mm outer longitudinal angle",
+      unit: "Kg",
+      quantity: 4,
+      note: "Weight: 2.1 Kg"
+    });
+
+    // 58. توری (Mesh)
+    bom.push({
+      id: "filter_mesh",
+      description: "توری",
+      specification: "600 x 600mm filter mesh",
+      unit: "Pcs",
+      quantity: 2,
+      note: "Static water filter mesh"
+    });
+
+    // 59. دستگیره (Handle)
+    bom.push({
+      id: "filter_handle",
+      description: "دستگیره",
+      specification: "Ø 8 x 230mm handle",
+      unit: "Kg",
+      quantity: 2,
+      note: "Weight: 0.2 Kg"
+    });
+
+    // 60. پیچ دوسو M5x50 (Double threaded bolts M5x50) - for filter
+    bom.push({
+      id: "filter_double_threaded_bolts",
+      description: "پیچ دوسو",
+      specification: "M5 x 50mm double threaded bolts for filter",
+      unit: "Pcs",
+      quantity: 6,
+      note: "Filter mounting bolts"
+    });
+
+    // 61. رولپلاگ (Roll plugs) - for filter
+    bom.push({
+      id: "filter_roll_plugs",
+      description: "رولپلاگ",
+      specification: "6 x 40mm roll plugs for filter",
+      unit: "Pcs",
+      quantity: 6,
+      note: "Filter roll plug fasteners"
     });
 
     return bom;
@@ -941,8 +1357,8 @@ export function AirWasher() {
                 <div className="flex items-center gap-3">
                   <ListBulletIcon className="w-6 h-6 text-blue-600" />
                   <div>
-                    <CardTitle className="text-2xl">Detailed Bill of Materials (BOM)</CardTitle>
-                    <p className="text-gray-600">Air Washer nozzle bank components</p>
+                    <CardTitle className="text-2xl">Comprehensive Air Washer BOM</CardTitle>
+                    <p className="text-gray-600">Complete material take-off including nozzle bank, air baffle, eliminator & filter</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -959,7 +1375,7 @@ export function AirWasher() {
             </CardHeader>
             <CardContent>
               {/* BOM Summary */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 p-4 bg-gray-50 rounded-lg">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-blue-600">{bomSummary.totalItems}</div>
                   <div className="text-sm text-gray-600">Total Items</div>
@@ -973,6 +1389,28 @@ export function AirWasher() {
                     {bomSummary.totalCost > 0 ? `$${bomSummary.totalCost.toLocaleString()}` : 'TBD'}
                   </div>
                   <div className="text-sm text-gray-600">Total Cost</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-teal-600">
+                    {calculateDetailedAirWasher.nozzles.total}
+                  </div>
+                  <div className="text-sm text-gray-600">Total Nozzles</div>
+                </div>
+              </div>
+
+              {/* Component Categories */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div className="bg-teal-50 border border-teal-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-teal-800 mb-2">Nozzle Bank (21 items)</h4>
+                  <p className="text-sm text-teal-700">Main spray system components including collectors, risers, and nozzles</p>
+                </div>
+                <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-cyan-800 mb-2">Air Baffle (13 items)</h4>
+                  <p className="text-sm text-cyan-700">Air distribution and mesh components for optimal airflow</p>
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-blue-800 mb-2">Eliminator & Filter (27 items)</h4>
+                  <p className="text-sm text-blue-700">Drift elimination and static water filter components</p>
                 </div>
               </div>
 
