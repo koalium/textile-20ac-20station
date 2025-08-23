@@ -45,7 +45,7 @@ const acUnitsDatabase: ACUnit[] = [
   {
     id: "Centigrade AC 320K",
     model: "station 320k airflow",
-    manufacturer: "Daikin",
+    manufacturer: "CIINC",
     type: "station",
     capacity_kw: 2400,
     capacity_btu: 4090000,
