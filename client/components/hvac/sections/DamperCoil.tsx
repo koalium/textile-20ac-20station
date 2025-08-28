@@ -90,53 +90,53 @@ interface CoilSpec {
 
 const damperDatabase: DamperSpec[] = [
   {
-    id: "parallel_blade_600x600",
+    id: "parallel_blade_1520-2880",
     type: "parallel_blade",
-    size: "600x600",
-    maxAirflow: 15000,
+    size: "1520*2880",
+    maxAirflow: 144000,
     pressureDrop: { fullyOpen: 25, halfOpen: 150, quarterOpen: 450 },
     leakageClass: "II",
     operatingTemperature: { min: -30, max: 150 },
     material: "Galvanized Steel",
     actuator: { type: "electric", torque: 15, time: 30 },
-    cost: 850,
+    cost: 2850,
     applications: ["General Ventilation", "HVAC Systems", "Industrial"],
   },
   {
-    id: "opposed_blade_800x600",
+    id: "opposed_blade_1520-1880",
     type: "opposed_blade",
-    size: "800x600",
-    maxAirflow: 20000,
+    size: "1520*1880",
+    maxAirflow: 113000,
     pressureDrop: { fullyOpen: 20, halfOpen: 120, quarterOpen: 380 },
     leakageClass: "I",
     operatingTemperature: { min: -30, max: 150 },
     material: "Galvanized Steel",
     actuator: { type: "pneumatic", torque: 20, time: 15 },
-    cost: 1200,
+    cost: 2320,
     applications: ["Precise Control", "VAV Systems", "Clean Rooms"],
   },
   {
-    id: "butterfly_500_round",
-    type: "butterfly",
-    size: "Ø500",
+    id: "opposed_blade_1520-1520",
+    type: "opposed_blade",
+    size: "1520*1520",
     maxAirflow: 12000,
     pressureDrop: { fullyOpen: 30, halfOpen: 180, quarterOpen: 520 },
     leakageClass: "III",
     operatingTemperature: { min: -20, max: 120 },
-    material: "Aluminum",
+    material: "galvanized steel",
     actuator: { type: "electric", torque: 8, time: 20 },
-    cost: 450,
+    cost: 1773,
     applications: ["Ductwork", "Exhaust Systems", "Simple Control"],
   },
   {
-    id: "louver_1000x800",
+    id: "louver_1520*3880",
     type: "louver",
-    size: "1000x800",
-    maxAirflow: 35000,
+    size: "1520*3880",
+    maxAirflow: 188000,
     pressureDrop: { fullyOpen: 35, halfOpen: 200, quarterOpen: 600 },
     leakageClass: "IV",
     operatingTemperature: { min: -40, max: 80 },
-    material: "Aluminum",
+    material: "galvanized steel",
     actuator: { type: "manual", torque: 0, time: 0 },
     cost: 650,
     applications: [
@@ -154,20 +154,20 @@ const coilDatabase: CoilSpec[] = [
     type: "heating",
     rows: 1,
     hasFins: false,
-    faceArea: 3.86, // 1.52 x 2.54
+    faceArea: 4.12, // 1.52 x 2.54
     height: 1.52,
-    width: 2.54,
+    width: 2.74,
     capacity: { heating: 45, cooling: 0 },
-    fluidType: "water",
+    fluidType: "steam",
     pressureDrop: { air: 40, fluid: 15 },
     material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
-      airFlow: 8000,
+      airFlow: 88000,
       fluidFlow: 60,
       airTempIn: 20,
-      fluidTempIn: 70,
+      fluidTempIn: 170,
     },
-    cost: 800,
+    cost: 1800,
     efficiency: 75,
   },
   {
@@ -179,14 +179,14 @@ const coilDatabase: CoilSpec[] = [
     height: 1.52,
     width: 2.54,
     capacity: { heating: 85, cooling: 0 },
-    fluidType: "water",
+    fluidType: "steam",
     pressureDrop: { air: 75, fluid: 25 },
     material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
-      airFlow: 10000,
-      fluidFlow: 90,
+      airFlow: 100000,
+      fluidFlow: 120,
       airTempIn: 20,
-      fluidTempIn: 70,
+      fluidTempIn: 170,
     },
     cost: 1200,
     efficiency: 80,
@@ -200,14 +200,14 @@ const coilDatabase: CoilSpec[] = [
     height: 1.52,
     width: 2.54,
     capacity: { heating: 120, cooling: 0 },
-    fluidType: "water",
+    fluidType: "steam",
     pressureDrop: { air: 110, fluid: 35 },
     material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
-      airFlow: 12000,
+      airFlow: 120000,
       fluidFlow: 120,
       airTempIn: 20,
-      fluidTempIn: 70,
+      fluidTempIn: 170,
     },
     cost: 1600,
     efficiency: 85,
@@ -318,8 +318,8 @@ export function DamperCoil() {
   // Get airflow from HVAC context - prioritize airflow calculation results
   const totalAirflow =
     state.currentDesign?.airflow?.totalAirflow ||
-    state.currentDesign?.airflow?.supplyAirflow ||
-    state.currentDesign?.design?.coolingCapacity
+      state.currentDesign?.airflow?.supplyAirflow ||
+      state.currentDesign?.design?.coolingCapacity
       ? parseFloat(state.currentDesign.design.coolingCapacity) * 300 // Estimate based on cooling capacity
       : 12000; // Default fallback
 
@@ -542,8 +542,8 @@ export function DamperCoil() {
       stabilityTime: Math.round(stabilityTime),
       systemEfficiency: Math.round(
         coilCalculations.effectiveness *
-          damperCalculations.controlAuthority *
-          100,
+        damperCalculations.controlAuthority *
+        100,
       ),
     };
   }, [
@@ -1045,28 +1045,26 @@ export function DamperCoil() {
             {recommendations.map((rec, index) => (
               <div
                 key={index}
-                className={`p-4 rounded-lg border-l-4 ${
-                  rec.type === "success"
+                className={`p-4 rounded-lg border-l-4 ${rec.type === "success"
                     ? "border-green-400 bg-green-50"
                     : rec.type === "warning"
                       ? "border-yellow-400 bg-yellow-50"
                       : rec.type === "info"
                         ? "border-blue-400 bg-blue-50"
                         : "border-red-400 bg-red-50"
-                }`}
+                  }`}
               >
                 <div className="flex items-start gap-3">
                   {rec.type === "success" ? (
                     <CheckCircleIcon className="w-5 h-5 text-green-600 mt-0.5" />
                   ) : (
                     <ExclamationTriangleIcon
-                      className={`w-5 h-5 mt-0.5 ${
-                        rec.type === "warning"
+                      className={`w-5 h-5 mt-0.5 ${rec.type === "warning"
                           ? "text-yellow-600"
                           : rec.type === "info"
                             ? "text-blue-600"
                             : "text-red-600"
-                      }`}
+                        }`}
                     />
                   )}
                   <p className="text-sm">{rec.message}</p>
