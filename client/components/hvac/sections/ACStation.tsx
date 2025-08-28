@@ -18,7 +18,7 @@ interface ACUnit {
   id: string;
   model: string;
   manufacturer: string;
-  type: "split" | "packaged" | "vrf" | "chiller";
+  type: "evaporative" | "packaged" | "station" | "chiller";
   capacity_kw: number;
   capacity_btu: number;
   power_kw: number;
@@ -41,11 +41,12 @@ interface ACUnit {
   };
   features: string[];
 }
+
 const acUnitsDatabase: ACUnit[] = [
   {
     id: "Centigrade AC 320K",
     model: "station 320k airflow",
-    manufacturer: "CIINC",
+    manufacturer: "Daikin",
     type: "station",
     capacity_kw: 2400,
     capacity_btu: 4090000,
@@ -204,22 +205,22 @@ export function ACStation() {
   const { state, dispatch } = useHVAC();
 
   // Design management state
-  const [designName, setDesignName] = useState<string>("");
+  const [designName, setDesignName] = useState<string>("AC Station 1");
   const [showSaveModal, setShowSaveModal] = useState<boolean>(false);
   const [showDesignManager, setShowDesignManager] = useState<boolean>(false);
 
   // Selection criteria
-  const [requiredCapacity, setRequiredCapacity] = useState<string>("25");
+  const [requiredCapacity, setRequiredCapacity] = useState<string>("750");
   const [preferredType, setPreferredType] = useState<string>("any");
-  const [maxBudget, setMaxBudget] = useState<string>("");
+  const [maxBudget, setMaxBudget] = useState<string>("880000");
   const [priorityFactor, setPriorityFactor] = useState<
     "efficiency" | "cost" | "capacity" | "noise"
   >("efficiency");
 
   // Environmental conditions
-  const [ambientTemp, setAmbientTemp] = useState<string>("35");
-  const [altitude, setAltitude] = useState<string>("0");
-  const [operatingHours, setOperatingHours] = useState<string>("12");
+  const [ambientTemp, setAmbientTemp] = useState<string>("34");
+  const [altitude, setAltitude] = useState<string>("770");
+  const [operatingHours, setOperatingHours] = useState<string>("10");
   const [loadFactor, setLoadFactor] = useState<string>("0.8");
 
   // Selected unit
@@ -721,11 +722,10 @@ export function ACStation() {
                 return (
                   <div
                     key={unit.id}
-                    className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                      selectedUnit === unit.id
+                    className={`p-4 border rounded-lg cursor-pointer transition-all ${selectedUnit === unit.id
                         ? "border-blue-500 bg-blue-50 shadow-md"
                         : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-                    }`}
+                      }`}
                     onClick={() => setSelectedUnit(unit.id)}
                   >
                     <div className="flex justify-between items-start mb-2">
@@ -967,13 +967,12 @@ export function ACStation() {
           {sizingRecommendations.map((rec, index) => (
             <div
               key={index}
-              className={`p-4 rounded-lg border-l-4 ${
-                rec.priority === "high"
+              className={`p-4 rounded-lg border-l-4 ${rec.priority === "high"
                   ? "border-red-400 bg-red-50"
                   : rec.priority === "medium"
                     ? "border-yellow-400 bg-yellow-50"
                     : "border-green-400 bg-green-50"
-              }`}
+                }`}
             >
               <h4 className="font-semibold">{rec.label}</h4>
               <p className="text-sm mt-1">{rec.recommendation}</p>
