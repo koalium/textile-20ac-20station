@@ -98,20 +98,20 @@ const damperDatabase: DamperSpec[] = [
     leakageClass: "II",
     operatingTemperature: { min: -30, max: 150 },
     material: "Galvanized Steel",
-    actuator: { type: "electric", torque: 15, time: 30 },
+    actuator: { type: "electric", torque: 24, time: 30 },
     cost: 2850,
     applications: ["General Ventilation", "HVAC Systems", "Industrial"],
   },
   {
-    id: "opposed_blade_1520-1880",
+    id: "opposed_blade_1520-2080",
     type: "opposed_blade",
-    size: "1520*1880",
+    size: "1520*2080",
     maxAirflow: 113000,
     pressureDrop: { fullyOpen: 20, halfOpen: 120, quarterOpen: 380 },
     leakageClass: "I",
     operatingTemperature: { min: -30, max: 150 },
     material: "Galvanized Steel",
-    actuator: { type: "pneumatic", torque: 20, time: 15 },
+    actuator: { type: "electric", torque: 20, time: 15 },
     cost: 2320,
     applications: ["Precise Control", "VAV Systems", "Clean Rooms"],
   },
@@ -124,7 +124,7 @@ const damperDatabase: DamperSpec[] = [
     leakageClass: "III",
     operatingTemperature: { min: -20, max: 120 },
     material: "galvanized steel",
-    actuator: { type: "electric", torque: 8, time: 20 },
+    actuator: { type: "electric", torque: 16, time: 20 },
     cost: 1773,
     applications: ["Ductwork", "Exhaust Systems", "Simple Control"],
   },
@@ -137,8 +137,8 @@ const damperDatabase: DamperSpec[] = [
     leakageClass: "IV",
     operatingTemperature: { min: -40, max: 80 },
     material: "galvanized steel",
-    actuator: { type: "manual", torque: 0, time: 0 },
-    cost: 650,
+    actuator: { type: "electric", torque: 36, time: 30 },
+    cost: 2650,
     applications: [
       "Outdoor Air Intake",
       "Weather Protection",
@@ -160,15 +160,15 @@ const coilDatabase: CoilSpec[] = [
     capacity: { heating: 45, cooling: 0 },
     fluidType: "steam",
     pressureDrop: { air: 40, fluid: 15 },
-    material: { tubes: "Copper", fins: "None", headers: "Steel" },
+    material: { tubes: "steel", fins: "None", headers: "Steel" },
     operatingConditions: {
       airFlow: 88000,
       fluidFlow: 60,
       airTempIn: 20,
-      fluidTempIn: 170,
+      fluidTempIn: 130,
     },
     cost: 1800,
-    efficiency: 75,
+    efficiency: 69,
   },
   {
     id: "basic_heating_2row",
@@ -181,15 +181,15 @@ const coilDatabase: CoilSpec[] = [
     capacity: { heating: 85, cooling: 0 },
     fluidType: "steam",
     pressureDrop: { air: 75, fluid: 25 },
-    material: { tubes: "Copper", fins: "None", headers: "Steel" },
+    material: { tubes: "Steel", fins: "None", headers: "Steel" },
     operatingConditions: {
       airFlow: 100000,
       fluidFlow: 120,
       airTempIn: 20,
-      fluidTempIn: 170,
+      fluidTempIn: 130,
     },
     cost: 1200,
-    efficiency: 80,
+    efficiency: 78,
   },
   {
     id: "basic_heating_3row",
@@ -205,12 +205,12 @@ const coilDatabase: CoilSpec[] = [
     material: { tubes: "Copper", fins: "None", headers: "Steel" },
     operatingConditions: {
       airFlow: 120000,
-      fluidFlow: 120,
+      fluidFlow: 170,
       airTempIn: 20,
-      fluidTempIn: 170,
+      fluidTempIn: 130,
     },
     cost: 1600,
-    efficiency: 85,
+    efficiency: 86,
   },
   {
     id: "basic_cooling_1row",
@@ -283,23 +283,23 @@ export function DamperCoil() {
   // Damper Configuration
   const [selectedDamperType, setSelectedDamperType] =
     useState<string>("opposed_blade");
-  const [damperWidth, setDamperWidth] = useState<string>("800");
-  const [damperHeight, setDamperHeight] = useState<string>("600");
-  const [damperQuantity, setDamperQuantity] = useState<string>("2");
+  const [damperWidth, setDamperWidth] = useState<string>("1520");
+  const [damperHeight, setDamperHeight] = useState<string>("2080");
+  const [damperQuantity, setDamperQuantity] = useState<string>("3");
   const [controlType, setControlType] = useState<string>("modulating");
   const [installationLocation, setInstallationLocation] =
     useState<string>("supply_duct");
 
   // Enhanced Coil Configuration with defaults as specified
   const [selectedCoilType, setSelectedCoilType] = useState<string>("heating");
-  const [coilRows, setCoilRows] = useState<string>("2"); // Default 2 rows
+  const [coilRows, setCoilRows] = useState<string>("3"); // Default 2 rows
   const [coilHasFins, setCoilHasFins] = useState<boolean>(false); // Default no fins
   const [coilHeight, setCoilHeight] = useState<string>("1.52"); // Default height 1.52m
   const [coilWidth, setCoilWidth] = useState<string>("2.54"); // Default width 2.54m
-  const [fluidType, setFluidType] = useState<string>("water");
-  const [fluidTempIn, setFluidTempIn] = useState<string>("70");
-  const [airTempIn, setAirTempIn] = useState<string>("20");
-  const [targetTempOut, setTargetTempOut] = useState<string>("25");
+  const [fluidType, setFluidType] = useState<string>("Steam");
+  const [fluidTempIn, setFluidTempIn] = useState<string>("120");
+  const [airTempIn, setAirTempIn] = useState<string>("10");
+  const [targetTempOut, setTargetTempOut] = useState<string>("29");
   const [tubeThickness, setTubeThickness] = useState<string>("1.5"); // mm
   const [tubeDiameter, setTubeDiameter] = useState<string>("15.88"); // mm
   const [tubeSpacing, setTubeSpacing] = useState<string>("25.4"); // mm
@@ -311,8 +311,8 @@ export function DamperCoil() {
   const [responseTime, setResponseTime] = useState<string>("30");
 
   // Environmental Conditions
-  const [ambientTemp, setAmbientTemp] = useState<string>("25");
-  const [humidity, setHumidity] = useState<string>("65");
+  const [ambientTemp, setAmbientTemp] = useState<string>("27");
+  const [humidity, setHumidity] = useState<string>("66");
   const [operatingHours, setOperatingHours] = useState<string>("16");
 
   // Get airflow from HVAC context - prioritize airflow calculation results
@@ -321,7 +321,7 @@ export function DamperCoil() {
       state.currentDesign?.airflow?.supplyAirflow ||
       state.currentDesign?.design?.coolingCapacity
       ? parseFloat(state.currentDesign.design.coolingCapacity) * 300 // Estimate based on cooling capacity
-      : 12000; // Default fallback
+      : 220000; // Default fallback
 
   // Damper calculations
   const damperCalculations = useMemo(() => {
