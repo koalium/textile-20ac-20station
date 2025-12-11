@@ -18,7 +18,7 @@ interface ACUnit {
   id: string;
   model: string;
   manufacturer: string;
-  type: "split" | "packaged" | "vrf" | "chiller";
+  type: "evaporative" | "packaged" | "station" | "chiller";
   capacity_kw: number;
   capacity_btu: number;
   power_kw: number;
@@ -44,20 +44,20 @@ interface ACUnit {
 
 const acUnitsDatabase: ACUnit[] = [
   {
-    id: "daikin_vrf_24",
-    model: "VRV X Series VRV240",
+    id: "Centigrade AC 320K",
+    model: "station 320k airflow",
     manufacturer: "Daikin",
-    type: "vrf",
-    capacity_kw: 24.0,
-    capacity_btu: 81900,
-    power_kw: 6.8,
+    type: "station",
+    capacity_kw: 2400,
+    capacity_btu: 4090000,
+    power_kw: 188,
     eer: 12.0,
-    cop: 3.53,
-    airflow_m3h: 4800,
+    cop: 33.8,
+    airflow_m3h: 320000,
     noise_level: 58,
-    refrigerant: "R410A",
-    weight_kg: 285,
-    dimensions: { length: 1500, width: 1200, height: 1650 },
+    refrigerant: "RO",
+    weight_kg: 8300,
+    dimensions: { length: 24000, width: 5860, height: 4290 },
     operating_range: {
       min_temp: -20,
       max_temp: 50,
@@ -72,20 +72,20 @@ const acUnitsDatabase: ACUnit[] = [
     ],
   },
   {
-    id: "carrier_packaged_30",
-    model: "AquaForce 30XW",
-    manufacturer: "Carrier",
-    type: "chiller",
-    capacity_kw: 30.0,
-    capacity_btu: 102400,
-    power_kw: 8.5,
+    id: "CIINC_266K",
+    model: "Station_evaporative",
+    manufacturer: "CIINC",
+    type: "station",
+    capacity_kw: 900,
+    capacity_btu: 3093000,
+    power_kw: 144,
     eer: 11.8,
-    cop: 3.47,
-    airflow_m3h: 6000,
+    cop: 34.7,
+    airflow_m3h: 266000,
     noise_level: 62,
-    refrigerant: "R134a",
-    weight_kg: 450,
-    dimensions: { length: 2100, width: 1500, height: 1800 },
+    refrigerant: "RO",
+    weight_kg: 4500,
+    dimensions: { length: 22000, width: 5850, height: 4220 },
     operating_range: {
       min_temp: -10,
       max_temp: 45,
@@ -93,27 +93,27 @@ const acUnitsDatabase: ACUnit[] = [
       max_humidity: 95,
     },
     features: [
-      "Scroll Compressor",
-      "Microprocessor Control",
+      "LUWA Fan ",
+      "PLC Control",
       "High Efficiency",
       "Low Noise",
     ],
   },
   {
-    id: "mitsubishi_split_18",
-    model: "MSZ-FH18NA",
-    manufacturer: "Mitsubishi",
-    type: "split",
-    capacity_kw: 18.0,
-    capacity_btu: 61400,
-    power_kw: 5.2,
+    id: "CIINC_233K",
+    model: "Station evaporative",
+    manufacturer: "CIINC",
+    type: "station",
+    capacity_kw: 733,
+    capacity_btu: 614000,
+    power_kw: 112,
     eer: 11.8,
-    cop: 3.46,
-    airflow_m3h: 3600,
+    cop: 31.46,
+    airflow_m3h: 233000,
     noise_level: 45,
-    refrigerant: "R410A",
-    weight_kg: 125,
-    dimensions: { length: 1200, width: 900, height: 1400 },
+    refrigerant: "water",
+    weight_kg: 3325,
+    dimensions: { length: 24200, width: 5650, height: 3980 },
     operating_range: {
       min_temp: -15,
       max_temp: 48,
@@ -128,20 +128,20 @@ const acUnitsDatabase: ACUnit[] = [
     ],
   },
   {
-    id: "trane_packaged_40",
-    model: "Precedent Series TCGD40",
-    manufacturer: "Trane",
+    id: "CIINC_111K",
+    model: "Precedent Series 112K",
+    manufacturer: "CIINC",
     type: "packaged",
-    capacity_kw: 40.0,
-    capacity_btu: 136500,
-    power_kw: 11.2,
+    capacity_kw: 88.0,
+    capacity_btu: 1365000,
+    power_kw: 444,
     eer: 12.2,
-    cop: 3.57,
-    airflow_m3h: 8000,
+    cop: 30.7,
+    airflow_m3h: 111,
     noise_level: 65,
-    refrigerant: "R410A",
-    weight_kg: 680,
-    dimensions: { length: 2500, width: 1800, height: 2000 },
+    refrigerant: "WATER",
+    weight_kg: 1220,
+    dimensions: { length: 8880, width: 4420, height: 3120 },
     operating_range: {
       min_temp: -25,
       max_temp: 52,
@@ -156,20 +156,20 @@ const acUnitsDatabase: ACUnit[] = [
     ],
   },
   {
-    id: "york_chiller_50",
-    model: "YVWA Magnetic Bearing",
-    manufacturer: "York",
-    type: "chiller",
-    capacity_kw: 50.0,
-    capacity_btu: 170600,
-    power_kw: 13.8,
+    id: "CIINC_88K",
+    model: "CIINC PACKAGE METALIC",
+    manufacturer: "CIINC",
+    type: "packaged",
+    capacity_kw: 77.0,
+    capacity_btu: 1706000,
+    power_kw: 138,
     eer: 12.4,
-    cop: 3.62,
-    airflow_m3h: 10000,
+    cop: 26.2,
+    airflow_m3h: 88000,
     noise_level: 70,
-    refrigerant: "R134a",
+    refrigerant: "water",
     weight_kg: 950,
-    dimensions: { length: 3000, width: 2000, height: 2200 },
+    dimensions: { length: 7300, width: 3100, height: 2900 },
     operating_range: {
       min_temp: -30,
       max_temp: 55,
@@ -205,22 +205,22 @@ export function ACStation() {
   const { state, dispatch } = useHVAC();
 
   // Design management state
-  const [designName, setDesignName] = useState<string>("");
+  const [designName, setDesignName] = useState<string>("AC Station 1");
   const [showSaveModal, setShowSaveModal] = useState<boolean>(false);
   const [showDesignManager, setShowDesignManager] = useState<boolean>(false);
 
   // Selection criteria
-  const [requiredCapacity, setRequiredCapacity] = useState<string>("25");
+  const [requiredCapacity, setRequiredCapacity] = useState<string>("750");
   const [preferredType, setPreferredType] = useState<string>("any");
-  const [maxBudget, setMaxBudget] = useState<string>("");
+  const [maxBudget, setMaxBudget] = useState<string>("880000");
   const [priorityFactor, setPriorityFactor] = useState<
     "efficiency" | "cost" | "capacity" | "noise"
   >("efficiency");
 
   // Environmental conditions
-  const [ambientTemp, setAmbientTemp] = useState<string>("35");
-  const [altitude, setAltitude] = useState<string>("0");
-  const [operatingHours, setOperatingHours] = useState<string>("12");
+  const [ambientTemp, setAmbientTemp] = useState<string>("34");
+  const [altitude, setAltitude] = useState<string>("770");
+  const [operatingHours, setOperatingHours] = useState<string>("10");
   const [loadFactor, setLoadFactor] = useState<string>("0.8");
 
   // Selected unit
@@ -722,11 +722,10 @@ export function ACStation() {
                 return (
                   <div
                     key={unit.id}
-                    className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                      selectedUnit === unit.id
+                    className={`p-4 border rounded-lg cursor-pointer transition-all ${selectedUnit === unit.id
                         ? "border-blue-500 bg-blue-50 shadow-md"
                         : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-                    }`}
+                      }`}
                     onClick={() => setSelectedUnit(unit.id)}
                   >
                     <div className="flex justify-between items-start mb-2">
@@ -968,13 +967,12 @@ export function ACStation() {
           {sizingRecommendations.map((rec, index) => (
             <div
               key={index}
-              className={`p-4 rounded-lg border-l-4 ${
-                rec.priority === "high"
+              className={`p-4 rounded-lg border-l-4 ${rec.priority === "high"
                   ? "border-red-400 bg-red-50"
                   : rec.priority === "medium"
                     ? "border-yellow-400 bg-yellow-50"
                     : "border-green-400 bg-green-50"
-              }`}
+                }`}
             >
               <h4 className="font-semibold">{rec.label}</h4>
               <p className="text-sm mt-1">{rec.recommendation}</p>

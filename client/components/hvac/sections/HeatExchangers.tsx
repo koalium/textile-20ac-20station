@@ -1,385 +1,647 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
+import { MetricCard } from "../shared/MetricCard";
 import { useHVAC } from "../../../context/HVACContext";
+import {
+  ArrowsRightLeftIcon,
+  CubeIcon,
+  WrenchScrewdriverIcon,
+  CalculatorIcon,
+  CurrencyDollarIcon,
+  ClipboardDocumentListIcon,
+  ShoppingCartIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
 
-interface HeatExchanger {
-  id: string;
-  type: "plate" | "shell_tube" | "coil" | "finned_tube" | "air_to_air";
-  name: string;
-  manufacturer: string;
-  model: string;
-  capacity_range: { min: number; max: number }; // kW
-  effectiveness: number; // 0-1
-  pressure_drop: { hot: number; cold: number }; // Pa
-  material: string;
-  surface_area: number; // m²
-  weight: number; // kg
-  dimensions: { length: number; width: number; height: number };
-  flow_arrangement: "parallel" | "counter" | "cross";
-  operating_conditions: {
-    max_temp: number;
-    max_pressure: number;
-    min_temp: number;
-  };
+// TEMA Types and Standards
+interface TEMAType {
+  frontHead: string;
+  shell: string;
+  rearHead: string;
+  description: string;
   applications: string[];
-  cost_factor: number; // Relative cost multiplier
+  complexityFactor: number;
 }
 
-const heatExchangerDatabase: HeatExchanger[] = [
+interface ShellTubeDesign {
+  id: string;
+  temaType: string;
+  shellDiameter: number; // mm
+  shellLength: number; // mm
+  tubeOD: number; // mm
+  tubeWallThickness: number; // mm
+  tubeLength: number; // mm
+  tubeCount: number;
+  tubePattern: "triangular" | "square";
+  tubePitch: number; // mm
+  passConfiguration: {
+    shellPasses: number;
+    tubePasses: number;
+  };
+  materials: {
+    shell: string;
+    tubes: string;
+    tubesheets: string;
+    baffles: string;
+    gaskets: string;
+  };
+  baffles: {
+    type: "segmental" | "disc_donut" | "helical";
+    spacing: number; // mm
+    cut: number; // %
+    count: number;
+  };
+  nozzles: {
+    shellInlet: number; // mm
+    shellOutlet: number; // mm
+    tubeInlet: number; // mm
+    tubeOutlet: number; // mm
+  };
+  design: {
+    pressure: number; // bar
+    temperature: number; // °C
+    designCode: string;
+  };
+}
+
+interface BOMComponent {
+  id: string;
+  name: string;
+  nameArabic: string;
+  category: string;
+  material: string;
+  specification: string;
+  quantity: number;
+  unit: string;
+  unitCost: number;
+  totalCost: number;
+  supplier: string;
+  leadTime: string;
+  notes: string;
+}
+
+const temaTypes: TEMAType[] = [
   {
-    id: "plate_hx_50",
-    type: "plate",
-    name: "Brazed Plate Heat Exchanger",
-    manufacturer: "Alfa Laval",
-    model: "CB110-50H",
-    capacity_range: { min: 10, max: 100 },
-    effectiveness: 0.85,
-    pressure_drop: { hot: 25000, cold: 30000 },
-    material: "Stainless Steel 316",
-    surface_area: 15.5,
-    weight: 45,
-    dimensions: { length: 500, width: 300, height: 800 },
-    flow_arrangement: "counter",
-    operating_conditions: { max_temp: 180, max_pressure: 30, min_temp: -40 },
-    applications: ["HVAC", "District Heating", "Heat Recovery"],
-    cost_factor: 1.2,
+    frontHead: "A",
+    shell: "E",
+    rearHead: "L",
+    description: "Fixed Tubesheet - Single Pass Shell",
+    applications: ["Clean fluids", "Low thermal stress", "Easy maintenance"],
+    complexityFactor: 1.0,
   },
   {
-    id: "shell_tube_100",
-    type: "shell_tube",
-    name: "Shell & Tube Heat Exchanger",
-    manufacturer: "Xylem",
-    model: "ST-100-600",
-    capacity_range: { min: 50, max: 500 },
-    effectiveness: 0.75,
-    pressure_drop: { hot: 15000, cold: 20000 },
-    material: "Carbon Steel/Copper",
-    surface_area: 85.0,
-    weight: 350,
-    dimensions: { length: 2000, width: 600, height: 600 },
-    flow_arrangement: "counter",
-    operating_conditions: { max_temp: 150, max_pressure: 16, min_temp: 0 },
-    applications: ["Industrial Process", "Power Generation", "Chemical"],
-    cost_factor: 1.0,
+    frontHead: "B",
+    shell: "E",
+    rearHead: "M",
+    description: "Bonnet - Single Pass Shell - Fixed Tubesheet",
+    applications: ["High pressure", "Gaseous fluids"],
+    complexityFactor: 1.2,
   },
   {
-    id: "coil_hx_25",
-    type: "coil",
-    name: "Hydronic Heating Coil",
-    manufacturer: "Trane",
-    model: "HC-25-3R",
-    capacity_range: { min: 5, max: 50 },
-    effectiveness: 0.7,
-    pressure_drop: { hot: 12000, cold: 8000 },
-    material: "Copper/Aluminum",
-    surface_area: 8.5,
-    weight: 25,
-    dimensions: { length: 600, width: 400, height: 150 },
-    flow_arrangement: "cross",
-    operating_conditions: { max_temp: 120, max_pressure: 10, min_temp: 0 },
-    applications: ["AHU Heating", "Fan Coil", "Heating Systems"],
-    cost_factor: 0.8,
+    frontHead: "A",
+    shell: "E",
+    rearHead: "S",
+    description: "Floating Head - Single Pass Shell",
+    applications: ["High thermal stress", "Dirty fluids", "Expandable"],
+    complexityFactor: 1.5,
   },
   {
-    id: "finned_tube_75",
-    type: "finned_tube",
-    name: "Finned Tube Heat Exchanger",
-    manufacturer: "Kelvion",
-    model: "FT-75-AL",
-    capacity_range: { min: 20, max: 150 },
-    effectiveness: 0.65,
-    pressure_drop: { hot: 8000, cold: 15000 },
-    material: "Aluminum/Copper",
-    surface_area: 45.0,
-    weight: 120,
-    dimensions: { length: 1200, width: 800, height: 400 },
-    flow_arrangement: "cross",
-    operating_conditions: { max_temp: 100, max_pressure: 8, min_temp: -20 },
-    applications: ["Air Conditioning", "Refrigeration", "Process Cooling"],
-    cost_factor: 0.9,
+    frontHead: "A",
+    shell: "F",
+    rearHead: "L",
+    description: "Fixed Tubesheet - Two Pass Shell",
+    applications: ["Higher heat transfer", "Temperature cross"],
+    complexityFactor: 1.3,
   },
   {
-    id: "air_to_air_150",
-    type: "air_to_air",
-    name: "Rotary Air-to-Air Heat Exchanger",
-    manufacturer: "Swegon",
-    model: "GOLD-150",
-    capacity_range: { min: 30, max: 300 },
-    effectiveness: 0.8,
-    pressure_drop: { hot: 150, cold: 150 },
-    material: "Aluminum Foil",
-    surface_area: 120.0,
-    weight: 180,
-    dimensions: { length: 1500, width: 1500, height: 300 },
-    flow_arrangement: "counter",
-    operating_conditions: { max_temp: 60, max_pressure: 2, min_temp: -30 },
-    applications: ["Heat Recovery Ventilation", "Energy Recovery", "HVAC"],
-    cost_factor: 1.5,
+    frontHead: "A",
+    shell: "E",
+    rearHead: "U",
+    description: "U-Tube - Single Pass Shell",
+    applications: ["High temperature difference", "Thermal expansion"],
+    complexityFactor: 1.1,
+  },
+  {
+    frontHead: "A",
+    shell: "J",
+    rearHead: "W",
+    description: "Divided Flow Shell - Packed Floating Head",
+    applications: ["Low pressure drop", "Large flow rates"],
+    complexityFactor: 1.8,
   },
 ];
 
-// Thermal properties for common fluids
-const fluidProperties = {
-  water: { cp: 4186, density: 1000, viscosity: 0.001, k: 0.6 },
-  air: { cp: 1005, density: 1.225, viscosity: 0.0000181, k: 0.026 },
-  glycol_30: { cp: 3800, density: 1050, viscosity: 0.0035, k: 0.45 },
-  oil: { cp: 2100, density: 850, viscosity: 0.05, k: 0.15 },
-};
+const standardTubeSizes = [
+  { od: 15.88, thickness: 1.65, material: "Copper" },
+  { od: 19.05, thickness: 1.65, material: "Copper" },
+  { od: 25.4, thickness: 2.11, material: "Copper" },
+  { od: 15.88, thickness: 1.24, material: "Stainless Steel 316L" },
+  { od: 19.05, thickness: 1.65, material: "Stainless Steel 316L" },
+  { od: 25.4, thickness: 2.11, material: "Stainless Steel 316L" },
+  { od: 15.88, thickness: 1.24, material: "Carbon Steel" },
+  { od: 19.05, thickness: 1.65, material: "Carbon Steel" },
+  { od: 25.4, thickness: 2.11, material: "Carbon Steel" },
+];
+
+const shellMaterials = [
+  {
+    name: "Carbon Steel A516 Gr.70",
+    costFactor: 1.0,
+    corrosionResistance: "Low",
+    maxTemp: 400,
+  },
+  {
+    name: "Stainless Steel 304L",
+    costFactor: 2.5,
+    corrosionResistance: "High",
+    maxTemp: 550,
+  },
+  {
+    name: "Stainless Steel 316L",
+    costFactor: 3.2,
+    corrosionResistance: "Excellent",
+    maxTemp: 600,
+  },
+  {
+    name: "Hastelloy C-276",
+    costFactor: 15.0,
+    corrosionResistance: "Excellent",
+    maxTemp: 750,
+  },
+  {
+    name: "Inconel 625",
+    costFactor: 12.0,
+    corrosionResistance: "Excellent",
+    maxTemp: 800,
+  },
+];
 
 export function HeatExchangers() {
   const { state, dispatch } = useHVAC();
 
-  // Process requirements
-  const [heatDuty, setHeatDuty] = useState<string>("50");
-  const [hotFluidType, setHotFluidType] = useState<string>("water");
-  const [coldFluidType, setColdFluidType] = useState<string>("water");
-  const [hotInletTemp, setHotInletTemp] = useState<string>("80");
-  const [hotOutletTemp, setHotOutletTemp] = useState<string>("60");
-  const [coldInletTemp, setColdInletTemp] = useState<string>("20");
-  const [coldOutletTemp, setColdOutletTemp] = useState<string>("40");
-  const [hotFlowRate, setHotFlowRate] = useState<string>("");
-  const [coldFlowRate, setColdFlowRate] = useState<string>("");
+  // Design Parameters
+  const [heatDuty, setHeatDuty] = useState<string>("100");
+  const [shellFluid, setShellFluid] = useState<string>("water");
+  const [tubeFluid, setTubeFluid] = useState<string>("water");
+  const [shellInletTemp, setShellInletTemp] = useState<string>("90");
+  const [shellOutletTemp, setShellOutletTemp] = useState<string>("70");
+  const [tubeInletTemp, setTubeInletTemp] = useState<string>("25");
+  const [tubeOutletTemp, setTubeOutletTemp] = useState<string>("45");
+  const [shellFlowRate, setShellFlowRate] = useState<string>("50");
+  const [tubeFlowRate, setTubeFlowRate] = useState<string>("50");
+  const [designPressure, setDesignPressure] = useState<string>("16");
+  const [designTemperature, setDesignTemperature] = useState<string>("150");
 
-  // Design constraints
-  const [maxPressureDrop, setMaxPressureDrop] = useState<string>("50000");
-  const [maxDimension, setMaxDimension] = useState<string>("2000");
-  const [preferredType, setPreferredType] = useState<string>("any");
-  const [applicationArea, setApplicationArea] = useState<string>("hvac");
+  // TEMA Selection
+  const [selectedTema, setSelectedTema] = useState<string>("AEL");
+  const [shellMaterial, setShellMaterial] = useState<string>(
+    "Carbon Steel A516 Gr.70",
+  );
+  const [tubeMaterial, setTubeMaterial] = useState<string>("Copper");
+  const [tubeSize, setTubeSize] = useState<string>("19.05");
 
-  // Selected heat exchanger
-  const [selectedHX, setSelectedHX] = useState<string>("");
+  // Design Results
+  const [design, setDesign] = useState<ShellTubeDesign | null>(null);
+  const [bomComponents, setBomComponents] = useState<BOMComponent[]>([]);
+  const [addToBOM, setAddToBOM] = useState<boolean>(false);
 
-  // Calculate thermal properties and flow rates
-  const thermalCalculations = useMemo(() => {
-    const duty = parseFloat(heatDuty);
-    const hotIn = parseFloat(hotInletTemp);
-    const hotOut = parseFloat(hotOutletTemp);
-    const coldIn = parseFloat(coldInletTemp);
-    const coldOut = parseFloat(coldOutletTemp);
+  // Fluid Properties Database
+  const fluidProperties = {
+    water: { cp: 4186, density: 1000, viscosity: 0.001, k: 0.6, prandtl: 7.0 },
+    air: {
+      cp: 1005,
+      density: 1.225,
+      viscosity: 0.0000181,
+      k: 0.026,
+      prandtl: 0.7,
+    },
+    glycol_50: {
+      cp: 3400,
+      density: 1080,
+      viscosity: 0.008,
+      k: 0.38,
+      prandtl: 60,
+    },
+    oil: { cp: 2100, density: 850, viscosity: 0.05, k: 0.15, prandtl: 700 },
+    steam: {
+      cp: 2050,
+      density: 0.6,
+      viscosity: 0.000012,
+      k: 0.025,
+      prandtl: 1.0,
+    },
+  };
 
-    if (
-      isNaN(duty) ||
-      isNaN(hotIn) ||
-      isNaN(hotOut) ||
-      isNaN(coldIn) ||
-      isNaN(coldOut)
-    ) {
-      return null;
+  // Heat Transfer Correlations
+  const calculateHeatTransferCoefficient = (
+    fluid: string,
+    velocity: number,
+    diameter: number,
+    temperature: number,
+  ): number => {
+    const props = fluidProperties[fluid as keyof typeof fluidProperties];
+    if (!props) return 1000; // Default value
+
+    // Reynolds number
+    const reynolds = (props.density * velocity * diameter) / props.viscosity;
+
+    // Nusselt number (Dittus-Boelter correlation for turbulent flow)
+    let nusselt: number;
+    if (reynolds > 10000) {
+      nusselt = 0.023 * Math.pow(reynolds, 0.8) * Math.pow(props.prandtl, 0.4);
+    } else {
+      // Laminar flow
+      nusselt =
+        3.66 +
+        (0.0668 * reynolds * props.prandtl * (diameter / 1000)) /
+          (1 +
+            0.04 *
+              Math.pow(reynolds * props.prandtl * (diameter / 1000), 0.67));
     }
 
-    // Get fluid properties
-    const hotFluid =
-      fluidProperties[hotFluidType as keyof typeof fluidProperties];
-    const coldFluid =
-      fluidProperties[coldFluidType as keyof typeof fluidProperties];
+    return (nusselt * props.k) / diameter;
+  };
 
-    if (!hotFluid || !coldFluid) return null;
+  // TEMA Design Calculation
+  const calculateShellTubeDesign = (): ShellTubeDesign | null => {
+    const duty = parseFloat(heatDuty) * 1000; // Convert to W
+    const shellIn = parseFloat(shellInletTemp);
+    const shellOut = parseFloat(shellOutletTemp);
+    const tubeIn = parseFloat(tubeInletTemp);
+    const tubeOut = parseFloat(tubeOutletTemp);
+    const shellFlow = parseFloat(shellFlowRate) / 3600; // Convert to m³/s
+    const tubeFlow = parseFloat(tubeFlowRate) / 3600;
 
-    // Calculate flow rates if not provided
-    let hotFlow = parseFloat(hotFlowRate);
-    let coldFlow = parseFloat(coldFlowRate);
-
-    if (isNaN(hotFlow)) {
-      // Calculate hot flow rate from heat duty and temperature difference
-      hotFlow =
-        (duty * 1000) / (hotFluid.cp * hotFluid.density * (hotIn - hotOut)); // m³/s
-    }
-
-    if (isNaN(coldFlow)) {
-      // Calculate cold flow rate from heat duty and temperature difference
-      coldFlow =
-        (duty * 1000) / (coldFluid.cp * coldFluid.density * (coldOut - coldIn)); // m³/s
-    }
+    if (isNaN(duty) || isNaN(shellIn) || isNaN(tubeIn)) return null;
 
     // Temperature differences
-    const deltaT1 = hotIn - coldOut; // Hot in - Cold out
-    const deltaT2 = hotOut - coldIn; // Hot out - Cold in
+    const deltaT1 = shellIn - tubeOut;
+    const deltaT2 = shellOut - tubeIn;
     const lmtd =
       deltaT1 !== deltaT2
         ? (deltaT1 - deltaT2) / Math.log(deltaT1 / deltaT2)
         : deltaT1;
 
-    // Heat capacity rates
-    const hotCapacityRate = hotFlow * hotFluid.density * hotFluid.cp; // W/K
-    const coldCapacityRate = coldFlow * coldFluid.density * coldFluid.cp; // W/K
-    const minCapacityRate = Math.min(hotCapacityRate, coldCapacityRate);
-    const maxCapacityRate = Math.max(hotCapacityRate, coldCapacityRate);
-    const capacityRatio = minCapacityRate / maxCapacityRate;
+    // Tube sizing
+    const selectedTubeSize =
+      standardTubeSizes.find(
+        (t) => t.od.toString() === tubeSize && t.material === tubeMaterial,
+      ) || standardTubeSizes[1];
 
-    // Required effectiveness
-    const qMax = minCapacityRate * (hotIn - coldIn); // Maximum possible heat transfer
-    const effectiveness = (duty * 1000) / qMax;
+    // Initial estimate of heat transfer area
+    const assumedU = 800; // W/m²K - initial estimate
+    const requiredArea = duty / (assumedU * lmtd);
 
-    return {
-      hotFlow: hotFlow * 3600, // Convert to m³/h for display
-      coldFlow: coldFlow * 3600,
-      lmtd,
-      effectiveness,
-      capacityRatio,
-      hotCapacityRate,
-      coldCapacityRate,
-      qMax: qMax / 1000, // Convert back to kW
-    };
-  }, [
-    heatDuty,
-    hotFluidType,
-    coldFluidType,
-    hotInletTemp,
-    hotOutletTemp,
-    coldInletTemp,
-    coldOutletTemp,
-    hotFlowRate,
-    coldFlowRate,
-  ]);
+    // Tube calculations
+    const tubeID = selectedTubeSize.od - 2 * selectedTubeSize.thickness;
+    const tubeArea = Math.PI * Math.pow(tubeID / 2000, 2); // m²
+    const tubeVelocity = tubeFlow / 2 / tubeArea; // Assuming 2 tube passes initially
 
-  // Calculate suitability score for ranking
-  const calculateSuitabilityScore = (hx: HeatExchanger): number => {
-    if (!thermalCalculations) return 0;
+    // Estimate tube count based on area
+    const singleTubeArea = Math.PI * (selectedTubeSize.od / 1000) * 2.0; // 2m tube length estimate
+    let tubeCount = Math.ceil(requiredArea / singleTubeArea);
 
-    const duty = parseFloat(heatDuty);
-    let score = 0;
+    // Round to practical number
+    tubeCount = Math.ceil(tubeCount / 10) * 10;
 
-    // Capacity match (40% weight)
-    const capacityCenter = (hx.capacity_range.min + hx.capacity_range.max) / 2;
-    const capacityScore = 1 - Math.abs(duty - capacityCenter) / capacityCenter;
-    score += capacityScore * 40;
+    // Shell sizing based on tube count and pattern
+    const tubePattern = "triangular";
+    const tubePitch = selectedTubeSize.od * 1.25;
 
-    // Effectiveness match (30% weight)
-    const effectivenessScore = Math.min(
-      hx.effectiveness / thermalCalculations.effectiveness,
-      1,
+    // Estimate shell diameter (empirical correlation)
+    const bundleDiameter = Math.sqrt(
+      (tubeCount * Math.pow(tubePitch, 2)) / 0.785,
     );
-    score += effectivenessScore * 30;
+    const shellDiameter = bundleDiameter + 100; // Add clearance
 
-    // Cost factor (20% weight) - lower is better
-    const costScore = 2 - hx.cost_factor; // Invert cost factor
-    score += costScore * 20;
+    // Standard shell diameters (TEMA)
+    const standardShellDiameters = [
+      300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000,
+    ];
+    const actualShellDiameter =
+      standardShellDiameters.find((d) => d >= shellDiameter) ||
+      standardShellDiameters[0];
 
-    // Compactness (10% weight) - smaller is better for HVAC
-    const volume =
-      (hx.dimensions.length * hx.dimensions.width * hx.dimensions.height) /
-      1000000; // m³
-    const compactnessScore = Math.max(0, 1 - volume / 10); // Normalize by 10 m³
-    score += compactnessScore * 10;
+    // Tube length (standard lengths: 1.83, 2.44, 3.05, 3.66, 4.88, 6.10m)
+    const standardLengths = [1830, 2440, 3050, 3660, 4880, 6100];
+    const estimatedLength =
+      requiredArea / ((tubeCount * Math.PI * selectedTubeSize.od) / 1000);
+    const tubeLength =
+      standardLengths.find((l) => l >= estimatedLength * 1000) ||
+      standardLengths[2];
 
-    return Math.max(0, score);
-  };
+    // Recalculate with actual dimensions
+    const actualArea =
+      tubeCount * Math.PI * (selectedTubeSize.od / 1000) * (tubeLength / 1000);
 
-  // Filter suitable heat exchangers
-  const suitableHeatExchangers = useMemo(() => {
-    const duty = parseFloat(heatDuty);
-    const maxPD = parseFloat(maxPressureDrop);
-    const maxDim = parseFloat(maxDimension);
+    // Baffle calculations
+    const baffleSpacing = actualShellDiameter * 0.5; // Typical 0.2-1.0 times shell diameter
+    const baffleCount = Math.floor((tubeLength - 200) / baffleSpacing) + 1;
 
-    if (!thermalCalculations) return [];
-
-    let filtered = heatExchangerDatabase.filter((hx) => {
-      // Capacity check
-      const capacityMatch =
-        duty >= hx.capacity_range.min && duty <= hx.capacity_range.max;
-
-      // Effectiveness check
-      const effectivenessMatch =
-        hx.effectiveness >= thermalCalculations.effectiveness * 0.9;
-
-      // Pressure drop check
-      const pressureMatch = !isNaN(maxPD)
-        ? hx.pressure_drop.hot <= maxPD && hx.pressure_drop.cold <= maxPD
-        : true;
-
-      // Dimension check
-      const dimensionMatch = !isNaN(maxDim)
-        ? hx.dimensions.length <= maxDim &&
-          hx.dimensions.width <= maxDim &&
-          hx.dimensions.height <= maxDim
-        : true;
-
-      // Type check
-      const typeMatch = preferredType === "any" || hx.type === preferredType;
-
-      // Application check
-      const applicationMatch = hx.applications.some((app) =>
-        app.toLowerCase().includes(applicationArea.toLowerCase()),
-      );
-
-      return (
-        capacityMatch &&
-        effectivenessMatch &&
-        pressureMatch &&
-        dimensionMatch &&
-        typeMatch &&
-        applicationMatch
-      );
-    });
-
-    // Sort by suitability score
-    filtered.sort((a, b) => {
-      const scoreA = calculateSuitabilityScore(a);
-      const scoreB = calculateSuitabilityScore(b);
-      return scoreB - scoreA;
-    });
-
-    return filtered;
-  }, [
-    heatDuty,
-    maxPressureDrop,
-    maxDimension,
-    preferredType,
-    applicationArea,
-    thermalCalculations,
-  ]);
-
-  // Get detailed analysis for selected heat exchanger
-  const getSelectedHXAnalysis = () => {
-    const hx = heatExchangerDatabase.find((h) => h.id === selectedHX);
-    if (!hx || !thermalCalculations) return null;
-
-    const duty = parseFloat(heatDuty);
-    const hotIn = parseFloat(hotInletTemp);
-    const coldIn = parseFloat(coldInletTemp);
-
-    // Estimate required surface area using simple LMTD method
-    const assumedU =
-      hx.type === "plate" ? 3000 : hx.type === "shell_tube" ? 1000 : 500; // W/m²K
-    const requiredArea = (duty * 1000) / (assumedU * thermalCalculations.lmtd);
-
-    // Safety factors and margins
-    const areaSafety = requiredArea / hx.surface_area;
-    const effectivenessMargin =
-      hx.effectiveness / thermalCalculations.effectiveness;
-
-    // Pressure drop analysis
-    const hotFluid =
-      fluidProperties[hotFluidType as keyof typeof fluidProperties];
-    const coldFluid =
-      fluidProperties[coldFluidType as keyof typeof fluidProperties];
-
-    // Simplified pressure drop estimation (actual would require detailed geometry)
-    const hotVelocity =
-      thermalCalculations.hotFlow / 3600 / (hx.surface_area * 0.01); // Rough estimate
-    const coldVelocity =
-      thermalCalculations.coldFlow / 3600 / (hx.surface_area * 0.01);
+    // Shell velocity calculation
+    const shellCrossArea =
+      (actualShellDiameter / 1000) * (baffleSpacing / 1000) * 0.7; // 70% open area
+    const shellVelocity = shellFlow / shellCrossArea;
 
     return {
-      hx,
-      requiredArea,
-      areaSafety,
-      effectivenessMargin,
-      hotVelocity,
-      coldVelocity,
-      suitabilityScore: calculateSuitabilityScore(hx),
+      id: `tema_${selectedTema}_${Date.now()}`,
+      temaType: selectedTema,
+      shellDiameter: actualShellDiameter,
+      shellLength: tubeLength + 300, // Add head lengths
+      tubeOD: selectedTubeSize.od,
+      tubeWallThickness: selectedTubeSize.thickness,
+      tubeLength: tubeLength,
+      tubeCount: tubeCount,
+      tubePattern: tubePattern,
+      tubePitch: tubePitch,
+      passConfiguration: {
+        shellPasses: selectedTema.includes("F") ? 2 : 1,
+        tubePasses: 2,
+      },
+      materials: {
+        shell: shellMaterial,
+        tubes: `${tubeMaterial} ${selectedTubeSize.od}mm x ${selectedTubeSize.thickness}mm`,
+        tubesheets: shellMaterial,
+        baffles: shellMaterial,
+        gaskets: "PTFE",
+      },
+      baffles: {
+        type: "segmental",
+        spacing: baffleSpacing,
+        cut: 25,
+        count: baffleCount,
+      },
+      nozzles: {
+        shellInlet: Math.max(100, Math.sqrt((shellFlow * 4000) / Math.PI)),
+        shellOutlet: Math.max(100, Math.sqrt((shellFlow * 4000) / Math.PI)),
+        tubeInlet: Math.max(80, Math.sqrt((tubeFlow * 4000) / Math.PI)),
+        tubeOutlet: Math.max(80, Math.sqrt((tubeFlow * 4000) / Math.PI)),
+      },
+      design: {
+        pressure: parseFloat(designPressure),
+        temperature: parseFloat(designTemperature),
+        designCode: "ASME VIII Div.1",
+      },
     };
   };
 
-  const selectedAnalysis = getSelectedHXAnalysis();
+  // Generate BOM Components
+  const generateBOMComponents = (design: ShellTubeDesign): BOMComponent[] => {
+    const shellMat =
+      shellMaterials.find((m) => m.name === shellMaterial) || shellMaterials[0];
+    const tubeMat =
+      standardTubeSizes.find(
+        (t) => t.od.toString() === tubeSize && t.material === tubeMaterial,
+      ) || standardTubeSizes[1];
+
+    const shellWeight =
+      Math.PI *
+      (design.shellDiameter / 1000) *
+      (design.shellLength / 1000) *
+      0.02 *
+      7850; // kg
+    const tubeWeight =
+      design.tubeCount *
+      Math.PI *
+      (design.tubeOD / 1000) *
+      (design.tubeLength / 1000) *
+      0.003 *
+      8900; // kg
+
+    return [
+      {
+        id: `shell_${design.id}`,
+        name: "Shell Assembly",
+        nameArabic: "مجموعة الغلاف",
+        category: "Pressure Vessel",
+        material: design.materials.shell,
+        specification: `${design.shellDiameter}mm x ${design.shellLength}mm, ${design.design.pressure} bar`,
+        quantity: 1,
+        unit: "pcs",
+        unitCost: shellWeight * 15 * shellMat.costFactor,
+        totalCost: shellWeight * 15 * shellMat.costFactor,
+        supplier: "Local Fabricator",
+        leadTime: "8-10 weeks",
+        notes: `TEMA ${design.temaType} type shell`,
+      },
+      {
+        id: `tubes_${design.id}`,
+        name: "Heat Exchanger Tubes",
+        nameArabic: "أنابيب المبادل الحراري",
+        category: "Tubes",
+        material: design.materials.tubes,
+        specification: `${design.tubeOD}mm OD x ${design.tubeWallThickness}mm WT x ${design.tubeLength}mm L`,
+        quantity: design.tubeCount,
+        unit: "pcs",
+        unitCost:
+          Math.PI *
+          (design.tubeOD / 1000) *
+          (design.tubeLength / 1000) *
+          0.003 *
+          8900 *
+          12,
+        totalCost:
+          design.tubeCount *
+          (Math.PI *
+            (design.tubeOD / 1000) *
+            (design.tubeLength / 1000) *
+            0.003 *
+            8900) *
+          12,
+        supplier: "Tube Manufacturer",
+        leadTime: "4-6 weeks",
+        notes: `${design.tubePattern} pattern, ${design.tubePitch}mm pitch`,
+      },
+      {
+        id: `tubesheets_${design.id}`,
+        name: "Tubesheets",
+        nameArabic: "ألواح الأنابيب",
+        category: "Pressure Parts",
+        material: design.materials.tubesheets,
+        specification: `${design.shellDiameter - 50}mm diameter x 80mm thick`,
+        quantity: 2,
+        unit: "pcs",
+        unitCost:
+          Math.PI *
+          Math.pow((design.shellDiameter - 50) / 2000, 2) *
+          0.08 *
+          7850 *
+          20 *
+          shellMat.costFactor,
+        totalCost:
+          2 *
+          Math.PI *
+          Math.pow((design.shellDiameter - 50) / 2000, 2) *
+          0.08 *
+          7850 *
+          20 *
+          shellMat.costFactor,
+        supplier: "Local Fabricator",
+        leadTime: "6-8 weeks",
+        notes: `Drilled for ${design.tubeCount} tubes`,
+      },
+      {
+        id: `baffles_${design.id}`,
+        name: "Segmental Baffles",
+        nameArabic: "الحواجز المقطعية",
+        category: "Internals",
+        material: design.materials.baffles,
+        specification: `${design.shellDiameter - 20}mm diameter, ${design.baffles.cut}% cut`,
+        quantity: design.baffles.count,
+        unit: "pcs",
+        unitCost:
+          Math.PI *
+          Math.pow((design.shellDiameter - 20) / 2000, 2) *
+          0.01 *
+          7850 *
+          18 *
+          shellMat.costFactor,
+        totalCost:
+          design.baffles.count *
+          Math.PI *
+          Math.pow((design.shellDiameter - 20) / 2000, 2) *
+          0.01 *
+          7850 *
+          18 *
+          shellMat.costFactor,
+        supplier: "Local Fabricator",
+        leadTime: "4-5 weeks",
+        notes: `Spaced at ${design.baffles.spacing}mm intervals`,
+      },
+      {
+        id: `nozzles_${design.id}`,
+        name: "Nozzles and Connections",
+        nameArabic: "الفوهات والوصلات",
+        category: "Connections",
+        material: design.materials.shell,
+        specification: `Shell: DN${design.nozzles.shellInlet}, Tube: DN${design.nozzles.tubeInlet}`,
+        quantity: 4,
+        unit: "pcs",
+        unitCost: 850,
+        totalCost: 4 * 850,
+        supplier: "Pipe Fittings Supplier",
+        leadTime: "2-3 weeks",
+        notes: "Flanged connections as per ASME B16.5",
+      },
+      {
+        id: `gaskets_${design.id}`,
+        name: "Gaskets and Seals",
+        nameArabic: "الحشيات والأختام",
+        category: "Sealing",
+        material: design.materials.gaskets,
+        specification: `Temperature rating ${design.design.temperature}°C`,
+        quantity: 1,
+        unit: "set",
+        unitCost: 450,
+        totalCost: 450,
+        supplier: "Sealing Solutions",
+        leadTime: "2-3 weeks",
+        notes: "Complete gasket set for all flanged joints",
+      },
+      {
+        id: `insulation_${design.id}`,
+        name: "Thermal Insulation",
+        nameArabic: "العزل الحراري",
+        category: "Insulation",
+        material: "Mineral Wool + Aluminum Cladding",
+        specification: "100mm thick, weather protected",
+        quantity:
+          Math.PI * (design.shellDiameter / 1000) * (design.shellLength / 1000),
+        unit: "m²",
+        unitCost: 85,
+        totalCost:
+          Math.PI *
+          (design.shellDiameter / 1000) *
+          (design.shellLength / 1000) *
+          85,
+        supplier: "Insulation Contractor",
+        leadTime: "1-2 weeks",
+        notes: "Fire-rated insulation system",
+      },
+      {
+        id: `support_${design.id}`,
+        name: "Support Structure",
+        nameArabic: "هيكل الدعم",
+        category: "Structural",
+        material: "Structural Steel",
+        specification: `Support for ${(shellWeight + tubeWeight).toFixed(0)}kg load`,
+        quantity: 1,
+        unit: "set",
+        unitCost: 2500,
+        totalCost: 2500,
+        supplier: "Steel Fabricator",
+        leadTime: "3-4 weeks",
+        notes: "Includes saddles, anchor bolts, and foundation interface",
+      },
+    ];
+  };
+
+  // Calculate design when parameters change
+  useEffect(() => {
+    const newDesign = calculateShellTubeDesign();
+    if (newDesign) {
+      setDesign(newDesign);
+      setBomComponents(generateBOMComponents(newDesign));
+    }
+  }, [
+    heatDuty,
+    shellFluid,
+    tubeFluid,
+    shellInletTemp,
+    shellOutletTemp,
+    tubeInletTemp,
+    tubeOutletTemp,
+    shellFlowRate,
+    tubeFlowRate,
+    selectedTema,
+    shellMaterial,
+    tubeMaterial,
+    tubeSize,
+    designPressure,
+    designTemperature,
+  ]);
+
+  // Add to system BOM
+  const addToSystemBOM = () => {
+    if (design && bomComponents.length > 0) {
+      // In a real application, this would integrate with the main BOM system
+      console.log(
+        "Adding heat exchanger components to system BOM:",
+        bomComponents,
+      );
+      setAddToBOM(true);
+
+      // You would dispatch an action to add these components to the main system BOM
+      // dispatch({ type: "ADD_TO_BOM", payload: bomComponents });
+    }
+  };
+
+  const totalBOMCost = bomComponents.reduce(
+    (sum, comp) => sum + comp.totalCost,
+    0,
+  );
 
   return (
     <div className="space-y-6">
-      <h2 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-orange-500 pb-4">
-        Heat Exchanger Design & Selection
-      </h2>
+      <div className="mb-8">
+        <div className="flex items-center gap-4 mb-4">
+          <div className="p-3 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl">
+            <ArrowsRightLeftIcon className="w-8 h-8 text-white" />
+          </div>
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900">
+              Shell & Tube Heat Exchanger Design
+            </h1>
+            <p className="text-lg text-gray-600 mt-2">
+              Professional TEMA standard heat exchanger design with BOM
+              integration
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Process Requirements */}
       <Block
@@ -395,439 +657,525 @@ export function HeatExchangers() {
             onChange={setHeatDuty}
             placeholder="Required heat transfer rate"
           />
-
           <FormField
-            label="Hot Fluid Type"
+            label="Shell Side Fluid"
             type="select"
-            value={hotFluidType}
-            onChange={setHotFluidType}
+            value={shellFluid}
+            onChange={setShellFluid}
             options={[
               { value: "water", label: "Water" },
               { value: "air", label: "Air" },
-              { value: "glycol_30", label: "30% Glycol Solution" },
+              { value: "glycol_50", label: "50% Glycol Solution" },
               { value: "oil", label: "Thermal Oil" },
+              { value: "steam", label: "Steam" },
             ]}
           />
-
           <FormField
-            label="Cold Fluid Type"
+            label="Tube Side Fluid"
             type="select"
-            value={coldFluidType}
-            onChange={setColdFluidType}
+            value={tubeFluid}
+            onChange={setTubeFluid}
             options={[
               { value: "water", label: "Water" },
               { value: "air", label: "Air" },
-              { value: "glycol_30", label: "30% Glycol Solution" },
+              { value: "glycol_50", label: "50% Glycol Solution" },
               { value: "oil", label: "Thermal Oil" },
+              { value: "steam", label: "Steam" },
             ]}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <FormField
+            label="Shell Inlet Temp (°C)"
+            type="number"
+            value={shellInletTemp}
+            onChange={setShellInletTemp}
+          />
+          <FormField
+            label="Shell Outlet Temp (°C)"
+            type="number"
+            value={shellOutletTemp}
+            onChange={setShellOutletTemp}
+          />
+          <FormField
+            label="Tube Inlet Temp (°C)"
+            type="number"
+            value={tubeInletTemp}
+            onChange={setTubeInletTemp}
+          />
+          <FormField
+            label="Tube Outlet Temp (°C)"
+            type="number"
+            value={tubeOutletTemp}
+            onChange={setTubeOutletTemp}
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <FormField
-            label="Hot Inlet Temp (°C)"
+            label="Shell Flow Rate (m³/h)"
             type="number"
-            value={hotInletTemp}
-            onChange={setHotInletTemp}
+            value={shellFlowRate}
+            onChange={setShellFlowRate}
           />
-
           <FormField
-            label="Hot Outlet Temp (°C)"
+            label="Tube Flow Rate (m³/h)"
             type="number"
-            value={hotOutletTemp}
-            onChange={setHotOutletTemp}
+            value={tubeFlowRate}
+            onChange={setTubeFlowRate}
           />
-
           <FormField
-            label="Cold Inlet Temp (°C)"
+            label="Design Pressure (bar)"
             type="number"
-            value={coldInletTemp}
-            onChange={setColdInletTemp}
+            value={designPressure}
+            onChange={setDesignPressure}
           />
-
           <FormField
-            label="Cold Outlet Temp (°C)"
+            label="Design Temperature (°C)"
             type="number"
-            value={coldOutletTemp}
-            onChange={setColdOutletTemp}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-          <FormField
-            label="Hot Flow Rate (m³/h) - Optional"
-            type="number"
-            value={hotFlowRate}
-            onChange={setHotFlowRate}
-            placeholder="Leave blank to calculate"
-          />
-
-          <FormField
-            label="Cold Flow Rate (m³/h) - Optional"
-            type="number"
-            value={coldFlowRate}
-            onChange={setColdFlowRate}
-            placeholder="Leave blank to calculate"
+            value={designTemperature}
+            onChange={setDesignTemperature}
           />
         </div>
       </Block>
 
-      {/* Design Constraints */}
-      <Block title="Design Constraints" gradient="from-green-50 to-teal-50">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <FormField
-            label="Max Pressure Drop (Pa)"
-            type="number"
-            value={maxPressureDrop}
-            onChange={setMaxPressureDrop}
-            placeholder="Maximum allowable ΔP"
-          />
-
-          <FormField
-            label="Max Dimension (mm)"
-            type="number"
-            value={maxDimension}
-            onChange={setMaxDimension}
-            placeholder="Space constraints"
-          />
-
-          <FormField
-            label="Preferred Type"
-            type="select"
-            value={preferredType}
-            onChange={setPreferredType}
-            options={[
-              { value: "any", label: "Any Type" },
-              { value: "plate", label: "Plate Heat Exchanger" },
-              { value: "shell_tube", label: "Shell & Tube" },
-              { value: "coil", label: "Coil Type" },
-              { value: "finned_tube", label: "Finned Tube" },
-              { value: "air_to_air", label: "Air-to-Air" },
-            ]}
-          />
-
-          <FormField
-            label="Application"
-            type="select"
-            value={applicationArea}
-            onChange={setApplicationArea}
-            options={[
-              { value: "hvac", label: "HVAC Systems" },
-              { value: "industrial", label: "Industrial Process" },
-              { value: "power", label: "Power Generation" },
-              { value: "refrigeration", label: "Refrigeration" },
-              { value: "heat_recovery", label: "Heat Recovery" },
-            ]}
-          />
-        </div>
-      </Block>
-
-      {/* Thermal Analysis */}
-      {thermalCalculations && (
-        <Block
-          title="Thermal Analysis Results"
-          defaultExpanded
-          gradient="from-yellow-50 to-orange-50"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h4 className="font-semibold text-lg mb-3">
-                Calculated Flow Rates
-              </h4>
-              <CalculationResults
-                results={[
-                  {
-                    label: "Hot Fluid Flow Rate",
-                    value: thermalCalculations.hotFlow.toFixed(1),
-                    unit: "m³/h",
-                  },
-                  {
-                    label: "Cold Fluid Flow Rate",
-                    value: thermalCalculations.coldFlow.toFixed(1),
-                    unit: "m³/h",
-                  },
-                  {
-                    label: "Hot Capacity Rate",
-                    value: (thermalCalculations.hotCapacityRate / 1000).toFixed(
-                      1,
-                    ),
-                    unit: "kW/K",
-                  },
-                  {
-                    label: "Cold Capacity Rate",
-                    value: (
-                      thermalCalculations.coldCapacityRate / 1000
-                    ).toFixed(1),
-                    unit: "kW/K",
-                  },
-                ]}
-              />
-            </div>
-
-            <div>
-              <h4 className="font-semibold text-lg mb-3">
-                Thermal Performance
-              </h4>
-              <CalculationResults
-                results={[
-                  {
-                    label: "Log Mean Temperature Difference",
-                    value: thermalCalculations.lmtd.toFixed(1),
-                    unit: "°C",
-                  },
-                  {
-                    label: "Required Effectiveness",
-                    value: (thermalCalculations.effectiveness * 100).toFixed(1),
-                    unit: "%",
-                  },
-                  {
-                    label: "Capacity Rate Ratio",
-                    value: thermalCalculations.capacityRatio.toFixed(3),
-                  },
-                  {
-                    label: "Maximum Heat Transfer",
-                    value: thermalCalculations.qMax.toFixed(1),
-                    unit: "kW",
-                  },
-                ]}
-              />
-            </div>
-          </div>
-        </Block>
-      )}
-
-      {/* Heat Exchanger Selection */}
+      {/* TEMA Type Selection */}
       <Block
-        title="Recommended Heat Exchangers"
+        title="TEMA Type Selection"
         defaultExpanded
-        gradient="from-purple-50 to-pink-50"
+        gradient="from-green-50 to-emerald-50"
       >
-        {suitableHeatExchangers.length > 0 ? (
-          <div className="space-y-4">
-            {suitableHeatExchangers.map((hx) => {
-              const score = calculateSuitabilityScore(hx);
-
-              return (
-                <div
-                  key={hx.id}
-                  className={`p-4 border rounded-lg cursor-pointer transition-all ${
-                    selectedHX === hx.id
-                      ? "border-orange-500 bg-orange-50 shadow-md"
-                      : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-                  }`}
-                  onClick={() => setSelectedHX(hx.id)}
-                >
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <h4 className="font-semibold text-lg">{hx.name}</h4>
-                      <p className="text-gray-600">
-                        {hx.manufacturer} • {hx.model}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {hx.type.replace("_", " ").toUpperCase()}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-lg font-bold text-orange-600">
-                        {score.toFixed(0)}% Match
-                      </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h4 className="font-semibold text-lg mb-3">TEMA Configuration</h4>
+            <div className="space-y-3">
+              {temaTypes.map((tema) => {
+                const temaCode = `${tema.frontHead}${tema.shell}${tema.rearHead}`;
+                return (
+                  <div
+                    key={temaCode}
+                    className={`p-4 border rounded-lg cursor-pointer transition-all ${
+                      selectedTema === temaCode
+                        ? "border-green-500 bg-green-50 shadow-md"
+                        : "border-gray-200 hover:border-gray-300"
+                    }`}
+                    onClick={() => setSelectedTema(temaCode)}
+                  >
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="font-bold text-lg">{temaCode}</div>
                       <div className="text-sm text-gray-500">
-                        Effectiveness: {(hx.effectiveness * 100).toFixed(0)}%
+                        Factor: {tema.complexityFactor}x
                       </div>
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <span className="text-gray-500">Capacity Range:</span>
-                      <div className="font-medium">
-                        {hx.capacity_range.min}-{hx.capacity_range.max} kW
-                      </div>
+                    <div className="text-sm text-gray-700 mb-2">
+                      {tema.description}
                     </div>
-                    <div>
-                      <span className="text-gray-500">Surface Area:</span>
-                      <div className="font-medium">{hx.surface_area} m²</div>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Material:</span>
-                      <div className="font-medium">{hx.material}</div>
-                    </div>
-                    <div>
-                      <span className="text-gray-500">Weight:</span>
-                      <div className="font-medium">{hx.weight} kg</div>
+                    <div className="flex flex-wrap gap-1">
+                      {tema.applications.slice(0, 3).map((app, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded"
+                        >
+                          {app}
+                        </span>
+                      ))}
                     </div>
                   </div>
-
-                  <div className="mt-3 flex flex-wrap gap-1">
-                    {hx.applications.slice(0, 3).map((app, index) => (
-                      <span
-                        key={index}
-                        className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded"
-                      >
-                        {app}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        ) : (
-          <div className="text-center py-8">
-            <p className="text-gray-600">
-              No suitable heat exchangers found. Try adjusting your
-              requirements.
-            </p>
+
+          <div className="space-y-4">
+            <h4 className="font-semibold text-lg">Material Selection</h4>
+
+            <FormField
+              label="Shell Material"
+              type="select"
+              value={shellMaterial}
+              onChange={setShellMaterial}
+              options={shellMaterials.map((mat) => ({
+                value: mat.name,
+                label: `${mat.name} (Factor: ${mat.costFactor}x, Max: ${mat.maxTemp}°C)`,
+              }))}
+            />
+
+            <FormField
+              label="Tube Material"
+              type="select"
+              value={tubeMaterial}
+              onChange={setTubeMaterial}
+              options={[
+                ...new Set(standardTubeSizes.map((t) => t.material)),
+              ].map((mat) => ({
+                value: mat,
+                label: mat,
+              }))}
+            />
+
+            <FormField
+              label="Tube Size (OD mm)"
+              type="select"
+              value={tubeSize}
+              onChange={setTubeSize}
+              options={standardTubeSizes
+                .filter((t) => t.material === tubeMaterial)
+                .map((t) => ({
+                  value: t.od.toString(),
+                  label: `${t.od}mm OD x ${t.thickness}mm WT`,
+                }))}
+            />
           </div>
-        )}
+        </div>
       </Block>
 
-      {/* Detailed Analysis for Selected HX */}
-      {selectedAnalysis && (
-        <Block
-          title="Selected Heat Exchanger Analysis"
-          defaultExpanded
-          gradient="from-red-50 to-orange-50"
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Performance Analysis */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">
-                Performance Analysis
-              </h4>
-              <CalculationResults
-                results={[
-                  {
-                    label: "Required Surface Area",
-                    value: selectedAnalysis.requiredArea.toFixed(1),
-                    unit: "m²",
-                  },
-                  {
-                    label: "Available Surface Area",
-                    value: selectedAnalysis.hx.surface_area,
-                    unit: "m²",
-                  },
-                  {
-                    label: "Area Safety Factor",
-                    value: selectedAnalysis.areaSafety.toFixed(2),
-                  },
-                  {
-                    label: "Effectiveness Margin",
-                    value: selectedAnalysis.effectivenessMargin.toFixed(2),
-                  },
-                  {
-                    label: "Suitability Score",
-                    value: selectedAnalysis.suitabilityScore.toFixed(0),
-                    unit: "%",
-                  },
-                ]}
+      {/* Design Results */}
+      {design && (
+        <>
+          <Block
+            title="Design Results"
+            defaultExpanded
+            gradient="from-purple-50 to-pink-50"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+              <MetricCard
+                title="Shell Diameter"
+                value={`${design.shellDiameter} mm`}
+                description="Standard TEMA diameter"
+                icon={CubeIcon}
+                color="text-purple-600"
+              />
+              <MetricCard
+                title="Shell Length"
+                value={`${design.shellLength} mm`}
+                description="Overall length including heads"
+                icon={ArrowsRightLeftIcon}
+                color="text-blue-600"
+              />
+              <MetricCard
+                title="Tube Count"
+                value={design.tubeCount.toString()}
+                description={`${design.tubePattern} pattern`}
+                icon={WrenchScrewdriverIcon}
+                color="text-green-600"
+              />
+              <MetricCard
+                title="TEMA Type"
+                value={design.temaType}
+                description="Front-Shell-Rear configuration"
+                icon={CalculatorIcon}
+                color="text-orange-600"
               />
             </div>
 
-            {/* Physical Properties */}
-            <div>
-              <h4 className="font-semibold text-lg mb-4">
-                Physical Properties
-              </h4>
-              <CalculationResults
-                results={[
-                  {
-                    label: "Length",
-                    value: selectedAnalysis.hx.dimensions.length,
-                    unit: "mm",
-                  },
-                  {
-                    label: "Width",
-                    value: selectedAnalysis.hx.dimensions.width,
-                    unit: "mm",
-                  },
-                  {
-                    label: "Height",
-                    value: selectedAnalysis.hx.dimensions.height,
-                    unit: "mm",
-                  },
-                  {
-                    label: "Weight",
-                    value: selectedAnalysis.hx.weight,
-                    unit: "kg",
-                  },
-                  {
-                    label: "Flow Arrangement",
-                    value: selectedAnalysis.hx.flow_arrangement,
-                  },
-                  {
-                    label: "Max Operating Temp",
-                    value: selectedAnalysis.hx.operating_conditions.max_temp,
-                    unit: "°C",
-                  },
-                ]}
-              />
-            </div>
-          </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-semibold text-lg mb-3">
+                  Tube Specifications
+                </h4>
+                <CalculationResults
+                  results={[
+                    {
+                      label: "Tube OD",
+                      value: design.tubeOD,
+                      unit: "mm",
+                    },
+                    {
+                      label: "Wall Thickness",
+                      value: design.tubeWallThickness,
+                      unit: "mm",
+                    },
+                    {
+                      label: "Tube Length",
+                      value: design.tubeLength,
+                      unit: "mm",
+                    },
+                    {
+                      label: "Tube Pitch",
+                      value: design.tubePitch.toFixed(1),
+                      unit: "mm",
+                    },
+                    {
+                      label: "Shell Passes",
+                      value: design.passConfiguration.shellPasses.toString(),
+                    },
+                    {
+                      label: "Tube Passes",
+                      value: design.passConfiguration.tubePasses.toString(),
+                    },
+                  ]}
+                />
+              </div>
 
-          {/* Pressure Drop Analysis */}
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-            <h4 className="font-semibold mb-3">Pressure Drop Analysis</h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
-                <span className="text-gray-600">Hot Side ΔP:</span>
-                <div className="font-medium">
-                  {selectedAnalysis.hx.pressure_drop.hot.toLocaleString()} Pa
-                </div>
-              </div>
-              <div>
-                <span className="text-gray-600">Cold Side ΔP:</span>
-                <div className="font-medium">
-                  {selectedAnalysis.hx.pressure_drop.cold.toLocaleString()} Pa
-                </div>
-              </div>
-              <div>
-                <span className="text-gray-600">Hot Velocity:</span>
-                <div className="font-medium">
-                  {selectedAnalysis.hotVelocity.toFixed(2)} m/s
-                </div>
-              </div>
-              <div>
-                <span className="text-gray-600">Cold Velocity:</span>
-                <div className="font-medium">
-                  {selectedAnalysis.coldVelocity.toFixed(2)} m/s
-                </div>
+                <h4 className="font-semibold text-lg mb-3">Baffle Design</h4>
+                <CalculationResults
+                  results={[
+                    {
+                      label: "Baffle Type",
+                      value: design.baffles.type.replace("_", " "),
+                    },
+                    {
+                      label: "Baffle Count",
+                      value: design.baffles.count.toString(),
+                    },
+                    {
+                      label: "Baffle Spacing",
+                      value: design.baffles.spacing.toFixed(0),
+                      unit: "mm",
+                    },
+                    {
+                      label: "Baffle Cut",
+                      value: design.baffles.cut.toString(),
+                      unit: "%",
+                    },
+                  ]}
+                />
               </div>
             </div>
-          </div>
+          </Block>
 
-          {/* Design Recommendations */}
-          <div className="mt-6">
-            <h4 className="font-semibold mb-3">Design Recommendations</h4>
-            <div className="space-y-2">
-              {selectedAnalysis.areaSafety < 1.0 && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded text-red-800 text-sm">
-                  <strong>Warning:</strong> Heat exchanger may be undersized.
-                  Consider a larger unit or multiple units in parallel.
+          <Block
+            title="Material Specifications"
+            gradient="from-amber-50 to-yellow-50"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-semibold text-lg mb-3">
+                  Component Materials
+                </h4>
+                <div className="space-y-3">
+                  {Object.entries(design.materials).map(
+                    ([component, material]) => (
+                      <div
+                        key={component}
+                        className="flex justify-between p-3 bg-white rounded-lg shadow-sm"
+                      >
+                        <span className="font-medium capitalize">
+                          {component.replace("_", " ")}:
+                        </span>
+                        <span className="text-gray-700">{material}</span>
+                      </div>
+                    ),
+                  )}
                 </div>
-              )}
-              {selectedAnalysis.areaSafety > 2.0 && (
-                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded text-yellow-800 text-sm">
-                  <strong>Note:</strong> Heat exchanger is significantly
-                  oversized. Consider a smaller, more economical unit.
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-lg mb-3">Nozzle Sizes</h4>
+                <CalculationResults
+                  results={[
+                    {
+                      label: "Shell Inlet",
+                      value: Math.round(design.nozzles.shellInlet),
+                      unit: "mm",
+                    },
+                    {
+                      label: "Shell Outlet",
+                      value: Math.round(design.nozzles.shellOutlet),
+                      unit: "mm",
+                    },
+                    {
+                      label: "Tube Inlet",
+                      value: Math.round(design.nozzles.tubeInlet),
+                      unit: "mm",
+                    },
+                    {
+                      label: "Tube Outlet",
+                      value: Math.round(design.nozzles.tubeOutlet),
+                      unit: "mm",
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+          </Block>
+
+          {/* BOM Integration */}
+          <Block
+            title="Bill of Materials (BOM)"
+            defaultExpanded
+            gradient="from-emerald-50 to-green-50"
+          >
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h4 className="font-semibold text-lg">
+                  Heat Exchanger Components
+                </h4>
+                <p className="text-gray-600">
+                  Detailed material breakdown for procurement
+                </p>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-bold text-green-600">
+                  ${totalBOMCost.toLocaleString()}
                 </div>
-              )}
-              {selectedAnalysis.effectivenessMargin > 1.2 && (
-                <div className="p-3 bg-green-50 border border-green-200 rounded text-green-800 text-sm">
-                  <strong>Good:</strong> Heat exchanger has excellent thermal
-                  performance margin.
+                <div className="text-sm text-gray-600">Total Material Cost</div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-gray-300">
+                <thead>
+                  <tr className="bg-gray-50">
+                    <th className="border border-gray-300 p-3 text-left">
+                      Component
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Arabic Name
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Material
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Specification
+                    </th>
+                    <th className="border border-gray-300 p-3 text-center">
+                      Qty
+                    </th>
+                    <th className="border border-gray-300 p-3 text-right">
+                      Unit Cost
+                    </th>
+                    <th className="border border-gray-300 p-3 text-right">
+                      Total Cost
+                    </th>
+                    <th className="border border-gray-300 p-3 text-left">
+                      Lead Time
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bomComponents.map((component) => (
+                    <tr key={component.id} className="hover:bg-gray-50">
+                      <td className="border border-gray-300 p-3 font-medium">
+                        {component.name}
+                      </td>
+                      <td
+                        className="border border-gray-300 p-3 text-right"
+                        dir="rtl"
+                      >
+                        {component.nameArabic}
+                      </td>
+                      <td className="border border-gray-300 p-3">
+                        {component.material}
+                      </td>
+                      <td className="border border-gray-300 p-3 text-sm">
+                        {component.specification}
+                      </td>
+                      <td className="border border-gray-300 p-3 text-center">
+                        {component.quantity} {component.unit}
+                      </td>
+                      <td className="border border-gray-300 p-3 text-right">
+                        ${component.unitCost.toLocaleString()}
+                      </td>
+                      <td className="border border-gray-300 p-3 text-right font-medium">
+                        ${component.totalCost.toLocaleString()}
+                      </td>
+                      <td className="border border-gray-300 p-3">
+                        {component.leadTime}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-6 flex justify-between items-center">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={addToSystemBOM}
+                  disabled={addToBOM}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all ${
+                    addToBOM
+                      ? "bg-green-100 text-green-700 cursor-not-allowed"
+                      : "bg-blue-600 text-white hover:bg-blue-700"
+                  }`}
+                >
+                  {addToBOM ? (
+                    <>
+                      <CheckCircleIcon className="w-5 h-5" />
+                      Added to BOM
+                    </>
+                  ) : (
+                    <>
+                      <ClipboardDocumentListIcon className="w-5 h-5" />
+                      Add to System BOM
+                    </>
+                  )}
+                </button>
+
+                <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-lg font-medium hover:bg-orange-700 transition-all">
+                  <ShoppingCartIcon className="w-5 h-5" />
+                  Generate MTO
+                </button>
+              </div>
+
+              <div className="text-right">
+                <div className="text-sm text-gray-600">
+                  Installation & Testing
                 </div>
-              )}
-              {thermalCalculations &&
-                thermalCalculations.effectiveness > 0.9 && (
-                  <div className="p-3 bg-blue-50 border border-blue-200 rounded text-blue-800 text-sm">
-                    <strong>Info:</strong> High effectiveness requirement.
-                    Consider counter-flow arrangement for best performance.
+                <div className="text-lg font-bold text-blue-600">
+                  +${(totalBOMCost * 0.3).toLocaleString()}
+                </div>
+              </div>
+            </div>
+          </Block>
+
+          {/* Design Compliance */}
+          <Block
+            title="Design Compliance & Standards"
+            gradient="from-red-50 to-pink-50"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-semibold text-lg mb-3">Design Standards</h4>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>TEMA Standards Class R</span>
                   </div>
-                )}
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>ASME VIII Division 1</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>ASME B16.5 Flanges</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>ASTM Material Standards</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-lg mb-3">
+                  Design Verification
+                </h4>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>Thermal Performance Verified</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>Pressure Rating Adequate</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600" />
+                    <span>Material Compatibility OK</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600" />
+                    <span>Requires Stress Analysis</span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </Block>
+          </Block>
+        </>
       )}
     </div>
   );

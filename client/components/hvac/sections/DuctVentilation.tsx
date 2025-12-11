@@ -3,6 +3,7 @@ import { useHVAC } from "../../../context/HVACContext";
 import { Block } from "../shared/Block";
 import { FormField } from "../shared/FormField";
 import { CalculationResults } from "../shared/CalculationResults";
+import { AirFlowStationIndicator } from "../shared/AirFlowStationIndicator";
 
 export function DuctVentilation() {
   const { state, dispatch } = useHVAC();
@@ -21,20 +22,10 @@ export function DuctVentilation() {
     });
   };
 
-  // Get airflow from first AC unit's first space
+  // Get airflow from Air Flow Station (centralized)
   const getAirflow = () => {
-    if (state.acBlocks.length > 0 && state.acBlocks[0].spaces.length > 0) {
-      const space = state.acBlocks[0].spaces[0];
-      const width = parseFloat(space.width) || 0;
-      const length = parseFloat(space.length) || 0;
-      const height = parseFloat(space.height) || 0;
-      const ach = parseFloat(space.ach) || 0;
-
-      const volume = width * length * height;
-      const airflowM3S = (volume * ach) / 3600;
-      return airflowM3S;
-    }
-    return 37.27; // Default value
+    const totalAirflowM3Hr = parseFloat(state.projectData.airflowRequirements) || 134000; // Default fallback
+    return totalAirflowM3Hr / 3600; // Convert to m³/s
   };
 
   // Supply duct calculations
@@ -213,11 +204,16 @@ export function DuctVentilation() {
   const supplyAdvice = getSupplyAdvice();
   const returnAdvice = getReturnAdvice();
 
+  const currentAirflow = getAirflow();
+
   return (
     <div>
-      <h2 className="text-3xl font-bold text-gray-900 mb-8 border-b-2 border-orange-500 pb-4">
-        Duct & Ventilation
-      </h2>
+      <div className="mb-8">
+        <h2 className="text-3xl font-bold text-gray-900 border-b-2 border-orange-500 pb-4">
+          Duct & Ventilation
+        </h2>
+        <AirFlowStationIndicator className="mt-2" />
+      </div>
 
       {/* Supply Duct Block */}
       <Block

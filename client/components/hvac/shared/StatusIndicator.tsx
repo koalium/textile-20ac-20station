@@ -1,5 +1,9 @@
 import React from "react";
 import { useHVAC } from "../../../context/HVACContext";
+
+interface StatusIndicatorProps {
+  compact?: boolean;
+}
 import {
   CheckCircleIcon,
   ClockIcon,
@@ -63,7 +67,9 @@ const sectionInfo = {
   },
 };
 
-export function StatusIndicator() {
+export function StatusIndicator({
+  compact = false,
+}: StatusIndicatorProps = {}) {
   const { state } = useHVAC();
 
   const currentSection =
@@ -115,6 +121,33 @@ export function StatusIndicator() {
 
   const currentStatus = statusConfig[status];
   const StatusIcon = currentStatus.icon;
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-3">
+        <div
+          className={`w-6 h-6 rounded-lg flex items-center justify-center ${currentStatus.bg}`}
+        >
+          <StatusIcon className={`w-4 h-4 ${currentStatus.color}`} />
+        </div>
+        <div className="text-sm">
+          <span className="font-medium text-gray-900">
+            {currentSection?.name}
+          </span>
+          <div className="text-xs text-gray-500">{currentStatus.label}</div>
+        </div>
+        <div className="w-20 bg-gray-200 rounded-full h-1.5">
+          <div
+            className="bg-gradient-to-r from-blue-500 to-purple-500 h-1.5 rounded-full transition-all duration-1000"
+            style={{ width: `${progressPercentage}%` }}
+          ></div>
+        </div>
+        <span className="text-xs text-gray-600 font-medium">
+          {progressPercentage.toFixed(0)}%
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed top-4 right-4 z-40">
