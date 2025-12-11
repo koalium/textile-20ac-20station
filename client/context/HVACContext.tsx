@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useReducer, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  ReactNode,
+  useEffect,
+} from "react";
+import { systemIntegration, COMPONENT_REGISTRY } from "@/lib/systemIntegration";
 
 // Types for the HVAC state
 export interface ProjectData {
@@ -65,6 +72,18 @@ export interface DuctConfig {
   ventCount: string;
 }
 
+export interface SelectedEquipment {
+  id: string;
+  name: string;
+  category: string;
+  manufacturer: string;
+  model: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+  specifications: Record<string, any>;
+}
+
 export interface SavedDesign {
   id: string;
   name: string;
@@ -79,12 +98,20 @@ export interface SavedDesign {
   filterCount: string;
   supplyDuct: DuctConfig;
   returnDuct: DuctConfig;
+  selectedEquipment: SelectedEquipment[];
   summary: {
     totalCapacity: number;
     totalArea: number;
     equipmentCount: number;
     estimatedCost: number;
   };
+}
+
+export interface ValidationState {
+  isValid: boolean;
+  errors: Record<string, string[]>;
+  warnings: Record<string, string[]>;
+  lastValidated: string | null;
 }
 
 export interface HVACState {
@@ -98,9 +125,19 @@ export interface HVACState {
   filterCount: string;
   supplyDuct: DuctConfig;
   returnDuct: DuctConfig;
+  selectedEquipment: SelectedEquipment[];
   savedDesigns: SavedDesign[];
   activeDesignId: string | null;
   expandedSections: string[];
+  validation: {
+    projectData: ValidationState;
+    buildingDimensions: ValidationState;
+    loadEstimation: ValidationState;
+    overall: ValidationState;
+  };
+  isAutoSaving: boolean;
+  lastSaved: string | null;
+  hasUnsavedChanges: boolean;
 }
 
 // Actions
@@ -116,20 +153,38 @@ type HVACAction =
   | { type: "ADD_SPACE"; payload: string }
   | { type: "REMOVE_SPACE"; payload: { blockId: string; spaceId: string } }
   | {
-      type: "UPDATE_SPACE";
-      payload: { blockId: string; spaceId: string; space: Partial<Space> };
-    }
+    type: "UPDATE_SPACE";
+    payload: { blockId: string; spaceId: string; space: Partial<Space> };
+  }
   | { type: "SET_SELECTED_FILTER"; payload: SelectedFilter | null }
   | { type: "UPDATE_FILTER_COUNT"; payload: string }
   | { type: "UPDATE_SUPPLY_DUCT"; payload: Partial<DuctConfig> }
   | { type: "UPDATE_RETURN_DUCT"; payload: Partial<DuctConfig> }
+  | { type: "ADD_SELECTED_EQUIPMENT"; payload: SelectedEquipment }
+  | { type: "REMOVE_SELECTED_EQUIPMENT"; payload: string }
+  | {
+    type: "UPDATE_SELECTED_EQUIPMENT";
+    payload: { id: string; updates: Partial<SelectedEquipment> };
+  }
+  | { type: "CLEAR_SELECTED_EQUIPMENT" }
   | { type: "SAVE_DESIGN"; payload: { name: string } }
   | { type: "LOAD_DESIGN"; payload: string }
   | { type: "DELETE_DESIGN"; payload: string }
   | {
-      type: "UPDATE_DESIGN";
-      payload: { designId: string; updates: Partial<SavedDesign> };
-    }
+    type: "UPDATE_DESIGN";
+    payload: { designId: string; updates: Partial<SavedDesign> };
+  }
+  | {
+    type: "SET_VALIDATION_STATE";
+    payload: {
+      section: keyof HVACState["validation"];
+      state: ValidationState;
+    };
+  }
+  | { type: "CLEAR_VALIDATION_ERRORS"; payload?: keyof HVACState["validation"] }
+  | { type: "SET_AUTO_SAVING"; payload: boolean }
+  | { type: "SET_LAST_SAVED"; payload: string }
+  | { type: "SET_UNSAVED_CHANGES"; payload: boolean }
   | { type: "TOGGLE_SECTION_EXPANDED"; payload: string };
 
 // Initial state
@@ -137,30 +192,30 @@ const initialState: HVACState = {
   activeSection: "problem-definition",
   sidebarCollapsed: false,
   projectData: {
-    name: "",
-    client: "",
+    name: "project",
+    client: "ciinc",
     description: "",
-    coolingCapacity: "",
-    heatingCapacity: "",
+    coolingCapacity: "1800",
+    heatingCapacity: "660",
     airflowRequirements: "",
-    outdoorTemp: "",
-    indoorTemp: "",
-    relativeHumidity: "",
+    outdoorTemp: "34",
+    indoorTemp: "27",
+    relativeHumidity: "65",
   },
   buildingDimensions: {
-    length: "",
-    width: "",
-    height: "",
-    floorCount: "",
-    floorHeight: "",
+    length: "220",
+    width: "50",
+    height: "4.88",
+    floorCount: "1",
+    floorHeight: "6",
   },
   loadEstimation: {
     sunlightPower: "800",
-    machinePower: "50",
-    hotDayTemp: "45",
-    hotDayHumidity: "70",
-    coldDayTemp: "-5",
-    coldDayHumidity: "30",
+    machinePower: "1050",
+    hotDayTemp: "35",
+    hotDayHumidity: "40",
+    coldDayTemp: "-2",
+    coldDayHumidity: "10",
     wallMaterial: "brick",
     wallUValue: 1.5,
     wallArea: "",
@@ -174,10 +229,10 @@ const initialState: HVACState = {
       spaces: [
         {
           id: "1",
-          name: "Space 1",
+          name: "spinning 1",
           width: "21",
           length: "44",
-          height: "4.4",
+          height: "4.74",
           ach: "33",
         },
       ],
@@ -189,23 +244,53 @@ const initialState: HVACState = {
     shape: "circular",
     height: "1.2",
     width: "1.2",
-    count: "1",
+    count: "4",
     ventWidth: "0.5",
     ventLength: "1.2",
-    ventCount: "1",
+    ventCount: "21",
   },
   returnDuct: {
     shape: "rectangular",
     height: "1.2",
     width: "1.8",
-    count: "1",
+    count: "4",
     ventWidth: "0.05",
     ventLength: "1.8",
-    ventCount: "1",
+    ventCount: "164",
   },
+  selectedEquipment: [],
   savedDesigns: [],
   activeDesignId: null,
   expandedSections: ["ac-station"],
+  validation: {
+    projectData: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+    buildingDimensions: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+    loadEstimation: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+    overall: {
+      isValid: false,
+      errors: {},
+      warnings: {},
+      lastValidated: null,
+    },
+  },
+  isAutoSaving: false,
+  lastSaved: null,
+  hasUnsavedChanges: false,
 };
 
 // Reducer
@@ -350,6 +435,58 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         returnDuct: { ...state.returnDuct, ...action.payload },
       };
 
+    case "ADD_SELECTED_EQUIPMENT":
+      const existingIndex = state.selectedEquipment.findIndex(
+        (eq) => eq.id === action.payload.id,
+      );
+
+      if (existingIndex >= 0) {
+        // Update existing equipment quantity
+        return {
+          ...state,
+          selectedEquipment: state.selectedEquipment.map((eq, index) =>
+            index === existingIndex
+              ? {
+                ...eq,
+                quantity: eq.quantity + action.payload.quantity,
+                totalPrice:
+                  eq.unitPrice * (eq.quantity + action.payload.quantity),
+              }
+              : eq,
+          ),
+        };
+      } else {
+        // Add new equipment
+        return {
+          ...state,
+          selectedEquipment: [...state.selectedEquipment, action.payload],
+        };
+      }
+
+    case "REMOVE_SELECTED_EQUIPMENT":
+      return {
+        ...state,
+        selectedEquipment: state.selectedEquipment.filter(
+          (eq) => eq.id !== action.payload,
+        ),
+      };
+
+    case "UPDATE_SELECTED_EQUIPMENT":
+      return {
+        ...state,
+        selectedEquipment: state.selectedEquipment.map((eq) =>
+          eq.id === action.payload.id
+            ? { ...eq, ...action.payload.updates }
+            : eq,
+        ),
+      };
+
+    case "CLEAR_SELECTED_EQUIPMENT":
+      return {
+        ...state,
+        selectedEquipment: [],
+      };
+
     case "SAVE_DESIGN":
       const newDesign: SavedDesign = {
         id: `design_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -365,13 +502,20 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         filterCount: state.filterCount,
         supplyDuct: state.supplyDuct,
         returnDuct: state.returnDuct,
+        selectedEquipment: state.selectedEquipment,
         summary: {
           totalCapacity: parseFloat(state.projectData.coolingCapacity) || 0,
           totalArea:
-            (parseFloat(state.buildingDimensions.length) || 0) *
-            (parseFloat(state.buildingDimensions.width) || 0),
-          equipmentCount: state.acBlocks.length,
-          estimatedCost: state.acBlocks.length * 25000, // Estimated cost per AC block
+            (parseFloat(state.buildingDimensions.length) || 220) *
+            (parseFloat(state.buildingDimensions.width) || 48),
+          equipmentCount:
+            state.acBlocks.length + state.selectedEquipment.length,
+          estimatedCost:
+            state.selectedEquipment.reduce(
+              (sum, eq) => sum + eq.totalPrice,
+              0,
+            ) +
+            state.acBlocks.length * 25000,
         },
       };
       return {
@@ -395,6 +539,7 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         filterCount: designToLoad.filterCount,
         supplyDuct: designToLoad.supplyDuct,
         returnDuct: designToLoad.returnDuct,
+        selectedEquipment: designToLoad.selectedEquipment || [],
         activeDesignId: action.payload,
       };
 
@@ -412,10 +557,10 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         savedDesigns: state.savedDesigns.map((design) =>
           design.id === action.payload.designId
             ? {
-                ...design,
-                ...action.payload.updates,
-                lastModified: new Date().toISOString(),
-              }
+              ...design,
+              ...action.payload.updates,
+              lastModified: new Date().toISOString(),
+            }
             : design,
         ),
       };
@@ -428,6 +573,72 @@ function hvacReducer(state: HVACState, action: HVACAction): HVACState {
         expandedSections: isExpanded
           ? state.expandedSections.filter((id) => id !== sectionId)
           : [...state.expandedSections, sectionId],
+      };
+
+    case "SET_VALIDATION_STATE":
+      return {
+        ...state,
+        validation: {
+          ...state.validation,
+          [action.payload.section]: action.payload.state,
+        },
+        hasUnsavedChanges: true,
+      };
+
+    case "CLEAR_VALIDATION_ERRORS":
+      if (action.payload) {
+        return {
+          ...state,
+          validation: {
+            ...state.validation,
+            [action.payload]: {
+              ...state.validation[action.payload],
+              errors: {},
+              warnings: {},
+            },
+          },
+        };
+      } else {
+        return {
+          ...state,
+          validation: {
+            projectData: {
+              ...state.validation.projectData,
+              errors: {},
+              warnings: {},
+            },
+            buildingDimensions: {
+              ...state.validation.buildingDimensions,
+              errors: {},
+              warnings: {},
+            },
+            loadEstimation: {
+              ...state.validation.loadEstimation,
+              errors: {},
+              warnings: {},
+            },
+            overall: { ...state.validation.overall, errors: {}, warnings: {} },
+          },
+        };
+      }
+
+    case "SET_AUTO_SAVING":
+      return {
+        ...state,
+        isAutoSaving: action.payload,
+      };
+
+    case "SET_LAST_SAVED":
+      return {
+        ...state,
+        lastSaved: action.payload,
+        hasUnsavedChanges: false,
+      };
+
+    case "SET_UNSAVED_CHANGES":
+      return {
+        ...state,
+        hasUnsavedChanges: action.payload,
       };
 
     default:
@@ -444,6 +655,52 @@ const HVACContext = createContext<{
 // Provider
 export function HVACProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(hvacReducer, initialState);
+
+  // System integration effect - propagate changes to system integration layer
+  useEffect(() => {
+    // Notify system integration of state changes
+    const handleStateChange = () => {
+      // Building dimensions changes
+      if (state.buildingDimensions.length && state.buildingDimensions.width) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.BUILDING_DIMENSION,
+          state.buildingDimensions,
+          state,
+        );
+      }
+
+      // Load estimation changes
+      if (state.loadEstimation.sunlightPower) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.LOAD_ESTIMATION,
+          state.loadEstimation,
+          state,
+        );
+      }
+
+      // Airflow calculation changes
+      if (state.currentDesign?.airflow?.totalAirflow) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.AIRFLOW_CALCULATION,
+          state.currentDesign.airflow,
+          state,
+        );
+      }
+
+      // Equipment selection changes
+      if (state.selectedEquipment.length > 0) {
+        systemIntegration.propagateChange(
+          COMPONENT_REGISTRY.FAN_MOTORS,
+          { selectedEquipment: state.selectedEquipment },
+          state,
+        );
+      }
+    };
+
+    // Debounce state changes to avoid too many propagations
+    const timeoutId = setTimeout(handleStateChange, 500);
+    return () => clearTimeout(timeoutId);
+  }, [state]);
 
   return (
     <HVACContext.Provider value={{ state, dispatch }}>

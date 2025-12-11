@@ -22,9 +22,9 @@ export function BuildingDimension() {
   };
 
   // Calculate building metrics
-  const length = parseFloat(state.buildingDimensions.length) || 0;
-  const width = parseFloat(state.buildingDimensions.width) || 0;
-  const height = parseFloat(state.buildingDimensions.height) || 0;
+  const length = parseFloat(state.buildingDimensions.length) || 220;
+  const width = parseFloat(state.buildingDimensions.width) || 52;
+  const height = parseFloat(state.buildingDimensions.height) || 4.77;
   const floors = parseFloat(state.buildingDimensions.floorCount) || 1;
 
   const floorArea = length * width;
@@ -216,22 +216,22 @@ export function BuildingDimension() {
               <div className="bg-white/50 p-4 rounded-lg">
                 <div className="font-medium text-sky-700 mb-2">Residential</div>
                 <div className="space-y-1 text-sky-600">
-                  <div>Floor Height: 2.4-3.0m</div>
-                  <div>Ceiling: 2.4-2.7m</div>
+                  <div>Floor Height: 6.5-9.0m</div>
+                  <div>Ceiling: 4.4-5.0m</div>
                 </div>
               </div>
               <div className="bg-white/50 p-4 rounded-lg">
                 <div className="font-medium text-sky-700 mb-2">Commercial</div>
                 <div className="space-y-1 text-sky-600">
-                  <div>Floor Height: 3.0-4.0m</div>
-                  <div>Ceiling: 2.7-3.5m</div>
+                  <div>Floor Height: 5.0-8.0m</div>
+                  <div>Ceiling: 4.7-5.5m</div>
                 </div>
               </div>
               <div className="bg-white/50 p-4 rounded-lg">
                 <div className="font-medium text-sky-700 mb-2">Industrial</div>
                 <div className="space-y-1 text-sky-600">
-                  <div>Floor Height: 4.0-8.0m</div>
-                  <div>Ceiling: 3.5-7.5m</div>
+                  <div>Floor Height: 6.0-8.0m</div>
+                  <div>Ceiling: 4.5-7.5m</div>
                 </div>
               </div>
             </div>

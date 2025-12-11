@@ -26,6 +26,10 @@ import {
   DocumentDuplicateIcon,
   TrashIcon,
   EyeIcon,
+  ShoppingCartIcon,
+  CalculatorIcon,
+  BoltIcon,
+  CubeTransparentIcon,
 } from "@heroicons/react/24/outline";
 
 const menuItems = [
@@ -96,6 +100,48 @@ const menuItems = [
     color: "from-purple-500 to-pink-500",
   },
   {
+    id: "equipment-selection",
+    icon: ShoppingCartIcon,
+    label: "Equipment Selection",
+    color: "from-emerald-500 to-teal-500",
+  },
+  {
+    id: "cost-estimation",
+    icon: CalculatorIcon,
+    label: "Cost Estimation",
+    color: "from-green-500 to-emerald-500",
+  },
+  {
+    id: "energy-analysis",
+    icon: BoltIcon,
+    label: "Energy Analysis",
+    color: "from-yellow-500 to-orange-500",
+  },
+  {
+    id: "ai-energy-optimization",
+    icon: SparklesIcon,
+    label: "AI Energy Optimization",
+    color: "from-purple-500 to-pink-500",
+  },
+  {
+    id: "weather-integration",
+    icon: CloudIcon,
+    label: "Weather Integration",
+    color: "from-blue-500 to-cyan-500",
+  },
+  {
+    id: "3d-view",
+    icon: CubeTransparentIcon,
+    label: "3D View",
+    color: "from-purple-500 to-blue-500",
+  },
+  {
+    id: "3d-visualization",
+    icon: Square3Stack3DIcon,
+    label: "3D Visualization",
+    color: "from-blue-500 to-purple-500",
+  },
+  {
     id: "report",
     icon: DocumentTextIcon,
     label: "Report",
@@ -112,6 +158,12 @@ const menuItems = [
     icon: PencilSquareIcon,
     label: "Plan & Drawing",
     color: "from-cyan-500 to-blue-500",
+  },
+  {
+    id: "technical-drawings",
+    icon: DocumentTextIcon,
+    label: "Technical Drawings",
+    color: "from-blue-500 to-indigo-500",
   },
   {
     id: "heat-exchangers",
@@ -132,10 +184,22 @@ const menuItems = [
     color: "from-pink-500 to-rose-500",
   },
   {
+    id: "mto",
+    icon: ListBulletIcon,
+    label: "Material Take-Off",
+    color: "from-green-500 to-blue-500",
+  },
+  {
+    id: "mr-creator",
+    icon: DocumentDuplicateIcon,
+    label: "MR Creator",
+    color: "from-purple-500 to-indigo-500",
+  },
+  {
     id: "file-database",
     icon: CircleStackIcon,
     label: "File & Database",
-    color: "from-gray-500 to-slate-500",
+    color: "from-slate-500 to-gray-500",
   },
 ];
 

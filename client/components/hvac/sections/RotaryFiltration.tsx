@@ -204,28 +204,28 @@ const textileDustTypes = {
 
 export function RotaryFiltration() {
   const { state, dispatch } = useHVAC();
-  
+
   // Filter selection criteria
-  const [requiredAirflow, setRequiredAirflow] = useState<string>('12000');
+  const [requiredAirflow, setRequiredAirflow] = useState<string>('256000');
   const [dustType, setDustType] = useState<string>('cotton');
   const [dustConcentration, setDustConcentration] = useState<string>('50'); // mg/m³
   const [efficiencyTarget, setEfficiencyTarget] = useState<string>('99');
   const [maxPressureDrop, setMaxPressureDrop] = useState<string>('400');
   const [operatingHours, setOperatingHours] = useState<string>('16'); // hours per day
-  
+
   // Environmental conditions
-  const [temperature, setTemperature] = useState<string>('25');
+  const [temperature, setTemperature] = useState<string>('27');
   const [humidity, setHumidity] = useState<string>('65');
   const [chemicalExposure, setChemicalExposure] = useState<boolean>(false);
   const [highDustLoad, setHighDustLoad] = useState<boolean>(true);
-  
+
   // Selected filter
   const [selectedFilter, setSelectedFilter] = useState<string>('');
 
   // Filter dimension selection
-  const [selectedFilterLength, setSelectedFilterLength] = useState<string>('3.4');
+  const [selectedFilterLength, setSelectedFilterLength] = useState<string>('5.1');
   const [selectedFilterDiameter, setSelectedFilterDiameter] = useState<string>('2.5');
-  const [filterCount, setFilterCount] = useState<string>('1');
+  const [filterCount, setFilterCount] = useState<string>('2');
 
   // Advanced calculations
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
@@ -266,39 +266,39 @@ export function RotaryFiltration() {
     const airflow = parseFloat(requiredAirflow);
     const efficiency = parseFloat(efficiencyTarget);
     const maxPD = parseFloat(maxPressureDrop);
-    
+
     if (isNaN(airflow) || isNaN(efficiency)) return rotaryFiltersDatabase;
-    
+
     let filtered = rotaryFiltersDatabase.filter(filter => {
       // Airflow capacity check
       const airflowMatch = filter.maxAirflow >= airflow * 0.8; // 20% safety margin
-      
+
       // Efficiency check based on dust type
-      const efficiencyMatch = filter.efficiency.fiber >= efficiency && 
-                             filter.efficiency.dust >= efficiency;
-      
+      const efficiencyMatch = filter.efficiency.fiber >= efficiency &&
+        filter.efficiency.dust >= efficiency;
+
       // Pressure drop check
       const pressureMatch = !isNaN(maxPD) ? filter.pressureDrop.dirty <= maxPD : true;
-      
+
       // Textile industry suitability
       const textileRating = filter.textileIndustryRating >= 7;
-      
+
       // Dust type specific filtering
-      const dustTypeMatch = filter.applications.some(app => 
+      const dustTypeMatch = filter.applications.some(app =>
         app.toLowerCase().includes(dustType.toLowerCase()) ||
         app.toLowerCase().includes('textile')
       );
-      
+
       return airflowMatch && efficiencyMatch && pressureMatch && textileRating && dustTypeMatch;
     });
-    
+
     // Sort by textile industry rating and efficiency
     filtered.sort((a, b) => {
       const scoreA = a.textileIndustryRating * 10 + a.efficiency.fiber;
       const scoreB = b.textileIndustryRating * 10 + b.efficiency.fiber;
       return scoreB - scoreA;
     });
-    
+
     return filtered;
   }, [requiredAirflow, dustType, efficiencyTarget, maxPressureDrop]);
 
@@ -424,8 +424,8 @@ export function RotaryFiltration() {
 
     // Total annual operating cost
     const totalAnnualOperatingCost = annualEnergyCost + totalAnnualMaintenance +
-                                   annualReplacementCost + annualProductionLoss +
-                                   annualInsurance + annualTaxes;
+      annualReplacementCost + annualProductionLoss +
+      annualInsurance + annualTaxes;
 
     // NPV and ROI calculations
     let npv = -totalInitialInvestment;
@@ -499,34 +499,34 @@ export function RotaryFiltration() {
     const airflow = parseFloat(requiredAirflow);
     const concentration = parseFloat(dustConcentration);
     const hours = parseFloat(operatingHours);
-    
+
     // Face velocity calculation
     const faceVelocity = airflow / filter.filterArea / 3600; // m/s
-    
+
     // Dust load calculation
     const dailyDustLoad = (airflow * concentration * hours) / 1000000; // kg/day
     const annualDustLoad = dailyDustLoad * 365; // kg/year
-    
+
     // Filter life estimation
     const filterLoadingCapacity = filter.filterArea * 2; // kg/m² typical capacity
     const estimatedLife = filterLoadingCapacity / dailyDustLoad; // days
-    
+
     // Pressure drop at operating conditions
-    const operatingPD = filter.pressureDrop.clean + 
-                       (filter.pressureDrop.dirty - filter.pressureDrop.clean) * 0.6; // 60% loaded
-    
+    const operatingPD = filter.pressureDrop.clean +
+      (filter.pressureDrop.dirty - filter.pressureDrop.clean) * 0.6; // 60% loaded
+
     // Energy consumption
     const fanPower = (airflow * operatingPD) / (3600 * 1000 * 0.75); // kW (75% fan efficiency)
     const totalPower = fanPower + filter.power; // Including filter motor
     const dailyEnergy = totalPower * hours; // kWh/day
     const annualEnergy = dailyEnergy * 365; // kWh/year
-    
+
     // Operating costs
     const energyCost = annualEnergy * 0.12; // $/kWh
     const maintenanceCost = (8760 / filter.maintenanceInterval) * 500; // Annual maintenance
     const filterReplacementCost = filter.cost * 0.15; // 15% annual replacement cost
     const totalAnnualCost = energyCost + maintenanceCost + filterReplacementCost;
-    
+
     return {
       faceVelocity: faceVelocity.toFixed(2),
       dailyDustLoad: dailyDustLoad.toFixed(2),
@@ -546,10 +546,10 @@ export function RotaryFiltration() {
   const getSelectedFilterAnalysis = () => {
     const filter = rotaryFiltersDatabase.find(f => f.id === selectedFilter);
     if (!filter) return null;
-    
+
     const performance = calculateFilterPerformance(filter);
     const dustInfo = textileDustTypes[dustType as keyof typeof textileDustTypes];
-    
+
     return { filter, performance, dustInfo };
   };
 
@@ -560,23 +560,23 @@ export function RotaryFiltration() {
     const recommendations = [];
     const airflow = parseFloat(requiredAirflow);
     const concentration = parseFloat(dustConcentration);
-    
-    if (concentration > 100) {
+
+    if (concentration > 10000) {
       recommendations.push({
         type: 'warning',
         title: 'High Dust Concentration',
         message: 'Consider pre-filtration or cyclone separators to reduce filter loading.'
       });
     }
-    
-    if (airflow > 15000) {
+
+    if (airflow > 150000) {
       recommendations.push({
         type: 'info',
         title: 'High Airflow Requirement',
         message: 'Multiple filters in parallel may be more efficient than a single large unit.'
       });
     }
-    
+
     if (dustType === 'cotton') {
       recommendations.push({
         type: 'info',
@@ -584,7 +584,7 @@ export function RotaryFiltration() {
         message: 'Ensure filter has fire suppression system due to cotton dust fire risk.'
       });
     }
-    
+
     if (highDustLoad) {
       recommendations.push({
         type: 'warning',
@@ -592,13 +592,13 @@ export function RotaryFiltration() {
         message: 'Select filters with self-cleaning capability and robust washing systems.'
       });
     }
-    
+
     recommendations.push({
       type: 'success',
       title: 'Textile Industry Standards',
       message: 'Ensure compliance with OSHA PEL limits for textile dust exposure.'
     });
-    
+
     return recommendations;
   };
 
@@ -827,7 +827,7 @@ export function RotaryFiltration() {
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32"></div>
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-16 -translate-x-16"></div>
-        
+
         <div className="relative z-10">
           <div className="flex items-center gap-4 mb-4">
             <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/30">
@@ -838,7 +838,7 @@ export function RotaryFiltration() {
               <p className="text-xl text-blue-100 font-medium">Advanced dust collection for textile manufacturing</p>
             </div>
           </div>
-          
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
             <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
               <div className="text-2xl font-bold">{suitableFilters.length}</div>
@@ -870,7 +870,7 @@ export function RotaryFiltration() {
             onChange={setRequiredAirflow}
             placeholder="Total air volume to filter"
           />
-          
+
           <FormField
             label="Textile Dust Type"
             type="select"
@@ -885,7 +885,7 @@ export function RotaryFiltration() {
               { value: 'mixed', label: 'Mixed Textile Dust' }
             ]}
           />
-          
+
           <FormField
             label="Dust Concentration (mg/m³)"
             type="number"
@@ -905,7 +905,7 @@ export function RotaryFiltration() {
             max="99.99"
             step="0.1"
           />
-          
+
           <FormField
             label="Max Pressure Drop (Pa)"
             type="number"
@@ -913,7 +913,7 @@ export function RotaryFiltration() {
             onChange={setMaxPressureDrop}
             placeholder="Maximum allowable ΔP"
           />
-          
+
           <FormField
             label="Operating Hours/Day"
             type="number"
@@ -922,7 +922,7 @@ export function RotaryFiltration() {
             min="1"
             max="24"
           />
-          
+
           <FormField
             label="Operating Temperature (°C)"
             type="number"
@@ -945,7 +945,7 @@ export function RotaryFiltration() {
               Chemical/Dye Exposure
             </label>
           </div>
-          
+
           <div className="flex items-center space-x-3">
             <input
               type="checkbox"
@@ -958,7 +958,7 @@ export function RotaryFiltration() {
               Heavy Dust Loading
             </label>
           </div>
-          
+
           <FormField
             label="Humidity (%)"
             type="number"
@@ -998,11 +998,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('2');
                           setSelectedFilterLength('1.7');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '2' && selectedFilterLength === '1.7'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '2' && selectedFilterLength === '1.7'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea1_2} m²
                       </button>
@@ -1013,11 +1012,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('2.5');
                           setSelectedFilterLength('1.7');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '2.5' && selectedFilterLength === '1.7'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '2.5' && selectedFilterLength === '1.7'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea1_25} m²
                       </button>
@@ -1028,11 +1026,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('3');
                           setSelectedFilterLength('1.7');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '3' && selectedFilterLength === '1.7'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '3' && selectedFilterLength === '1.7'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea1_3} m²
                       </button>
@@ -1046,11 +1043,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('2');
                           setSelectedFilterLength('3.4');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '2' && selectedFilterLength === '3.4'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '2' && selectedFilterLength === '3.4'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea3_2} m²
                       </button>
@@ -1061,11 +1057,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('2.5');
                           setSelectedFilterLength('3.4');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '2.5' && selectedFilterLength === '3.4'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '2.5' && selectedFilterLength === '3.4'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea3_25} m²
                       </button>
@@ -1076,11 +1071,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('3');
                           setSelectedFilterLength('3.4');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '3' && selectedFilterLength === '3.4'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '3' && selectedFilterLength === '3.4'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea3_3} m²
                       </button>
@@ -1094,11 +1088,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('2');
                           setSelectedFilterLength('5.1');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '2' && selectedFilterLength === '5.1'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '2' && selectedFilterLength === '5.1'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea5_2} m²
                       </button>
@@ -1109,11 +1102,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('2.5');
                           setSelectedFilterLength('5.1');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '2.5' && selectedFilterLength === '5.1'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '2.5' && selectedFilterLength === '5.1'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea5_25} m²
                       </button>
@@ -1124,11 +1116,10 @@ export function RotaryFiltration() {
                           setSelectedFilterDiameter('3');
                           setSelectedFilterLength('5.1');
                         }}
-                        className={`px-3 py-2 rounded transition-colors ${
-                          selectedFilterDiameter === '3' && selectedFilterLength === '5.1'
+                        className={`px-3 py-2 rounded transition-colors ${selectedFilterDiameter === '3' && selectedFilterLength === '5.1'
                             ? 'bg-emerald-500 text-white'
                             : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                        }`}
+                          }`}
                       >
                         {filterCalculations.predefinedAreas.filterArea5_3} m²
                       </button>
@@ -1329,11 +1320,10 @@ export function RotaryFiltration() {
           {showUploadSection && (
             <div className="space-y-4">
               <div
-                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${
-                  dragActive
+                className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${dragActive
                     ? 'border-indigo-500 bg-indigo-50'
                     : 'border-gray-300 hover:border-indigo-400 hover:bg-gray-50'
-                }`}
+                  }`}
                 {...handleDragEvents}
               >
                 <CloudArrowUpIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
@@ -1415,11 +1405,10 @@ export function RotaryFiltration() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => toggleFilterSelection(filter.id)}
-                          className={`px-3 py-1 rounded text-sm transition-colors ${
-                            selectedFiltersForComparison.includes(filter.id)
+                          className={`px-3 py-1 rounded text-sm transition-colors ${selectedFiltersForComparison.includes(filter.id)
                               ? 'bg-green-100 text-green-800'
                               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                          }`}
+                            }`}
                         >
                           {selectedFiltersForComparison.includes(filter.id) ? 'Selected' : 'Select'}
                         </button>
@@ -1485,11 +1474,10 @@ export function RotaryFiltration() {
                 {allAvailableFilters.map((filter) => (
                   <div
                     key={filter.id}
-                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                      selectedFiltersForComparison.includes(filter.id)
+                    className={`p-3 rounded-lg border cursor-pointer transition-all ${selectedFiltersForComparison.includes(filter.id)
                         ? 'border-cyan-500 bg-cyan-50'
                         : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                      }`}
                     onClick={() => toggleFilterSelection(filter.id)}
                   >
                     <div className="flex items-center justify-between">
@@ -1509,11 +1497,10 @@ export function RotaryFiltration() {
                           {filter.manufacturer} • Efficiency: {filter.efficiency.fiber}%
                         </p>
                       </div>
-                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
-                        selectedFiltersForComparison.includes(filter.id)
+                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${selectedFiltersForComparison.includes(filter.id)
                           ? 'border-cyan-500 bg-cyan-500'
                           : 'border-gray-300'
-                      }`}>
+                        }`}>
                         {selectedFiltersForComparison.includes(filter.id) && (
                           <CheckCircleIcon className="w-3 h-3 text-white" />
                         )}
@@ -1573,11 +1560,10 @@ export function RotaryFiltration() {
                             {row.range.toFixed(2)}
                           </td>
                           <td className="border border-gray-300 px-4 py-2 text-center">
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${
-                              row.correlation > 0.8 ? 'bg-green-100 text-green-800' :
-                              row.correlation > 0.6 ? 'bg-yellow-100 text-yellow-800' :
-                              'bg-red-100 text-red-800'
-                            }`}>
+                            <span className={`px-2 py-1 rounded text-xs font-medium ${row.correlation > 0.8 ? 'bg-green-100 text-green-800' :
+                                row.correlation > 0.6 ? 'bg-yellow-100 text-yellow-800' :
+                                  'bg-red-100 text-red-800'
+                              }`}>
                               {(row.correlation * 100).toFixed(0)}%
                             </span>
                           </td>
@@ -1945,15 +1931,14 @@ export function RotaryFiltration() {
           <div className="space-y-4">
             {suitableFilters.map((filter) => {
               const performance = calculateFilterPerformance(filter);
-              
+
               return (
                 <div
                   key={filter.id}
-                  className={`p-6 border rounded-xl cursor-pointer transition-all ${
-                    selectedFilter === filter.id
+                  className={`p-6 border rounded-xl cursor-pointer transition-all ${selectedFilter === filter.id
                       ? 'border-blue-500 bg-blue-50 shadow-lg'
                       : 'border-gray-200 hover:border-gray-300 hover:shadow-md'
-                  }`}
+                    }`}
                   onClick={() => setSelectedFilter(filter.id)}
                 >
                   <div className="flex justify-between items-start mb-4">
@@ -1983,7 +1968,7 @@ export function RotaryFiltration() {
                       <div className="text-sm text-gray-500">Fiber Efficiency</div>
                     </div>
                   </div>
-                  
+
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
                     <div>
                       <span className="text-gray-500">Max Airflow:</span>
@@ -2006,7 +1991,7 @@ export function RotaryFiltration() {
                       <div className="font-medium">${performance.totalAnnualCost}</div>
                     </div>
                   </div>
-                  
+
                   <div className="mt-4 flex flex-wrap gap-1">
                     {filter.applications.map((app, index) => (
                       <span
@@ -2143,13 +2128,12 @@ export function RotaryFiltration() {
           {recommendations.map((rec, index) => (
             <div
               key={index}
-              className={`p-4 rounded-lg border-l-4 ${
-                rec.type === 'warning'
+              className={`p-4 rounded-lg border-l-4 ${rec.type === 'warning'
                   ? 'border-yellow-400 bg-yellow-50'
                   : rec.type === 'info'
-                  ? 'border-blue-400 bg-blue-50'
-                  : 'border-green-400 bg-green-50'
-              }`}
+                    ? 'border-blue-400 bg-blue-50'
+                    : 'border-green-400 bg-green-50'
+                }`}
             >
               <div className="flex items-start gap-3">
                 {rec.type === 'warning' ? (
@@ -2166,7 +2150,7 @@ export function RotaryFiltration() {
               </div>
             </div>
           ))}
-          
+
           <div className="mt-6 p-4 bg-blue-50 rounded-lg">
             <h4 className="font-semibold text-blue-800 mb-2">Textile Industry Best Practices</h4>
             <ul className="text-sm text-blue-700 space-y-1">

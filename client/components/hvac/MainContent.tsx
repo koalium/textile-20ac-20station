@@ -18,6 +18,19 @@ import { HeatExchangers } from "./sections/HeatExchangers";
 import { Humidifier } from "./sections/Humidifier";
 import { Dehumidifier } from "./sections/Dehumidifier";
 import { FileDatabase } from "./sections/FileDatabase";
+import { EquipmentSelection } from "./sections/EquipmentSelection";
+import { CostEstimation } from "./sections/CostEstimation";
+import { EnergyAnalysis } from "./sections/EnergyAnalysis";
+import { HVACView3D } from "./sections/HVACView3D";
+import { TechnicalDrawings } from "./sections/TechnicalDrawings";
+import { EnhancedMTO } from "./sections/EnhancedMTO";
+import { MRCreator } from "./sections/MRCreator";
+import { OptionalFeatures } from "./sections/OptionalFeatures";
+import { AdditionalFeatures } from "./sections/AdditionalFeatures";
+import { HVAC3DVisualization } from "./sections/HVAC3DVisualization";
+import { AIEnergyOptimization } from "./sections/AIEnergyOptimization";
+import { EnhancedMRCreator } from "./sections/EnhancedMRCreator";
+import { WeatherIntegration } from "./sections/WeatherIntegration";
 
 export function MainContent() {
   const { state } = useHVAC();
@@ -31,6 +44,7 @@ export function MainContent() {
       case "load-estimation":
         return <LoadEstimation />;
       case "ac-station":
+      case "ac-station-main":
         return <ACStation />;
       case "airflow-calculation":
         return <AirflowCalculation />;
@@ -47,11 +61,17 @@ export function MainContent() {
       case "fan-motors":
         return <FanMotors />;
       case "report":
+      case "report-main":
         return <Report />;
+      case "energy-analysis":
+        return <EnergyAnalysis />;
       case "bom":
         return <BOM />;
       case "plan-drawing":
+      case "plan-drawing-main":
         return <PlanDrawing />;
+      case "technical-drawings":
+        return <TechnicalDrawings />;
       case "heat-exchangers":
         return <HeatExchangers />;
       case "humidifier":
@@ -60,6 +80,28 @@ export function MainContent() {
         return <Dehumidifier />;
       case "file-database":
         return <FileDatabase />;
+      case "equipment-selection":
+        return <EquipmentSelection />;
+      case "cost-estimation":
+      case "cost-estimation-main":
+        return <CostEstimation />;
+      case "mto":
+        return <EnhancedMTO />;
+      case "mr-creator":
+        return <EnhancedMRCreator />;
+      case "3d-view":
+        return <HVACView3D />;
+      case "3d-visualization":
+        return <HVAC3DVisualization />;
+      case "ai-energy-optimization":
+        return <AIEnergyOptimization />;
+      case "weather-integration":
+        return <WeatherIntegration />;
+      case "optional-features":
+      case "optional-features-main":
+        return <OptionalFeatures />;
+      case "additional-features":
+        return <AdditionalFeatures />;
       default:
         return <ProblemDefinition />;
     }
